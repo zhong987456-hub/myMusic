@@ -88,7 +88,7 @@ class CrashReporterTest {
         val url = CrashReportText.issueUrl(environment.summary())
         val decoded = URLDecoder.decode(url, Charsets.UTF_8.name())
 
-        assertTrue(url.startsWith("https://github.com/mytv-android/myMusic/issues/new?title="))
+        assertTrue(url.startsWith("https://github.com/zhong987456-hub/myMusic/issues/new?title="))
         assertTrue(decoded.contains(environment.summary()))
         assertTrue(decoded.contains("请说明操作步骤、实际结果和能否复现"))
         assertTrue(decoded.contains("复制完整报告并粘贴到这里"))

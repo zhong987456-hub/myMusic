@@ -24,7 +24,7 @@ class UpdateManifestTest {
               "publishedAt": "2026-10-20T08:00:00Z",
               "minSdk": 23,
               "apk": {
-                "url": "https://github.com/mytv-android/myMusic/releases/download/v1.0.0.129/myMusic-1.0.0.129.apk",
+                "url": "https://github.com/zhong987456-hub/myMusic/releases/download/v1.0.0.129/myMusic-1.0.0.129.apk",
                 "size": 19293798,
                 "sha256": "8b0f9c4e"
               },

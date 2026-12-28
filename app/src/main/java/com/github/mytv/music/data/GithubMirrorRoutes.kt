@@ -78,8 +78,8 @@ data class RemoteMirror(
 )
 
 /**
- * 镜像清单的合并与远程刷新。内置一份 [GithubMirror] 作兜底，同时从 gitee
- * `mytv-android/my-mirror` 拉最新列表覆盖——加镜像、调顺序、下线失效镜像都改那个仓库，
+ * 镜像清单的合并与远程刷新。内置一份 [GithubMirror] 作兜底，同时从本仓库
+ * `mirrors.json` 拉最新列表覆盖——加镜像、调顺序、下线失效镜像都改那个文件，
  * 不用发新版本。
  *
  * 判定「活」的唯一标准：能前缀式代理抓回 raw 文件正文（HTTP 200 且返回 raw 正文，
@@ -89,10 +89,8 @@ data class RemoteMirror(
  * 同档位保持声明顺序。
  */
 object GithubMirrors {
-    /**
-     * 最新镜像清单。gitee 国内直连，本身就是给国内用户准备的。
-     */
-    const val REMOTE_LIST_URL = "https://gitee.com/mytv-android/my-mirror/raw/master/mirrors.json"
+    /** 最新镜像清单，由本仓库根目录的 `mirrors.json` 维护。 */
+    const val REMOTE_LIST_URL = "https://raw.githubusercontent.com/zhong987456-hub/myMusic/main/mirrors.json"
     private const val PREFS_NAME = "mymusic_mirrors"
     private const val SP_LIST = "mirror_list"
     private const val SP_LIST_AT = "mirror_list_at"

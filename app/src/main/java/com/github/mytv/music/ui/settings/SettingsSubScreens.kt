@@ -2625,8 +2625,8 @@ private fun platformReportSummary(providerId: String, state: MusicUiState): Stri
 
 // ======================= 开源许可 / 隐私说明 =======================
 
-private const val LICENSE_URL = "https://github.com/mytv-android/myMusic/blob/main/LICENSE"
-private const val NOTICES_URL = "https://github.com/mytv-android/myMusic/blob/main/THIRD_PARTY_NOTICES.md"
+private const val LICENSE_URL = "https://github.com/zhong987456-hub/myMusic/blob/main/LICENSE"
+private const val NOTICES_URL = "https://github.com/zhong987456-hub/myMusic/blob/main/THIRD_PARTY_NOTICES.md"
 private const val GPL3_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 
 /** MIT 许可的条款正文（版权行之后的部分）。 */

@@ -14,8 +14,8 @@ myMusic 是面向 Android 6.0 及以上设备的音乐客户端，支持手机�
 
 ## 项目与社区
 
-- 项目主页：https://github.com/mytv-android/myMusic
-- 界面与设计稿汇总：https://mytv-android.github.io/myMusic/
+- 项目主页：https://github.com/zhong987456-hub/myMusic
+- 界面与设计稿汇总：https://zhong987456-hub.github.io/myMusic/
 - Telegram 群组：https://t.me/mytv_android_channel
 - Linux Do 社区：https://linux.do/
 - 配套工具：[易用TV助手](https://github.com/pangtugg/easytv-partner) 收录了 myMusic 及其他开源 TV 应用，可一键安装，并提供扫码遥控、文件传输、应用安装与更新等模块，方便在电视上集中管理和查看各应用的配置与使用教程，无需注册账号。
@@ -38,7 +38,7 @@ myMusic 是面向 Android 6.0 及以上设备的音乐客户端，支持手机�
 
 ## 界面
 
-下面是同一版本 `1.0 (67)` 在 Android 模拟器里的实拍，按页面一排排对应：浏览、播放、设置各一组，最后是海报墙。设计稿原型见 [docs/](docs)，汇总页 <https://mytv-android.github.io/myMusic/>。
+下面是同一版本 `1.0 (67)` 在 Android 模拟器里的实拍，按页面一排排对应：浏览、播放、设置各一组，最后是海报墙。设计稿原型见 [docs/](docs)，汇总页 <https://zhong987456-hub.github.io/myMusic/>。
 
 <table>
   <tr>

@@ -30,7 +30,7 @@ class QrCodeTest {
     @Test
     fun encodesAboutLinks() {
         val links = listOf(
-            "https://github.com/mytv-android/myMusic",
+            "https://github.com/zhong987456-hub/myMusic",
             "https://t.me/mytv_android_channel",
         )
         links.forEach { url ->

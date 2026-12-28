@@ -96,7 +96,7 @@
         tools:targetApi="33">
         <!-- 词幕（Lyricon）歌词提供端；逐字与翻译标签必须和实际推送能力一致。 -->
         <meta-data android:name="lyricon_module" android:value="true" />
-        <meta-data android:name="lyricon_module_author" android:value="mytv-android" />
+        <meta-data android:name="lyricon_module_author" android:value="zhong987456-hub" />
         <meta-data
             android:name="lyricon_module_description"
             android:value="myMusic 歌曲、歌词与播放状态" />

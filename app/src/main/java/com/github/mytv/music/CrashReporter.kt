@@ -157,7 +157,7 @@ internal data class CrashEnvironment(
 /** 不依赖 Android 运行时、可由 JVM 单测直接覆盖的格式化和脱敏逻辑。 */
 internal object CrashReportText {
     private const val ENVIRONMENT_PREFIX = "Environment: "
-    private const val ISSUE_URL = "https://github.com/mytv-android/myMusic/issues/new"
+    private const val ISSUE_URL = "https://github.com/zhong987456-hub/myMusic/issues/new"
     private const val MAX_ISSUE_SUMMARY = 120
 
     private val REDACT_HEADER = Regex(

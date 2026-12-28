@@ -89,7 +89,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
 
-private const val PROJECT_URL = "https://github.com/mytv-android/myMusic"
+private const val PROJECT_URL = "https://github.com/zhong987456-hub/myMusic"
 private const val TELEGRAM_URL = "https://t.me/mytv_android_channel"
 
 /**
@@ -229,7 +229,7 @@ fun AboutScreen(
                     count = 9,
                     onClick = { openUri(PROJECT_URL) },
                     icon = Icons.AutoMirrored.Filled.OpenInNew,
-                    summary = "github.com/mytv-android/myMusic",
+                    summary = "github.com/zhong987456-hub/myMusic",
                     showChevron = false,
                 )
                 ListRow(
@@ -397,7 +397,7 @@ private fun LinksCard(openUri: (String) -> Unit) {
                 Modifier.widthIn(max = qrSize * 2 + 32.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                LinkQrCell("项目主页", "github.com/mytv-android/myMusic", PROJECT_URL, qrSize, Modifier.weight(1f), openUri)
+                LinkQrCell("项目主页", "github.com/zhong987456-hub/myMusic", PROJECT_URL, qrSize, Modifier.weight(1f), openUri)
                 LinkQrCell("Telegram 群组", "t.me/mytv_android_channel", TELEGRAM_URL, qrSize, Modifier.weight(1f), openUri)
             }
         }
