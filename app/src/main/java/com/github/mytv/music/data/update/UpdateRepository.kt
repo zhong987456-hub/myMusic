@@ -825,8 +825,8 @@ class UpdateRepository(
 
     companion object {
         private const val TAG = "UpdateRepository"
-        const val MANIFEST_URL = "https://github.com/mytv-android/myMusic/releases/latest/download/update.json"
-        const val RELEASES_URL = "https://github.com/mytv-android/myMusic/releases"
+        const val MANIFEST_URL = "https://github.com/zhong987456-hub/myMusic/releases/latest/download/update.json"
+        const val RELEASES_URL = "https://github.com/zhong987456-hub/myMusic/releases"
         private const val USER_AGENT = "myMusic-Android"
         private const val APK_MIME = "application/vnd.android.package-archive"
         private const val SYSTEM_INSTALLER_UNAVAILABLE = "系统安装器无法启动，请稍后重试更新"
