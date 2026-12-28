@@ -108,12 +108,20 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = if (userKeystore.exists()) userKeystore else localKeystore
-            storePassword = System.getenv("KEYSTORE_PASSWORD")
-                ?: keystoreProperties.getProperty("storePassword")
-            keyAlias = System.getenv("KEY_ALIAS") ?: keystoreProperties.getProperty("keyAlias")
-            keyPassword = System.getenv("KEY_PASSWORD") ?: keystoreProperties.getProperty("keyPassword")
+        // 没有正式密钥时不要创建 release 签名配置：空 keystore + 空密码的配置
+        // 会让 AGP 在构建一开始就校验失败，release 类型此时走调试签名。
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = if (userKeystore.exists() && userKeystore.length() > 0) {
+                    userKeystore
+                } else {
+                    localKeystore
+                }
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                    ?: keystoreProperties.getProperty("storePassword")
+                keyAlias = System.getenv("KEY_ALIAS") ?: keystoreProperties.getProperty("keyAlias")
+                keyPassword = System.getenv("KEY_PASSWORD") ?: keystoreProperties.getProperty("keyPassword")
+            }
         }
     }
 
