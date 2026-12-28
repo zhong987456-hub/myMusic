@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 关于页上的主页与 Telegram 二维码由本机编码器生成，扫不出来就等于没有这两个入口。
+ * 关于页上的主页二维码由本机编码器生成，扫不出来就等于没有这个入口。
  * 这里校验定位图形、时序图形和模块排布；换链接时先确认改完还能过。
  */
 class QrCodeTest {
@@ -15,7 +15,6 @@ class QrCodeTest {
     fun optimizedPenaltyPreservesExistingMatrices() {
         val fixtures = mapOf(
             "https://github.com/mytv-android/myMusic" to "6fb0dd06e73e64d5c3fbcca1e9138f6a71ff6237e05f985ec64d993b197098b8",
-            "https://t.me/mytv_android_channel" to "c14e23b309043963578e82f21d12f92b53e285af48046d33435d259fad62c465",
             ("https://example.test/login?token=" + "abcdefghij".repeat(120)) to "e4de7fe3374d58396dab258a701414814fa68bb78060d6a5b3cd008292ca8814",
         )
         fixtures.forEach { (text, expected) ->
@@ -31,7 +30,6 @@ class QrCodeTest {
     fun encodesAboutLinks() {
         val links = listOf(
             "https://github.com/zhong987456-hub/myMusic",
-            "https://t.me/mytv_android_channel",
         )
         links.forEach { url ->
             val matrix = QrEncoder.encode(url)

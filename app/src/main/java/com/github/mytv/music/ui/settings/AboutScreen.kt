@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Refresh
@@ -90,11 +89,10 @@ import kotlinx.coroutines.withContext
 import java.time.ZoneId
 
 private const val PROJECT_URL = "https://github.com/zhong987456-hub/myMusic"
-private const val TELEGRAM_URL = "https://t.me/mytv_android_channel"
 
 /**
  * 关于与更新：应用信息、新版本卡片（下载进度、校验、安装都在卡片里完成，要点「立即下载」才开始）、
- * 检查更新 / 隐私 / 许可 / 项目主页 / 群 / 复制诊断。
+ * 检查更新 / 隐私 / 许可 / 项目主页 / 复制诊断。
  */
 @Composable
 fun AboutScreen(
@@ -167,7 +165,7 @@ fun AboutScreen(
                 ListRow(
                     title = "检查更新",
                     index = 0,
-                    count = 9,
+                    count = 8,
                     onClick = ::check,
                     icon = Icons.Filled.Refresh,
                     summary = checkSummary,
@@ -181,7 +179,7 @@ fun AboutScreen(
                 ListRow(
                     title = "问题反馈",
                     index = 1,
-                    count = 9,
+                    count = 8,
                     onClick = {
                         if (crashReportLoaded) {
                             if (crashReport != null) showCrashReport = true
@@ -198,7 +196,7 @@ fun AboutScreen(
                 ListRow(
                     title = "GitHub 镜像源",
                     index = 2,
-                    count = 9,
+                    count = 8,
                     onClick = { showMirrorPicker = true },
                     icon = Icons.Filled.CloudDownload,
                     summary = when (state.githubMirror) {
@@ -210,7 +208,7 @@ fun AboutScreen(
                 ListRow(
                     title = "隐私说明",
                     index = 3,
-                    count = 9,
+                    count = 8,
                     onClick = onPrivacy,
                     icon = Icons.Filled.PrivacyTip,
                     summary = "哪些数据留在本机，哪些会离开",
@@ -218,7 +216,7 @@ fun AboutScreen(
                 ListRow(
                     title = "开源许可",
                     index = 4,
-                    count = 9,
+                    count = 8,
                     onClick = onLicenses,
                     icon = Icons.Filled.Code,
                     summary = "AGPL-3.0 · music-lib、Folia 模组、Rush、AMLL 与第三方依赖",
@@ -226,25 +224,16 @@ fun AboutScreen(
                 ListRow(
                     title = "项目主页",
                     index = 5,
-                    count = 9,
+                    count = 8,
                     onClick = { openUri(PROJECT_URL) },
                     icon = Icons.AutoMirrored.Filled.OpenInNew,
                     summary = "github.com/zhong987456-hub/myMusic",
                     showChevron = false,
                 )
                 ListRow(
-                    title = "Telegram 群组",
-                    index = 6,
-                    count = 9,
-                    onClick = { openUri(TELEGRAM_URL) },
-                    icon = Icons.Filled.Group,
-                    summary = "t.me/mytv_android_channel",
-                    showChevron = false,
-                )
-                ListRow(
                     title = "复制诊断信息",
-                    index = 7,
-                    count = 9,
+                    index = 6,
+                    count = 8,
                     onClick = {
                         scope.launch {
                             clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("myMusic 诊断信息", actions.diagnostics())))
@@ -258,8 +247,8 @@ fun AboutScreen(
                 )
                 ListRow(
                     title = "导出日志文件",
-                    index = 8,
-                    count = 9,
+                    index = 7,
+                    count = 8,
                     onClick = {
                         scope.launch { snackbar.showSnackbar(actions.exportLog()) }
                     },
@@ -365,7 +354,7 @@ private fun GithubMirrorDialog(
 }
 
 /**
- * 主页与群二维码：本机用同一套编码器生成，不依赖外部图片服务。
+ * 主页二维码：本机用同一套编码器生成，不依赖外部图片服务。
  * 手机上点一下直接打开链接；电视上常常没有浏览器，这时用手机扫码。
  */
 @Composable
@@ -391,14 +380,13 @@ private fun LinksCard(openUri: (String) -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        // 两个格子按二维码上限收窄，宽屏上不会各自摊成一片空白
+        // 格子按二维码上限收窄，宽屏上不会摊成一片空白
         Box(Modifier.fillMaxWidth().padding(top = 16.dp), contentAlignment = Alignment.Center) {
             Row(
-                Modifier.widthIn(max = qrSize * 2 + 32.dp),
+                Modifier.widthIn(max = qrSize),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 LinkQrCell("项目主页", "github.com/zhong987456-hub/myMusic", PROJECT_URL, qrSize, Modifier.weight(1f), openUri)
-                LinkQrCell("Telegram 群组", "t.me/mytv_android_channel", TELEGRAM_URL, qrSize, Modifier.weight(1f), openUri)
             }
         }
     }
