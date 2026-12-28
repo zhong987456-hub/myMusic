@@ -22,7 +22,13 @@ val userKeystore = project.file(
     System.getenv("KEYSTORE") ?: keystoreProperties.getProperty("storeFile")
         ?: "keystore.jks"
 )
-val hasReleaseKeystore = userKeystore.exists() || localKeystore.exists()
+// CI 在没有签名密钥的仓库（如 fork）里会生成空的 keystore.jks / signing.properties，
+// 空文件不能当正式签名用，否则 release 构建会因密码为空失败；此时回退调试签名。
+val hasSigningPassword = System.getenv("KEYSTORE_PASSWORD") != null ||
+    keystoreProperties.getProperty("storePassword") != null
+val hasReleaseKeystore = hasSigningPassword &&
+    ((userKeystore.exists() && userKeystore.length() > 0) ||
+        (localKeystore.exists() && localKeystore.length() > 0))
 
 // 安装包命名：软件名+版本号（与 myDV 一致）
 val appVersionName = "1.2"
