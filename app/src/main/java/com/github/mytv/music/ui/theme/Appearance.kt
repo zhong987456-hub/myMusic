@@ -37,12 +37,13 @@ enum class UiStyle(val label: String) {
 /** 底部导航选中动画样式；减少动效开启时一律不播。 */
 enum class NavAnimStyle(val label: String) {
     None("无"),
-    Jelly("果冻"),
+    StringLight("线条猫"),
     Firefly("萤火"),
-    Note("音符"),
-    Comet("彗星"),
+    Jelly("果冻"),
     Plane("纸飞机"),
-    StringLight("弦光"),
+    Cat("小猫"),
+    Comet("彗星"),
+    Note("音符"),
 }
 
 /** 背景壁纸：程序化绘制的场景渐变，日间偏浅、夜间偏深，随界面风格自动适配。 */
