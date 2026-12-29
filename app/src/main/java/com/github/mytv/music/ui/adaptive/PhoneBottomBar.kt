@@ -612,7 +612,7 @@ internal fun NavAnimatedIcon(
             }
         } else {
             val tint = if (selected && night) NightTokens.onLime else if (selected) NavSelectedContent else MaterialTheme.colorScheme.onSurfaceVariant
-            Icon(tab.icon, null, tint = tint, modifier = Modifier.size(22.dp))
+            Icon(if (selected) tab.selectedIcon else tab.icon, null, tint = tint, modifier = Modifier.size(22.dp))
         }
     }
 }
