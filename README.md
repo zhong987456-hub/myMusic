@@ -1,8 +1,5 @@
 # 归弦
 
-<p align="center"><img src="docs/images/banner.png" alt="归弦" width="100%"/></p>
-
-
   <sub>汽水音乐会员整曲的签名服务由 <a href="https://github.com/sodahub-org/sodam">SodaM</a> 提供（AGPL-3.0）· Powered by SodaM</sub>
 </p>
 
@@ -22,73 +19,6 @@
 <p align="center">
   <a href="https://github.com/sodahub-org/sodam"><img src="docs/images/sodam-logo.png" alt="SodaM：第三方汽水音乐桌面客户端，非 归弦 组成部分" height="88"/></a>
 </p>
-
-## 宣传视频
-
-<p align="center">
-  <a href="https://youtu.be/8uoFaqIpxL4">
-    <img src="https://i.ytimg.com/vi/8uoFaqIpxL4/maxresdefault.jpg" alt="归弦 1.1 宣传视频" width="640" style="border-radius: 16px;">
-  </a>
-</p>
-
-## 界面
-
-下面是同一版本 `1.0 (67)` 在 Android 模拟器里的实拍，按页面一排排对应：浏览、播放、设置各一组，最后是海报墙。设计稿原型见 [docs/](docs)，汇总页 <https://zhong987456-hub.github.io/myMusic/>。
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/images/screens/ui-chart.png" width="176" alt="榜单"/><br/><sub>榜单：来源胶囊只决定榜单内容，播放仍按聚合策略自动换源</sub></td>
-    <td align="center"><img src="docs/images/screens/ui-chart-detail.png" width="176" alt="榜单详情"/><br/><sub>榜单详情：播放全部、排序与视图切换、逐曲音源状态</sub></td>
-    <td align="center"><img src="docs/images/screens/ui-playlists.png" width="176" alt="歌单"/><br/><sub>歌单：平台来源与推荐 / 分类切换</sub></td>
-    <td align="center"><img src="docs/images/screens/ui-playlist-detail.png" width="176" alt="歌单详情"/><br/><sub>歌单详情：与榜单共用同一套媒体列表</sub></td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/images/screens/ui-search.png" width="176" alt="聚合搜索"/><br/><sub>聚合搜索：按同一录音合并，逐条标出完整 / 试听 / VIP，异常平台单独显示</sub></td>
-    <td align="center"><img src="docs/images/screens/ui-sources.png" width="176" alt="音源选择"/><br/><sub>音源选择：逐平台列出音源状态，可记住本曲的选择</sub></td>
-    <td align="center"><img src="docs/images/screens/ui-library.png" width="176" alt="我的"/><br/><sub>我的：同步状态直接出现在歌单行上</sub></td>
-    <td align="center"><img src="docs/images/screens/ui-user-playlist.png" width="176" alt="自建歌单"/><br/><sub>自建歌单：添加歌曲、编辑排序与仅本机标记</sub></td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/images/screens/ui-player.png" width="176" alt="全屏播放"/><br/><sub>全屏播放：封面、当前播放源与换源入口常驻</sub></td>
-    <td align="center"><img src="docs/images/screens/ui-lyrics.png" width="176" alt="歌词"/><br/><sub>歌词：逐行高亮，当前句保持视觉中心</sub></td>
-    <td align="center"><img src="docs/images/screens/ui-queue.png" width="176" alt="播放队列"/><br/><sub>播放队列：切换页面不会丢失</sub></td>
-    <td align="center"><img src="docs/images/screens/wall-poster-wall.png" width="176" alt="海报墙"/><br/><sub>海报墙：队列铺成封面墙，点一格就地放大，再点即从这首播放</sub></td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/images/screens/ui-settings.png" width="176" alt="设置"/><br/><sub>设置：外观、播放页、播放与换源、均衡器、音乐源等分组入口</sub></td>
-    <td align="center"><img src="docs/images/screens/ui-sync.png" width="176" alt="音乐库同步"/><br/><sub>音乐库同步：GitHub Gist / Gitee / WebDAV，本机优先</sub></td>
-  </tr>
-</table>
-
-### 模拟器实拍
-
-页面截图之外，下面是同一版本 `1.0 (67)` 在五种屏幕形态上的整机实拍：手机、平板、电视、折叠屏与双面屏各一张，看的是同一套部件在不同屏幕上的真实排布。
-
-<table>
-  <tr>
-    <td align="center"><img src="screenshots/phone.png" height="430" alt="归弦 手机"/><br/><sub>手机 · 1080×2400</sub></td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td align="center" width="50%"><img src="screenshots/fold.png" width="430" alt="归弦 折叠屏"/><br/><sub>折叠屏 · 2208×1840</sub></td>
-    <td align="center" width="50%"><img src="screenshots/dualscreen.png" width="520" alt="归弦 双面屏"/><br/><sub>双面屏 · 2784×1800</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screenshots/tablet.png" width="380" alt="归弦 平板"/><br/><sub>平板 · 2560×1600</sub></td>
-    <td align="center"><img src="screenshots/tv.png" width="430" alt="归弦 电视"/><br/><sub>电视 · 1920×1080</sub></td>
-  </tr>
-</table>
 
 ## 界面结构
 
