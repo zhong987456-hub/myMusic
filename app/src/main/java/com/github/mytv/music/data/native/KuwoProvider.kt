@@ -1238,18 +1238,20 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
 
     /** 按 br 单档取流；接口不给 data.url 视为这一档不可用，返回 null。 */
     private suspend fun fetchKuwoAudioInfo(cookie: String, rid: String, br: String): KuwoAudioInfo? {
-        val randomId = "C_APK_guanwang_${System.currentTimeMillis() * 1_000_000L + Random.nextLong(1_000_000L)}"
+        val format = if (br.contains("flac", ignoreCase = true)) "flac" else "mp3"
         val url = "$MOBI_API?" + query(
-            "f" to "web",
-            "source" to "kwplayercar_ar_6.0.0.9_B_jiakong_vh.apk",
-            "from" to "PC",
+            "user" to KUWO_MOBILE_USER,
+            "source" to KUWO_MOBILE_SOURCE,
             "type" to "convert_url_with_sign",
-            "br" to br,
+            "sig" to "0",
+            "network" to "WIFI",
+            "f" to "web",
             "rid" to rid,
-            "user" to randomId,
+            "br" to br,
+            "format" to format,
         )
         val body = runCatching {
-            NativeHttp.get(url, cookie = cookie, randomIp = true, userAgent = KUWO_USER_AGENT)
+            NativeHttp.get(url, userAgent = KUWO_MOBILE_USER_AGENT)
         }.getOrNull() ?: return null
         val data = runCatching { json.decodeFromString<KuwoMobiResponse>(body).data }.getOrNull()
             ?: return null
@@ -2227,6 +2229,9 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
         const val KUWO_HOME = "https://www.kuwo.cn/"
         const val KUWO_SESSION_COOKIE = "Hm_Iuvt_cdb524f42f23cer9b268564v7y735ewrq2324"
         const val KUWO_SESSION_TTL_MS = 30 * 60 * 1000L
+        const val KUWO_MOBILE_USER = "359307055300426"
+        const val KUWO_MOBILE_SOURCE = "kwplayer_ar_5.1.0.0_B_jiakong_vh.apk"
+        const val KUWO_MOBILE_USER_AGENT = "okhttp/3.10.0"
         const val SEARCH_MUSIC_API = "https://www.kuwo.cn/search/searchMusicBykeyWord"
         const val SEARCH_LEGACY_API = "http://search.kuwo.cn/r.s"
         const val PLAYLIST_DETAIL_API = "http://nplserver.kuwo.cn/pl.svc"
