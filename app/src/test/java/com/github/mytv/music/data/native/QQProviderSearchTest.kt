@@ -120,4 +120,37 @@ class QQProviderSearchTest {
         assertEquals("456", album.extra["album_id"])
         assertEquals("2004-08", album.extra["publish_time"])
     }
+    @Test
+    fun `musicu song detail parses the current track_info response`() {
+        val song = provider.parseMusicuSongDetail(
+            """
+            {
+              "songinfo": {
+                "code": 0,
+                "data": {
+                  "track_info": {
+                    "id": 123,
+                    "mid": "0039MnYb0qxYhV",
+                    "name": "晴天",
+                    "interval": 269,
+                    "type": 0,
+                    "singer": [{"name": "周杰伦"}],
+                    "album": {"mid": "0024bjiL2aocxT", "name": "叶惠美"}
+                  }
+                }
+              }
+            }
+            """.trimIndent(),
+        )
+
+        assertEquals("0039MnYb0qxYhV", song.id)
+        assertEquals("晴天", song.name)
+        assertEquals("周杰伦", song.artist)
+        assertEquals("叶惠美", song.album)
+        assertEquals(269, song.duration)
+        assertEquals("123", song.extra["song_id"])
+        assertEquals("0039MnYb0qxYhV", song.extra["songmid"])
+        assertTrue(song.cover.endsWith("0024bjiL2aocxT.jpg"))
+    }
+
 }
