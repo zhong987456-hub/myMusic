@@ -46,14 +46,19 @@ enum class NavAnimStyle(val label: String) {
     Note("音符"),
 }
 
-/** 背景壁纸：程序化绘制的场景渐变，日间偏浅、夜间偏深，随界面风格自动适配。 */
+/** 背景壁纸：11 张内置场景图；枚举名同时作为 drawable 资源名。 */
 enum class WallpaperStyle(val label: String) {
-    PineForest("松林晨光"),
-    StarBridge("星桥夜色"),
-    ClearSpring("清泉"),
-    LotusPond("莲池"),
-    LakeLight("湖光"),
-    BambooShadow("竹影"),
+    Scene1("窗边眠猫"),
+    Scene2("月夜听风"),
+    Scene3("星月梦境"),
+    Scene4("翠谷秘境"),
+    Scene5("云端星桥"),
+    Scene6("林间瀑布"),
+    Scene7("彩虹溪谷"),
+    Scene8("森林清泉"),
+    Scene9("冰晶仙境"),
+    Scene10("梦幻云海"),
+    Scene11("莲池仙境"),
 }
 
 enum class BlurMode(val label: String) {
@@ -117,7 +122,7 @@ data class Appearance(
     val navAnim: NavAnimStyle = NavAnimStyle.Jelly,
     /** 背景壁纸开关；关时浏览界面是纯色底。 */
     val wallpaperEnabled: Boolean = false,
-    val wallpaper: WallpaperStyle = WallpaperStyle.PineForest,
+    val wallpaper: WallpaperStyle = WallpaperStyle.Scene1,
     val lastSeed: Int = 0,
 ) {
     val nightStyle: Boolean get() = uiStyle == UiStyle.Night
