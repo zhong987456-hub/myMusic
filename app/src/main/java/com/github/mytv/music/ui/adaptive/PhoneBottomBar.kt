@@ -7,7 +7,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -32,7 +31,8 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.NavigationBarItemColors
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,7 +72,11 @@ import com.github.mytv.music.ui.components.PlayPauseButton
 import com.github.mytv.music.ui.components.SelectionActionDock
 import com.github.mytv.music.ui.components.rememberSettlingOffsetState
 import com.github.mytv.music.ui.components.sharedNowPlayingCover
+import com.github.mytv.music.ui.theme.BrandAmber
+import com.github.mytv.music.ui.theme.BrandAmberContent
 import com.github.mytv.music.ui.theme.LocalBlurPolicy
+import com.github.mytv.music.ui.theme.NavSelectedContainer
+import com.github.mytv.music.ui.theme.NavSelectedContent
 import com.github.mytv.music.ui.theme.frosted
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -80,21 +84,19 @@ import kotlin.math.roundToInt
 private val NavBarHeight = 64.dp
 private val MiniHeight = 64.dp
 private val MiniGap = 8.dp
-/** 没歌在播时的浮动导航条离屏幕底边（手势条上沿）和左右边的距离。 */
+/** 悬浮胶囊（与迷你播放器）离屏幕左右边和底边（手势条上沿）的距离。 */
 private val FloatingMargin = 16.dp
 
 /**
  * 浮层总高度（不含系统导航栏），列表底部要让出这么多。
- * 有歌在播时是迷你播放器 + 短导航栏；没歌在播时只有浮动导航条，它离底边还有 16dp。
+ * 导航恒为悬浮胶囊：胶囊高 + 离底边 16dp；有迷你播放器（或多选 dock）时再加它的高与 8dp 间距。
  */
-fun phoneOverlayHeight(hasMini: Boolean, dockedNavOnly: Boolean = false): Dp =
-    if (hasMini) NavBarHeight + MiniHeight + MiniGap * 2
-    else if (dockedNavOnly) NavBarHeight
-    else NavBarHeight + FloatingMargin
+fun phoneOverlayHeight(hasMini: Boolean): Dp =
+    NavBarHeight + FloatingMargin + if (hasMini) MiniHeight + MiniGap else 0.dp
 
 /**
- * 手机底部：多选时 MiniPlayer 的槽位换成悬浮多选菜单，原项目贴底导航继续保留；
- * 没歌在播时也使用贴底导航，不再让普通导航项变成批量操作。退出多选后按原状态恢复。
+ * 手机底部：导航恒为悬浮椭圆胶囊（半透明磨砂），有歌没歌一个样，不再贴底变身；
+ * 迷你播放器在胶囊上方同宽悬浮；多选时迷你播放器槽位换成悬浮多选菜单，胶囊形态不变。
  */
 @Composable
 fun PhoneBottomBar(
@@ -108,7 +110,7 @@ fun PhoneBottomBar(
     showMiniPlayer: Boolean = true,
 ) {
     val blur = LocalBlurPolicy.current.enabled
-    val container = MaterialTheme.colorScheme.surfaceContainer
+    val container = MaterialTheme.colorScheme.surfaceContainerHigh
     val selection = LocalSelectionChrome.current?.current?.takeIf { it.showDock }
     val tabs = visibleTopTabs(state.hiddenTabs)
     Column(modifier.fillMaxWidth()) {
@@ -116,58 +118,51 @@ fun PhoneBottomBar(
             AnimatedContent(targetState = selection != null, label = "miniOrSelection") { selecting ->
                 val content = selection
                 if (selecting && content != null) {
-                    SelectionActionDock(content, Modifier.padding(horizontal = 12.dp, vertical = MiniGap))
+                    SelectionActionDock(content, Modifier.padding(horizontal = FloatingMargin).padding(bottom = MiniGap))
                 } else if (state.current != null && showMiniPlayer) {
-                    MiniPlayer(state, position, actions, onOpenQueue, Modifier.padding(horizontal = 12.dp, vertical = MiniGap))
+                    MiniPlayer(state, position, actions, onOpenQueue, Modifier.padding(horizontal = FloatingMargin).padding(bottom = MiniGap))
                 }
             }
         }
-        if (state.current != null || selection != null) {
-            ShortNavigationBar(
-                modifier = Modifier.frosted(if (blur) container.copy(alpha = 0.72f) else container),
-                containerColor = Color.Transparent,
-                windowInsets = WindowInsets.navigationBars,
-            ) {
-                tabs.forEach { tab ->
-                    val on = selected == tab.route
-                    ShortNavigationBarItem(
-                        selected = on,
-                        onClick = {
-                            // 普通导航保持可用，但选择状态属于当前页面，不能带去另一个入口。
-                            selection?.state?.exit()
-                            onSelect(tab.route)
-                        },
-                        icon = { Icon(if (on) tab.selectedIcon else tab.icon, null) },
-                        label = { Text(tab.label) },
-                    )
-                }
-            }
-        } else {
-            // 外层占满整行只为居中，导航条本身按内容收缩；系统导航栏的高度也要让出来
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(horizontal = FloatingMargin)
-                    .padding(bottom = FloatingMargin),
-                contentAlignment = Alignment.Center,
-            ) {
-                FloatingNavBar(selected = selected, tabs = tabs, onSelect = onSelect, blur = blur, container = container)
-            }
+        // 悬浮椭圆胶囊：左右/底部留边距，系统导航栏高度让出来
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(horizontal = FloatingMargin)
+                .padding(bottom = FloatingMargin),
+        ) {
+            FloatingNavBar(
+                selected = selected,
+                tabs = tabs,
+                onSelect = { route ->
+                    // 普通导航保持可用，但选择状态属于当前页面，不能带去另一个入口。
+                    selection?.state?.exit()
+                    onSelect(route)
+                },
+                blur = blur,
+                container = container,
+            )
         }
     }
 }
 
-/** 浮动导航条一项的宽：4 项加左右各 8dp ≈ 304dp。 */
-private val PillItemWidth = 72.dp
 private val PillPadding = 8.dp
 
+/** 导航选中色：深棕药丸 + 米白，未选中灰褐。手机胶囊与平板栏共用同一组令牌。 */
+@Composable
+private fun navItemColors(): NavigationBarItemColors = NavigationBarItemDefaults.colors(
+    selectedIconColor = NavSelectedContent,
+    selectedTextColor = NavSelectedContent,
+    indicatorColor = NavSelectedContainer,
+    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+)
+
 /**
- * 没歌在播时的底栏：浮动导航条（设计稿 09 节，选定 A）。项直接用贴底那条的 [ShortNavigationBarItem]：
- * 24dp 图标放在 56×32 的指示器里、下面 12sp 字，选中是实心图标加 secondaryContainer 指示器，水波纹只铺在指示器上，
- * 读屏是带选中态的 Tab。开始放歌换成贴底导航栏时只是容器变了，图标和字不跳。
- * 容器 64dp 起、全圆角，每项 72dp、整条居中；surfaceContainer 88%（开模糊是磨砂，关模糊是实色），
- * 阴影 Level 2，浅色主题再加一圈 1dp outlineVariant 40% 描边——压在白列表上也看得出是浮着的；深色只有阴影。
+ * 悬浮椭圆导航条：与迷你播放器同宽、全圆角、半透明磨砂（开模糊 frosted 78%，关模糊半透明实色 82%），
+ * 阴影 Level 2，浅色主题再加一圈 1dp outlineVariant 40% 描边；深色只有阴影。
+ * 选中项深棕药丸 + 米白图标/文字（不透明、加粗），未选中灰褐（onSurfaceVariant，深浅主题都可读）。
  * 大字号时跟着长高，不裁字。
  */
 @Composable
@@ -185,11 +180,12 @@ private fun FloatingNavBar(
     val outline = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
     Row(
         modifier
+            .fillMaxWidth()
             // M3 Level 2 = 3dp
             .shadow(3.dp, shape)
             .clip(shape)
-            // frosted 的模糊层按矩形画，前面的 clip 把它裁成胶囊
-            .then(if (blur) Modifier.frosted(container.copy(alpha = 0.88f), shape) else Modifier.background(container, shape))
+            // frosted 的模糊层按矩形画，前面的 clip 把它裁成胶囊；关模糊也保留半透明
+            .then(if (blur) Modifier.frosted(container.copy(alpha = 0.78f), shape) else Modifier.background(container.copy(alpha = 0.82f), shape))
             .then(if (light) Modifier.border(1.dp, outline, shape) else Modifier)
             .heightIn(min = NavBarHeight)
             .padding(horizontal = PillPadding)
@@ -202,8 +198,16 @@ private fun FloatingNavBar(
                 selected = on,
                 onClick = { onSelect(tab.route) },
                 icon = { Icon(if (on) tab.selectedIcon else tab.icon, null) },
-                label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                modifier = Modifier.width(PillItemWidth),
+                label = {
+                    Text(
+                        tab.label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                    )
+                },
+                colors = navItemColors(),
+                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -223,7 +227,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
     val currentThreshold by rememberUpdatedState(threshold)
     val currentActions by rememberUpdatedState(actions)
     val blur = LocalBlurPolicy.current.enabled
-    val container = MaterialTheme.colorScheme.secondaryContainer
+    val container = MaterialTheme.colorScheme.surfaceContainerHigh
     val shape = RoundedCornerShape(20.dp)
     val source = state.currentSource?.providerName ?: song.source
     Box(
@@ -232,17 +236,17 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
             .height(MiniHeight)
             .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f))
             .clip(shape)
-            .background(MaterialTheme.colorScheme.primaryContainer),
+            .background(NavSelectedContainer),
     ) {
         Row(
             Modifier.fillMaxSize().padding(start = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(Icons.Filled.MyLocation, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            Icon(Icons.Filled.MyLocation, null, tint = NavSelectedContent)
             Text(
                 "打开来源歌单",
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = NavSelectedContent,
                 style = MaterialTheme.typography.labelLarge,
             )
         }
@@ -251,7 +255,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                 .fillMaxSize()
                 .offset { IntOffset(drag.offset.roundToInt(), 0) }
                 .clip(shape)
-                .frosted(if (blur) container.copy(alpha = 0.82f) else container, shape)
+                .frosted(if (blur) container.copy(alpha = 0.78f) else container.copy(alpha = 0.82f), shape)
                 .miniPlayerProgress(position, state.duration, state.current?.isLive == true)
             .combinedClickable(
                 onClickLabel = state.miniPlayerTarget.openLabel,
@@ -311,21 +315,21 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                 song.title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 "${song.displayArtist} · $source",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        PlayPauseButton(state.playing, { actions.transport("play") }, size = PlayButtonSize.Mini)
+        PlayPauseButton(state.playing, { actions.transport("play") }, size = PlayButtonSize.Mini, containerColor = BrandAmber, contentColor = BrandAmberContent)
         IconButton(onClick = { actions.transport("next") }, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Filled.SkipNext, "下一首", tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Icon(Icons.Filled.SkipNext, "下一首", tint = MaterialTheme.colorScheme.onSurface)
         }
     }
     }
@@ -334,8 +338,8 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
 /** 整条迷你播放器底边的 2dp 进度；只在绘制阶段读进度，不触发其他内容重组。 */
 @Composable
 private fun Modifier.miniPlayerProgress(position: State<Long>, duration: Long, live: Boolean = false): Modifier {
-    val progressColor = MaterialTheme.colorScheme.primary
-    val trackColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.12f)
+    val progressColor = BrandAmber
+    val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
     return drawBehind {
         val fraction = if (!live && duration > 0) (position.value.toFloat() / duration).coerceIn(0f, 1f) else 0f
         val lineHeight = 2.dp.toPx()

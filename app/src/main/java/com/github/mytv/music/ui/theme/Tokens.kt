@@ -58,6 +58,13 @@ val BrandAmber = Color(0xFFF2C14E)
 val BrandCinnabar = Color(0xFFC73E2C)
 val BrandInkGreen = Color(0xFF0E2E2B)
 
+/** 导航选中药丸：深棕底 + 米白图标/文字，全 App 导航（手机胶囊、平板栏）共用；深浅主题下都保持不透明。 */
+val NavSelectedContainer = Color(0xFF3E3520)
+val NavSelectedContent = Color(0xFFFFF3D6)
+
+/** 琥珀播放键上的图标色（深棕）。 */
+val BrandAmberContent = Color(0xFF33270A)
+
 /**
  * 压图遮罩：所有封面上的文字共用这一层——底部深色渐变（透明 → 黑 0.82）+ 白字，
  * 不再用浅色表面渐变压封面，避免封面自带文字与标题打架、深浅封面对比度不可控。

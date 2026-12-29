@@ -575,10 +575,9 @@ fun MyMusicApp(model: MusicViewModel) {
     // myHarness 的对话与设置页都是沉浸式界面：隐藏迷你播放器 / 底部播放条，把空间留给内容与输入区
     val hideMiniPlayer = route == "harness" || route?.startsWith("harness/") == true
     val overlayBottom = when {
-        // 多选菜单与 MiniPlayer 同槽位；无播放进入时也按「Dock + 贴底导航」让位。
+        // 多选菜单与 MiniPlayer 同槽位；导航恒为悬浮胶囊，留白只看有没有迷你播放器/dock。
         window.isPhone -> phoneOverlayHeight(
             hasMini = selectionDock != null || (state.current != null && !hideMiniPlayer),
-            dockedNavOnly = hideMiniPlayer && selectionDock == null && state.current != null,
         ) + navInset
         // 横屏和没有固定侧栏的宽页使用悬浮 Dock，原底部播放条此时不再占一排。
         selectionDock != null && !window.isTv -> BottomPlayerBarHeight + navInset

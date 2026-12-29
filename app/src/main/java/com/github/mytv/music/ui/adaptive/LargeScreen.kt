@@ -47,6 +47,7 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -90,8 +91,20 @@ import com.github.mytv.music.ui.player.TransportButtonGroup
 import com.github.mytv.music.ui.player.TransportGroupSize
 import com.github.mytv.music.ui.player.sleepLabel
 import com.github.mytv.music.ui.theme.LocalBlurPolicy
+import com.github.mytv.music.ui.theme.NavSelectedContainer
+import com.github.mytv.music.ui.theme.NavSelectedContent
 import com.github.mytv.music.ui.theme.PlayerTheme
 import com.github.mytv.music.ui.theme.frosted
+
+/** 平板导航栏选中色与手机胶囊同一组令牌：深棕药丸 + 米白，未选中灰褐。 */
+@Composable
+private fun railItemColors() = NavigationRailItemDefaults.colors(
+    selectedIconColor = NavSelectedContent,
+    selectedTextColor = NavSelectedContent,
+    indicatorColor = NavSelectedContainer,
+    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+)
 
 /** 平板导航栏：可见的顶层入口在上，设置在底部。FAB 菜单不和导航栏同屏，新建入口改在页面里用 Split button。 */
 @Composable
@@ -103,7 +116,7 @@ fun TabletNavRail(
 ) {
     NavigationRail(
         modifier = Modifier.fillMaxHeight().width(96.dp),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Spacer(Modifier.height(20.dp))
         tabs.forEach { tab ->
@@ -112,7 +125,8 @@ fun TabletNavRail(
                 selected = on,
                 onClick = { onSelect(tab.route) },
                 icon = { Icon(if (on) tab.selectedIcon else tab.icon, null) },
-                label = { Text(tab.label) },
+                label = { Text(tab.label, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal) },
+                colors = railItemColors(),
                 modifier = Modifier.padding(vertical = 4.dp),
             )
         }
@@ -122,7 +136,8 @@ fun TabletNavRail(
             selected = on,
             onClick = onSettings,
             icon = { Icon(if (on) Icons.Filled.Settings else Icons.Outlined.Settings, null) },
-            label = { Text("设置") },
+            label = { Text("设置", fontWeight = if (on) FontWeight.Bold else FontWeight.Normal) },
+            colors = railItemColors(),
             modifier = Modifier.padding(bottom = 16.dp),
         )
     }
