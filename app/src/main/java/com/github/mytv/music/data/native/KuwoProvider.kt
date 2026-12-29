@@ -13,6 +13,7 @@ import com.github.mytv.music.data.Song
 import com.github.mytv.music.data.TopList
 import com.github.mytv.music.data.normalizePublishTime
 import com.github.mytv.music.data.toAlbumSummary
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
@@ -2368,6 +2369,7 @@ private data class KuwoSearchResponse(
 @Serializable
 private data class KuwoSearchData(val list: List<KuwoSearchItem>? = null)
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 private data class KuwoSearchItem(
     @SerialName("MUSICRID") @JsonNames("rid", "id") val musicRid: String = "",
