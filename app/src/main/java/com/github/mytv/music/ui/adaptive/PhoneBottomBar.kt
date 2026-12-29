@@ -463,7 +463,7 @@ internal fun NavAnimatedIcon(
         sin(progress.value * PI).toFloat(),
     ) else 0f
     val iconTint = when {
-        selected && night -> NightTokens.onLime
+        selected && night -> NightTokens.lime
         selected -> NavSelectedContent
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -597,7 +597,7 @@ internal fun NavAnimatedIcon(
                 }
             }
         } else {
-            val tint = if (selected && night) NightTokens.onLime else if (selected) NavSelectedContent else MaterialTheme.colorScheme.onSurfaceVariant
+            val tint = if (selected && night) NightTokens.lime else if (selected) NavSelectedContent else MaterialTheme.colorScheme.onSurfaceVariant
             Icon(if (selected) tab.selectedIcon else tab.icon, null, tint = tint, modifier = Modifier.size(22.dp))
         }
     }
