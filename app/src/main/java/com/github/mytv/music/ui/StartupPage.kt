@@ -24,10 +24,12 @@ enum class StartupPage(val id: String, val label: String, val tab: TopTab? = nul
 fun visibleTopTabs(hiddenTabs: Set<String>): List<TopTab> =
     TopTab.entries.filter { it == TopTab.Library || it.route !in hiddenTabs }
 
-/** 冷启动的底层入口：设置里选中的入口被隐藏或认不出来时，落到第一个可见入口。 */
+/** 冷启动的底层入口：没设置过（或选的是播放页/海报墙覆盖层）默认落到「歌单」；选中的入口被隐藏时也落歌单，歌单被隐藏才落第一个可见入口。已设置过的用户保持其选择。 */
 fun startupTabFor(startup: String?, hiddenTabs: Set<String>): TopTab {
     val visible = visibleTopTabs(hiddenTabs)
-    return visible.firstOrNull { it.route == startup } ?: visible.first()
+    return visible.firstOrNull { it.route == startup }
+        ?: visible.firstOrNull { it == TopTab.Playlists }
+        ?: visible.first()
 }
 
 /**

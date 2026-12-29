@@ -500,10 +500,10 @@ private fun LayoutModeChips(selected: LayoutMode, onSelect: (LayoutMode) -> Unit
     }
 }
 
-/** 启动页：冷打开应用时停在哪个顶层入口，或者直接打开播放页 / 海报墙。设置里存的是 id，认不出来的回默认「榜单」。 */
+/** 启动页：冷打开应用时停在哪个顶层入口，或者直接打开播放页 / 海报墙。设置里存的是 id，没设置过默认「歌单」。 */
 @Composable
 private fun StartupPageOptions(selectedRoute: String, onSelect: (String) -> Unit) {
-    val selected = StartupPage.byId(selectedRoute) ?: StartupPage.Charts
+    val selected = StartupPage.byId(selectedRoute) ?: StartupPage.Playlists
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StartupPage.entries.forEach { page ->

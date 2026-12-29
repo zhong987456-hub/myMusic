@@ -602,7 +602,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     val settingsReady: StateFlow<Boolean> = _settingsReady.asStateFlow()
 
     /** 这次启动停在哪个入口：[settingsReady] 变 true 之前按磁盘上的设置定好。[state] 走另一条流，那一刻可能还是默认值。 */
-    var startupRoute: String = TopTab.Charts.route
+    var startupRoute: String = TopTab.Playlists.route
         private set
 
     /** 电视遥控器快捷指令的最新一份；MainActivity 拦遥控器按键时同步读取。 */
@@ -9364,15 +9364,42 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         maybeAutoPlayOnLaunch()
     }
 
-    /** 启动恢复结束后按启动页设置盖上播放页 / 海报墙；队列是空的就留在首页。 */
+    /**
+     * 启动恢复结束后按启动页设置盖上播放页 / 海报墙。
+     * 队列还没恢复/同步好时不要把落点消费掉（旧实现在这里直接放弃，海报墙启动就失效）：
+     * 保留待打开状态，等队列就绪后由 [awaitLaunchOverlayQueue] 补上；队列最终为空才留在首页。
+     */
     private fun resolveLaunchOverlay() {
         if (!launchRestoreSettled) return
         val overlay = launchOverlay ?: return
+        val ready = when (overlay) {
+            StartupPage.Player -> base.value.current != null
+            StartupPage.PosterWall -> base.value.queue.isNotEmpty() && base.value.current != null
+            else -> true
+        }
+        if (!ready) {
+            awaitLaunchOverlayQueue()
+            return
+        }
         launchOverlay = null
         when (overlay) {
-            StartupPage.Player -> if (base.value.current != null) openPlayer(true)
-            StartupPage.PosterWall -> if (base.value.queue.isNotEmpty()) openPosterWall()
+            StartupPage.Player -> openPlayer(true)
+            StartupPage.PosterWall -> openPosterWall()
             else -> Unit
+        }
+    }
+
+    private var launchOverlayWaiter: Job? = null
+
+    /** 等启动队列恢复/同步出当前歌曲后，再补盖播放页 / 海报墙；最多等 15 秒，超时留在首页。 */
+    private fun awaitLaunchOverlayQueue() {
+        if (launchOverlayWaiter?.isActive == true) return
+        launchOverlayWaiter = viewModelScope.launch {
+            val ready = withTimeoutOrNull(15_000) {
+                base.first { it.queue.isNotEmpty() && it.current != null }
+                true
+            } ?: false
+            if (ready) resolveLaunchOverlay() else launchOverlay = null
         }
     }
 
