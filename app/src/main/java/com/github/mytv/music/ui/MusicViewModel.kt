@@ -11749,7 +11749,7 @@ internal fun AppSettings.toAppearance() = Appearance(
         ?: com.github.mytv.music.ui.theme.NavAnimStyle.Jelly,
     wallpaperEnabled = wallpaperEnabled,
     wallpaper = com.github.mytv.music.ui.theme.WallpaperStyle.entries.find { it.name == wallpaper }
-        ?: com.github.mytv.music.ui.theme.WallpaperStyle.PineForest,
+        ?: com.github.mytv.music.ui.theme.WallpaperStyle.Scene1,
     blur = BlurMode.entries.find { it.name == blurMode } ?: BlurMode.Auto,
     reduceMotion = reduceMotion,
     hapticStrength = hapticStrength,
