@@ -270,13 +270,15 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Box(
-            Modifier
-                .width(54.dp)
-                .height(30.dp)
-                .background(pill, RoundedCornerShape(percent = 50)),
-            contentAlignment = Alignment.Center,
-        ) {
+        // 选中底色与动画图层分离：动画画布需要 64×44dp 的空间向胶囊上方跃起，
+        // 不能被 54×30dp 的胶囊尺寸压缩，否则只剩一块静态色块。
+        Box(Modifier.size(64.dp, 44.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .width(54.dp)
+                    .height(30.dp)
+                    .background(pill, RoundedCornerShape(percent = 50)),
+            )
             NavAnimatedIcon(tab, selected, clickPulse)
         }
         Text(
@@ -453,7 +455,7 @@ internal fun NavAnimatedIcon(
     val style = styleOverride ?: appearance.navAnim
     val animate = selected && !appearance.reduceMotion && style != NavAnimStyle.None
     val night = LocalNightStyle.current
-    val glow = if (night) NightTokens.lime else BrandAmber
+    val glow = if (night) NightTokens.onLime else BrandAmber
 
     // 选中/重复点按时做一次较大的弹跳；平时保留轻柔的待机起伏。
     val progress = remember(tab.route, style) { Animatable(0f) }
