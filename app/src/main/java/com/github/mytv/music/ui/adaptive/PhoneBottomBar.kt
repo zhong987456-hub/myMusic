@@ -446,7 +446,7 @@ internal fun NavAnimatedIcon(
     LaunchedEffect(selected, style, appearance.reduceMotion, clickPulse) {
         if (animate) {
             progress.snapTo(0f)
-            progress.animateTo(1f, tween(durationMillis = 560))
+            progress.animateTo(1f, tween(durationMillis = 520))
         } else {
             progress.snapTo(0f)
         }
@@ -455,7 +455,7 @@ internal fun NavAnimatedIcon(
     val phase = transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1050, easing = LinearEasing), RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart),
         label = "dockNavPhase",
     )
     val hop = if (animate) maxOf(
