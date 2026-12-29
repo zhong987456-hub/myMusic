@@ -266,7 +266,7 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, 
                 indication = ripple(bounded = false, radius = 34.dp),
                 onClick = { clickPulse++; onClick() },
             )
-            .padding(vertical = 5.dp),
+            .padding(vertical = 0.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
