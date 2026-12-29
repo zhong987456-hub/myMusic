@@ -96,15 +96,20 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
             url,
             "https://www.kuwo.cn/search/list?key=${urlEncode(keyword)}",
         )
-        val response = try {
-            json.decodeFromString<KuwoSearchResponse>(body)
+        return try {
+            parseKuwoSearchResponse(body)
         } catch (e: Exception) {
             throw IllegalStateException("kuwo json parse error: ${e.message}", e)
         }
+    }
+
+    internal fun parseKuwoSearchResponse(body: String): List<Song> {
+        val response = json.decodeFromString<KuwoSearchResponse>(body)
         val items = response.data?.list?.takeIf { it.isNotEmpty() } ?: response.abslist.orEmpty()
         return items.mapNotNull { item ->
             if (item.bitSwitch == 0) return@mapNotNull null
             val cleanId = item.musicRid.removePrefix("MUSIC_")
+            if (cleanId.isBlank()) return@mapNotNull null
             Song(
                 id = cleanId,
                 name = item.songName,
@@ -114,9 +119,8 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
                 size = parseSizeFromMInfo(item.minfo),
                 bitrate = parseBitrateFromMInfo(item.minfo),
                 source = "kuwo",
-                // 搜索结果里 hts_MVPIC 只给有 MV 的曲子，普通歌曲一律靠 web_albumpic_short。
                 cover = normalizeKuwoImageUrl(firstNonEmpty(item.webAlbumPicShort, item.htsMvPic)),
-                link = "http://www.kuwo.cn/play_detail/$cleanId",
+                link = "https://www.kuwo.cn/play_detail/$cleanId",
                 extra = mapOf("rid" to cleanId),
             )
         }
