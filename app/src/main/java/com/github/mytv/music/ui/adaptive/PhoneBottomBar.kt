@@ -82,7 +82,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private val NavBarHeight = 64.dp
-private val MiniHeight = 64.dp
+private val MiniHeight = 54.dp
 private val MiniGap = 8.dp
 /** 悬浮胶囊（与迷你播放器）离屏幕左右边和底边（手势条上沿）的距离。 */
 private val FloatingMargin = 16.dp
@@ -305,16 +305,16 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                     },
                 )
             }
-            .padding(start = 8.dp, end = 4.dp),
+            .padding(start = 6.dp, end = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Cover(song.cover, song.title, 48.dp, Modifier.sharedNowPlayingCover(RoundedCornerShape(12.dp)), corner = 12.dp)
+        Cover(song.cover, song.title, 40.dp, Modifier.sharedNowPlayingCover(RoundedCornerShape(10.dp)), corner = 10.dp)
         // 整行的读屏文案已包含歌名和歌手，这里的文字不再单独读
         Column(Modifier.weight(1f).clearAndSetSemantics {}) {
             Text(
                 song.title,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -322,15 +322,15 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
             )
             Text(
                 "${song.displayArtist} · $source",
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        PlayPauseButton(state.playing, { actions.transport("play") }, size = PlayButtonSize.Mini, containerColor = BrandAmber, contentColor = BrandAmberContent)
-        IconButton(onClick = { actions.transport("next") }, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Filled.SkipNext, "下一首", tint = MaterialTheme.colorScheme.onSurface)
+        PlayPauseButton(state.playing, { actions.transport("play") }, size = PlayButtonSize.Compact, containerColor = BrandAmber, contentColor = BrandAmberContent)
+        IconButton(onClick = { actions.transport("next") }, modifier = Modifier.size(40.dp)) {
+            Icon(Icons.Filled.SkipNext, "下一首", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
         }
     }
     }

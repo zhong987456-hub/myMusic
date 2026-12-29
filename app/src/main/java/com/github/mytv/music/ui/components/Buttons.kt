@@ -66,13 +66,11 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /** 固定圆形播放键的可见尺寸；不足 48dp 时由外层透明 Surface 补足点击区。 */
-enum class PlayButtonSize(val diameter: Dp, val icon: Dp) {
-    Mini(40.dp, 22.dp),
-    Small(44.dp, 24.dp),
-    Medium(56.dp, 28.dp),
-    ;
-
-    val touchTarget: Dp get() = maxOf(48.dp, diameter)
+enum class PlayButtonSize(val diameter: Dp, val icon: Dp, val touchTarget: Dp) {
+    Compact(36.dp, 20.dp, 40.dp),
+    Mini(40.dp, 22.dp, 48.dp),
+    Small(44.dp, 24.dp, 48.dp),
+    Medium(56.dp, 28.dp, 56.dp),
 }
 
 /** 播放 / 暂停只切换图标，轮廓始终为圆；按下时轻微缩放，不改变布局尺寸。 */
