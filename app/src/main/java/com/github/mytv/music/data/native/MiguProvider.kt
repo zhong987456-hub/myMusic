@@ -1225,7 +1225,7 @@ class MiguProvider : BaseNativeProvider(MIGU_INFO) {
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
         const val ANDROID_CHANNEL = "0146832"
         const val ANDROID_VERSION = "7.41.13"
-        const val REFERER = "http://music.migu.cn/"
+        const val REFERER = "https://music.migu.cn/"
         const val SEARCH_URL = "https://app.c.nf.migu.cn/MIGUM2.0/v1.0/content/search_all.do"
         const val RESOURCE_INFO_URL = "https://app.c.nf.migu.cn/MIGUM2.0/v1.0/content/resourceinfo.do"
         const val PLAYLIST_SONGS_URL = "https://app.c.nf.migu.cn/MIGUM3.0/resource/playlist/song/v2.0"
