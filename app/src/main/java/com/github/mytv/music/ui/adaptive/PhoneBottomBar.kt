@@ -53,6 +53,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -226,6 +228,8 @@ private fun FloatingNavBar(
 @Composable
 private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val night = LocalNightStyle.current
+    // 点按计数：点已选中项也触发一次大跳跃，不只靠切换瞬间
+    var clickPulse by remember(tab.route) { mutableIntStateOf(0) }
     val pill by animateColorAsState(
         targetValue = when {
             !selected -> Color.Transparent
@@ -251,7 +255,7 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, 
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(bounded = false, radius = 34.dp),
-                onClick = onClick,
+                onClick = { clickPulse++; onClick() },
             )
             .padding(vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -264,7 +268,7 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, 
                 .background(pill, RoundedCornerShape(percent = 50)),
             contentAlignment = Alignment.Center,
         ) {
-            NavAnimatedIcon(tab, selected)
+            NavAnimatedIcon(tab, selected, clickPulse)
         }
         Text(
             tab.label,
@@ -424,7 +428,7 @@ private fun Modifier.miniPlayerProgress(position: State<Long>, duration: Long, l
  * 药丸上层（zIndex）自由跳出。减少动效开启时只画静态图标。纯绘制层，不影响点击与读屏。
  */
 @Composable
-private fun NavAnimatedIcon(tab: TopTab, selected: Boolean) {
+private fun NavAnimatedIcon(tab: TopTab, selected: Boolean, clickPulse: Int = 0) {
     val appearance = LocalAppearance.current
     val style = appearance.navAnim
     val animate = selected && !appearance.reduceMotion && style != NavAnimStyle.None
@@ -435,27 +439,31 @@ private fun NavAnimatedIcon(tab: TopTab, selected: Boolean) {
         selected -> NavSelectedContent
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    // 一次性进度：selected 变 true 的那一帧从 0 播到 1；键含 selected，切换必触发
+    // 一次大跳跃：切换到本项、或点按本项（含已选中）时播 560ms
     val progress = remember(tab.route, style) { Animatable(0f) }
-    LaunchedEffect(selected, style, appearance.reduceMotion) {
-        if (animate) {
+    LaunchedEffect(selected, style, appearance.reduceMotion, clickPulse) {
+        if (animate && (selected || clickPulse > 0)) {
             progress.snapTo(0f)
-            progress.animateTo(1f, tween(durationMillis = 480))
+            progress.animateTo(1f, tween(durationMillis = 560))
         } else {
             progress.snapTo(0f)
         }
     }
-    // 持续呼吸（萤火光晕 / 弦光弧）
-    val breathing = if (animate && (style == NavAnimStyle.Firefly || style == NavAnimStyle.StringLight)) {
-        val transition = rememberInfiniteTransition(label = "navBreath")
+    // 持续动效：选中项一直轻跳/呼吸，不靠用户盯住切换瞬间；周期约 1.4s
+    val phase = if (animate) {
+        val transition = rememberInfiniteTransition(label = "navIdle")
         transition.animateFloat(
-            initialValue = 0.45f, targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Reverse),
-            label = "navBreathAlpha",
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart),
+            label = "navIdlePhase",
         ).value
     } else 0f
+    val breathing = 0.45f + 0.55f * sin(phase * PI).toFloat()
     val p = progress.value
-    val hop = sin(p * PI).toFloat() // 0→1→0，跳跃包络
+    // 大跳包络 + 持续小跳包络（每周期跳两次中的一次，幅度约一半）
+    val bigHop = sin(p * PI).toFloat()
+    val idleHop = if (animate) sin(phase * PI).toFloat().let { it * it } else 0f
+    val hop = maxOf(bigHop, idleHop * 0.55f)
     Box(contentAlignment = Alignment.Center, modifier = Modifier.zIndex(1f)) {
         if (animate) {
             when (style) {
@@ -473,7 +481,7 @@ private fun NavAnimatedIcon(tab: TopTab, selected: Boolean) {
                     }
                 }
                 NavAnimStyle.Comet -> Canvas(Modifier.size(64.dp, 40.dp)) {
-                    val alpha = (1f - p).coerceIn(0f, 1f)
+                    val alpha = maxOf((1f - p).coerceIn(0f, 1f), idleHop * 0.9f)
                     if (alpha > 0f) {
                         drawLine(
                             glow.copy(alpha = 0.85f * alpha),
@@ -507,20 +515,20 @@ private fun NavAnimatedIcon(tab: TopTab, selected: Boolean) {
                 NavAnimStyle.Note -> {
                     Text(
                         "♪",
-                        color = glow.copy(alpha = (1f - p).coerceIn(0f, 1f)),
+                        color = glow.copy(alpha = maxOf((1f - p).coerceIn(0f, 1f), idleHop)),
                         fontSize = 19.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
-                            .offset { IntOffset(16.dp.roundToPx(), (-8 - 24 * p).dp.roundToPx()) }
+                            .offset { IntOffset(16.dp.roundToPx(), (-8 - 24 * maxOf(p, phase)).dp.roundToPx()) }
                             .graphicsLayer { rotationZ = -16f * p },
                     )
                     Text(
                         "♫",
-                        color = glow.copy(alpha = (0.8f - p).coerceIn(0f, 1f)),
+                        color = glow.copy(alpha = maxOf((0.8f - p).coerceIn(0f, 1f), idleHop * 0.8f)),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
-                            .offset { IntOffset((-22).dp.roundToPx(), (-4 - 18 * p).dp.roundToPx()) }
+                            .offset { IntOffset((-22).dp.roundToPx(), (-4 - 18 * maxOf(p, phase)).dp.roundToPx()) }
                             .graphicsLayer { rotationZ = 12f * p },
                     )
                 }

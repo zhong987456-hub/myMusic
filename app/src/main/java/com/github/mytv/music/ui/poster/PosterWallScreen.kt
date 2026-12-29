@@ -111,7 +111,34 @@ internal fun PosterWallScreen(
     focusReady: () -> Boolean,
     onOpenQueue: () -> Unit,
 ) {
-    val current = state.current ?: return
+    val current = state.current
+    if (current == null) {
+        // 空队列空状态（启动页设为海报墙且没有任何歌曲时）：明确告诉用户已打开、去哪里挑歌
+        PredictiveBackHandler(enabled = active) { events ->
+            try {
+                events.collect { }
+                actions.closePosterWall()
+            } catch (_: CancellationException) {
+            }
+        }
+        Box(
+            Modifier.fillMaxSize().padding(32.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("海报墙", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.size(12.dp))
+                Text(
+                    "暂无歌曲。先去歌单挑一首播放，这里会铺成海报墙。",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.size(24.dp))
+                FilledTonalButton(onClick = actions::closePosterWall) { Text("去挑歌") }
+            }
+        }
+        return
+    }
     val window = LocalAppWindow.current
     val tv = window.isTv
     // 海报墙是慢慢逛的，手一直悬在屏幕前点来点去：开着时常亮，别逛到一半熄屏（电视走设置里的开关）

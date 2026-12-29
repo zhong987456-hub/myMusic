@@ -262,7 +262,7 @@ fun AppearanceSettingsScreen(
                         ) { actions.setNavAnim(style) }
                     }
                 }
-                SettingsNote("底部导航选中项的跳跃动画；开启「减少动画」时不播放。")
+                SettingsNote("底部导航选中项会持续轻跳，点按任意一项立即大跳一次；开启「减少动画」时不播放。")
             }
         }
         item(key = "wallpaperHead", contentType = "sectionHeader") { SectionLabel("背景壁纸") }

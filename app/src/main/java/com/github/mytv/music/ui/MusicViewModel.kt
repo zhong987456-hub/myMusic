@@ -9366,8 +9366,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
      * 启动恢复结束后按启动页设置盖上播放页 / 海报墙。
-     * 队列还没恢复/同步好时不要把落点消费掉（旧实现在这里直接放弃，海报墙启动就失效）：
-     * 保留待打开状态，等队列就绪后由 [awaitLaunchOverlayQueue] 补上；队列最终为空才留在首页。
+     * 队列为空（新装、无播放历史）也要打开：先短等恢复/同步，再用最近播放/收藏/下载/本地曲库
+     * 装载一份队列（不自动播放）；实在没有任何歌曲时海报墙开空状态、播放页给出提示，
+     * 不要默默留在首页——那正是用户反馈的「海报墙启动不行」。
      */
     private fun resolveLaunchOverlay() {
         if (!launchRestoreSettled) return
@@ -9378,7 +9379,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             else -> true
         }
         if (!ready) {
-            awaitLaunchOverlayQueue()
+            seedLaunchOverlayQueue(overlay)
             return
         }
         launchOverlay = null
@@ -9391,15 +9392,69 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     private var launchOverlayWaiter: Job? = null
 
-    /** 等启动队列恢复/同步出当前歌曲后，再补盖播放页 / 海报墙；最多等 15 秒，超时留在首页。 */
-    private fun awaitLaunchOverlayQueue() {
+    /** 启动落点队列装载：短等恢复队列出现；仍为空就从历史/收藏/下载/本地取前 60 首装上再打开。 */
+    private fun seedLaunchOverlayQueue(overlay: StartupPage) {
         if (launchOverlayWaiter?.isActive == true) return
         launchOverlayWaiter = viewModelScope.launch {
-            val ready = withTimeoutOrNull(15_000) {
+            // 给控制器同步/队列恢复留一点时间，避免抢在真队列前面装载
+            val restored = withTimeoutOrNull(3_000) {
                 base.first { it.queue.isNotEmpty() && it.current != null }
                 true
             } ?: false
-            if (ready) resolveLaunchOverlay() else launchOverlay = null
+            if (launchOverlay != overlay) return@launch
+            if (restored) {
+                resolveLaunchOverlay()
+                return@launch
+            }
+            val songs = runCatching {
+                val dao = app.database.dao()
+                val fromSaved = (dao.songsOnce("history") + dao.songsOnce(PlaylistTransfer.FAVORITE_BUCKET))
+                    .mapNotNull { runCatching { it.song() }.getOrNull() }
+                val fromDownloads = downloads.value.mapNotNull { runCatching { it.song() }.getOrNull() }
+                val localIndex = withTimeoutOrNull(3_000) { app.localLibrary.index.first { it.loaded } }
+                val fromLocal = localIndex?.items.orEmpty().filter { it.onDevice }.map { it.song }
+                (fromSaved + fromDownloads + fromLocal).distinctBy { it.key }.take(60)
+            }.getOrDefault(emptyList())
+            if (launchOverlay != overlay) return@launch
+            launchOverlay = null
+            if (songs.isEmpty()) {
+                when (overlay) {
+                    // 没有任何歌曲也打开海报墙空状态，让用户知道已生效、去哪里挑歌
+                    StartupPage.PosterWall -> base.value = base.value.copy(posterOpen = true, playerOpen = false)
+                    StartupPage.Player -> message("暂无歌曲，先挑一首播放")
+                    else -> Unit
+                }
+                return@launch
+            }
+            if (base.value.queue.isNotEmpty() && base.value.current != null) {
+                // 装载期间真队列到了：用真队列打开，不覆盖
+                when (overlay) {
+                    StartupPage.Player -> openPlayer(true)
+                    StartupPage.PosterWall -> openPosterWall()
+                    else -> Unit
+                }
+                return@launch
+            }
+            val tracks = songs.map(::canonicalForSong)
+            val first = songs.first()
+            val firstTrack = tracks.firstOrNull()
+            base.update {
+                it.copy(
+                    queue = songs,
+                    canonicalQueue = tracks,
+                    queueId = it.queueId + 1,
+                    current = first,
+                    currentTrack = firstTrack,
+                    currentSource = firstTrack?.sources?.find { source -> source.song.key == first.key },
+                    duration = first.duration * 1000L,
+                    playing = false,
+                    posterOpen = overlay == StartupPage.PosterWall,
+                    playerOpen = overlay == StartupPage.Player,
+                )
+            }
+            _position.value = 0
+            anchor.value = PositionAnchor(first.key, 0, SystemClock.elapsedRealtime())
+            loadLyrics(first)
         }
     }
 

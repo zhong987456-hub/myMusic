@@ -575,9 +575,10 @@ fun MyMusicApp(model: MusicViewModel) {
     // myHarness 的对话与设置页都是沉浸式界面：隐藏迷你播放器 / 底部播放条，把空间留给内容与输入区
     val hideMiniPlayer = route == "harness" || route?.startsWith("harness/") == true
     val overlayBottom = when {
-        // 多选菜单与 MiniPlayer 同槽位；导航恒为悬浮胶囊，留白只看有没有迷你播放器/dock。
+        // 多选菜单与 MiniPlayer 同槽位；无播放进入时也按「Dock + 贴底导航」让位。
         window.isPhone -> phoneOverlayHeight(
             hasMini = selectionDock != null || (state.current != null && !hideMiniPlayer),
+            dockedNavOnly = hideMiniPlayer && selectionDock == null && state.current != null,
         ) + navInset
         // 横屏和没有固定侧栏的宽页使用悬浮 Dock，原底部播放条此时不再占一排。
         selectionDock != null && !window.isTv -> BottomPlayerBarHeight + navInset
@@ -586,7 +587,7 @@ fun MyMusicApp(model: MusicViewModel) {
     }
     val playerVisible = state.playerOpen && state.current != null
     // 队列海报墙在主界面之上、播放页之下；播放页可以盖在墙上，关掉回到墙
-    val posterVisible = state.posterOpen && state.current != null
+    val posterVisible = state.posterOpen // 空队列也要能开（启动页=海报墙且无歌曲时显示空状态）
     // K 歌整页盖在最上面：底下的主界面、海报墙、播放页都算被挡住，不拿焦点也不接遥控器
     val karaokeStage by com.github.mytv.music.playback.karaoke.Karaoke.state.collectAsState()
     val karaokeVisible = karaokeStage.stage && state.current != null
