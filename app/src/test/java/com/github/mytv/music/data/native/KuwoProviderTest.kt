@@ -59,4 +59,37 @@ class KuwoProviderTest {
         assertNull(KuwoProvider().bestKuwoMInfoFormat(""))
         assertNull(KuwoProvider().bestKuwoMInfoFormat("not-a-format"))
     }
+    @Test
+    fun `current signed search response data list is parsed`() {
+        val songs = KuwoProvider().parseKuwoSearchResponse(
+            """
+            {
+              "data": {
+                "list": [
+                  {
+                    "rid": "MUSIC_123456",
+                    "name": "晴天",
+                    "artist": "周杰伦",
+                    "album": "叶惠美",
+                    "duration": "269",
+                    "pic": "https://img.example/cover.jpg",
+                    "web_albumpic_short": "https://img.example/album.jpg",
+                    "minfo": "format:mp3,bitrate:320,size:10.0mb"
+                  }
+                ]
+              }
+            }
+            """.trimIndent(),
+        )
+
+        val song = songs.single()
+        assertEquals("123456", song.id)
+        assertEquals("晴天", song.name)
+        assertEquals("周杰伦", song.artist)
+        assertEquals("叶惠美", song.album)
+        assertEquals(269, song.duration)
+        assertEquals("kuwo", song.source)
+        assertEquals("123456", song.extra["rid"])
+    }
+
 }
