@@ -430,15 +430,26 @@ private fun Modifier.miniPlayerProgress(position: State<Long>, duration: Long, l
 }
 
 /**
- * 导航选中动画：样式在外观设置里选（[NavAnimStyle]），切换 Tab 时对新选中项播一次约 480ms 的
- * 明确跳跃（上移约 11dp + 放大到约 1.3 倍再弹性落回），萤火/弦光另带持续呼吸。
- * 上一版只有图标内部缩放、无位移且被系统导航项槽位裁剪，用户实测看不见；现在图标在自绘
- * 药丸上层（zIndex）自由跳出。减少动效开启时只画静态图标。纯绘制层，不影响点击与读屏。
+ * 导航选中动画（重写版）：样式在外观设置里选（[NavAnimStyle]）。
+ *
+ * 旧实现实测不动，疑似失效点：持续动效在条件分支里 rememberInfiniteTransition（hooks 顺序隐患）、
+ * 位移只靠 graphicsLayer 捕获组合期算好的 hop 值。重写为最稳妥形态：
+ * - 无限过渡无条件创建，[animate] 只控制幅度是否为 0；
+ * - 动画状态（phase / progress）只在 offset / graphicsLayer / Canvas 绘制的 lambda 内读取，
+ *   每帧失效刷新由布局/绘制阶段保证，不依赖重组；
+ * - 位移走 Modifier.offset，缩放/旋转走 graphicsLayer，两者结合；
+ * - 选中图标持续跳跃约 12dp、周期 900ms，点按/切换再叠加一次大跳。
+ * 减少动效开启或样式为「无」时幅度为 0，只画静态图标。纯绘制层，不影响点击与读屏。
  */
 @Composable
-private fun NavAnimatedIcon(tab: TopTab, selected: Boolean, clickPulse: Int = 0) {
+internal fun NavAnimatedIcon(
+    tab: TopTab,
+    selected: Boolean,
+    clickPulse: Int = 0,
+    styleOverride: NavAnimStyle? = null,
+) {
     val appearance = LocalAppearance.current
-    val style = appearance.navAnim
+    val style = styleOverride ?: appearance.navAnim
     val animate = selected && !appearance.reduceMotion && style != NavAnimStyle.None
     val night = LocalNightStyle.current
     val glow = if (night) NightTokens.lime else BrandAmber
@@ -447,7 +458,7 @@ private fun NavAnimatedIcon(tab: TopTab, selected: Boolean, clickPulse: Int = 0)
         selected -> NavSelectedContent
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    // 一次大跳跃：切换到本项、或点按本项（含已选中）时播 560ms
+    // 一次大跳：切换到本项、或点按本项（含已选中）时播 560ms
     val progress = remember(tab.route, style) { Animatable(0f) }
     LaunchedEffect(selected, style, appearance.reduceMotion, clickPulse) {
         if (animate && (selected || clickPulse > 0)) {
@@ -457,63 +468,65 @@ private fun NavAnimatedIcon(tab: TopTab, selected: Boolean, clickPulse: Int = 0)
             progress.snapTo(0f)
         }
     }
-    // 持续动效：选中项一直轻跳/呼吸，不靠用户盯住切换瞬间；周期约 1.4s
-    val phase = if (animate) {
-        val transition = rememberInfiniteTransition(label = "navIdle")
-        transition.animateFloat(
-            initialValue = 0f, targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart),
-            label = "navIdlePhase",
-        ).value
-    } else 0f
-    val breathing = 0.45f + 0.55f * sin(phase * PI).toFloat()
-    val p = progress.value
-    // 大跳包络 + 持续小跳包络（每周期跳两次中的一次，幅度约一半）
-    val bigHop = sin(p * PI).toFloat()
-    val idleHop = if (animate) sin(phase * PI).toFloat().let { it * it } else 0f
-    val hop = maxOf(bigHop, idleHop * 0.55f)
+    // 持续跳跃相位：无条件创建无限过渡，animate 只决定幅度
+    val transition = rememberInfiniteTransition(label = "navIdle")
+    val phaseState = transition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Restart),
+        label = "navIdlePhase",
+    )
+    // 跳跃包络：持续跳（sin 一周期一跳）与大跳取大；状态在调用方 lambda 内读取
+    fun hop(): Float {
+        if (!animate) return 0f
+        val idle = sin(phaseState.value * PI).toFloat()
+        val big = sin(progress.value * PI).toFloat()
+        return maxOf(idle, big)
+    }
+    fun breathing(): Float = 0.45f + 0.55f * sin(phaseState.value * PI).toFloat()
     Box(contentAlignment = Alignment.Center, modifier = Modifier.zIndex(1f)) {
         if (animate) {
             when (style) {
-                NavAnimStyle.Firefly -> Canvas(Modifier.size(56.dp)) {
+                NavAnimStyle.Firefly -> Canvas(Modifier.size(64.dp)) {
+                    val breath = breathing()
                     val r = size.minDimension / 2f
-                    drawCircle(glow.copy(alpha = 0.20f * breathing), radius = r, center = center)
+                    drawCircle(glow.copy(alpha = 0.22f * breath), radius = r, center = center)
                     for (i in 0 until 5) {
-                        val angle = i * 1.256f + breathing * 2.2f
-                        val dist = r * (0.72f + 0.18f * sin(breathing * PI.toFloat() + i))
+                        val angle = i * 1.256f + breath * 2.2f
+                        val dist = r * (0.72f + 0.18f * sin(breath * PI.toFloat() + i))
                         drawCircle(
-                            glow.copy(alpha = 0.95f * breathing),
-                            radius = 3.4f,
+                            glow.copy(alpha = 0.95f * breath),
+                            radius = 4.2f,
                             center = Offset(center.x + cos(angle) * dist, center.y + sin(angle) * dist * 0.7f),
                         )
                     }
                 }
-                NavAnimStyle.Comet -> Canvas(Modifier.size(64.dp, 40.dp)) {
-                    val alpha = maxOf((1f - p).coerceIn(0f, 1f), idleHop * 0.9f)
+                NavAnimStyle.Comet -> Canvas(Modifier.size(72.dp, 44.dp)) {
+                    val p = progress.value
+                    val alpha = maxOf((1f - p).coerceIn(0f, 1f), hop())
                     if (alpha > 0f) {
                         drawLine(
-                            glow.copy(alpha = 0.85f * alpha),
-                            start = Offset(size.width * (0.02f + 0.30f * p), size.height * 0.85f),
-                            end = Offset(size.width * 0.88f, size.height * 0.22f),
-                            strokeWidth = 7f, cap = StrokeCap.Round,
+                            glow.copy(alpha = 0.9f * alpha),
+                            start = Offset(size.width * (0.02f + 0.30f * p), size.height * 0.88f),
+                            end = Offset(size.width * 0.88f, size.height * 0.18f),
+                            strokeWidth = 8f, cap = StrokeCap.Round,
                         )
-                        drawCircle(glow.copy(alpha = 0.45f * alpha), radius = 15f, center = Offset(size.width * 0.80f, size.height * 0.36f))
-                        drawCircle(glow.copy(alpha = alpha), radius = 5f, center = Offset(size.width * 0.88f, size.height * 0.22f))
+                        drawCircle(glow.copy(alpha = 0.45f * alpha), radius = 17f, center = Offset(size.width * 0.80f, size.height * 0.34f))
+                        drawCircle(glow.copy(alpha = alpha), radius = 6f, center = Offset(size.width * 0.88f, size.height * 0.18f))
                     }
                 }
-                NavAnimStyle.StringLight -> Canvas(Modifier.size(56.dp, 40.dp)) {
+                NavAnimStyle.StringLight -> Canvas(Modifier.size(64.dp, 44.dp)) {
+                    val breath = breathing()
                     drawArc(
-                        color = glow.copy(alpha = 0.95f * breathing),
+                        color = glow.copy(alpha = 0.95f * breath),
                         startAngle = 195f, sweepAngle = 150f, useCenter = false,
                         topLeft = Offset(size.width * 0.06f, size.height * 0.30f),
                         size = Size(size.width * 0.88f, size.height * 0.95f),
-                        style = Stroke(width = 3.6f, cap = StrokeCap.Round),
+                        style = Stroke(width = 4.2f, cap = StrokeCap.Round),
                     )
-                    // 沿弧游走的光点
-                    val a = (195f + 150f * breathing) * PI.toFloat() / 180f
+                    val a = (195f + 150f * breath) * PI.toFloat() / 180f
                     drawCircle(
                         glow,
-                        radius = 4f,
+                        radius = 5f,
                         center = Offset(
                             size.width * 0.5f + cos(a) * size.width * 0.44f,
                             size.height * 0.775f + sin(a) * size.height * 0.475f,
@@ -523,21 +536,33 @@ private fun NavAnimatedIcon(tab: TopTab, selected: Boolean, clickPulse: Int = 0)
                 NavAnimStyle.Note -> {
                     Text(
                         "♪",
-                        color = glow.copy(alpha = maxOf((1f - p).coerceIn(0f, 1f), idleHop)),
-                        fontSize = 19.sp,
+                        color = glow,
+                        fontSize = 21.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
-                            .offset { IntOffset(16.dp.roundToPx(), (-8 - 24 * maxOf(p, phase)).dp.roundToPx()) }
-                            .graphicsLayer { rotationZ = -16f * p },
+                            .offset {
+                                val t = maxOf(progress.value, phaseState.value)
+                                IntOffset(18.dp.roundToPx(), (-10 - 28 * t).dp.roundToPx())
+                            }
+                            .graphicsLayer {
+                                alpha = (1f - maxOf(progress.value, phaseState.value)).coerceIn(0.15f, 1f)
+                                rotationZ = -16f * progress.value
+                            },
                     )
                     Text(
                         "♫",
-                        color = glow.copy(alpha = maxOf((0.8f - p).coerceIn(0f, 1f), idleHop * 0.8f)),
-                        fontSize = 14.sp,
+                        color = glow,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
-                            .offset { IntOffset((-22).dp.roundToPx(), (-4 - 18 * maxOf(p, phase)).dp.roundToPx()) }
-                            .graphicsLayer { rotationZ = 12f * p },
+                            .offset {
+                                val t = maxOf(progress.value, phaseState.value)
+                                IntOffset((-24).dp.roundToPx(), (-6 - 22 * t).dp.roundToPx())
+                            }
+                            .graphicsLayer {
+                                alpha = (0.85f - maxOf(progress.value, phaseState.value)).coerceIn(0.1f, 0.85f)
+                                rotationZ = 12f * progress.value
+                            },
                     )
                 }
                 else -> Unit
@@ -548,43 +573,74 @@ private fun NavAnimatedIcon(tab: TopTab, selected: Boolean, clickPulse: Int = 0)
             tint = iconTint,
             modifier = Modifier
                 .size(22.dp)
+                .offset {
+                    // 位移在布局阶段读动画状态，每帧真正移动
+                    val h = hop()
+                    val (dx, dy) = when (style) {
+                        NavAnimStyle.Jelly -> 0f to -12f * h
+                        NavAnimStyle.Plane -> 7f * h to -15f * h
+                        NavAnimStyle.Firefly, NavAnimStyle.StringLight -> 0f to (-8f * h - 2f * breathing())
+                        NavAnimStyle.Comet -> -6f * (1f - progress.value) * h to -11f * h
+                        NavAnimStyle.Note -> 0f to -12f * h
+                        NavAnimStyle.None -> 0f to 0f
+                    }
+                    IntOffset(dx.dp.roundToPx(), dy.dp.roundToPx())
+                }
                 .graphicsLayer {
                     if (!animate) return@graphicsLayer
+                    val h = hop()
+                    val p = progress.value
                     when (style) {
                         NavAnimStyle.Jelly -> {
-                            // 明确跳起 + 放大，落回时横向压扁一瞬（果冻）
-                            translationY = -11.dp.toPx() * hop
-                            val s = 1f + 0.30f * hop
-                            scaleX = if (p > 0.82f) s + 0.10f * sin((p - 0.82f) / 0.18f * PI).toFloat() else s
-                            scaleY = if (p > 0.82f) s - 0.12f * sin((p - 0.82f) / 0.18f * PI).toFloat() else s
+                            val s = 1f + 0.32f * h
+                            // 落回压扁：相位尾段横向变宽、纵向变矮
+                            val squash = sin(phaseState.value * PI * 2).toFloat().coerceAtLeast(0f) *
+                                (1f - h)
+                            scaleX = s + 0.14f * squash
+                            scaleY = s - 0.14f * squash
                         }
                         NavAnimStyle.Plane -> {
-                            translationY = -14.dp.toPx() * hop
-                            translationX = 6.dp.toPx() * hop
-                            rotationZ = -18f * hop
-                            val s = 1f + 0.22f * hop
+                            rotationZ = -20f * h
+                            val s = 1f + 0.24f * h
                             scaleX = s; scaleY = s
                         }
                         NavAnimStyle.Firefly, NavAnimStyle.StringLight -> {
-                            translationY = -6.dp.toPx() * hop - 2.dp.toPx() * breathing
-                            val s = 1f + 0.18f * hop + 0.06f * breathing
+                            val s = 1f + 0.20f * h + 0.06f * breathing()
                             scaleX = s; scaleY = s
                         }
                         NavAnimStyle.Comet -> {
-                            translationY = -9.dp.toPx() * hop
-                            translationX = -5.dp.toPx() * (1f - p)
-                            val s = 0.82f + 0.36f * hop + 0.18f * p
+                            val s = 0.85f + 0.40f * h
                             scaleX = s; scaleY = s
                         }
                         NavAnimStyle.Note -> {
-                            translationY = -10.dp.toPx() * hop
-                            rotationZ = 8f * sin(p * PI * 2).toFloat()
-                            val s = 1f + 0.24f * hop
+                            rotationZ = 10f * sin(phaseState.value * PI * 2).toFloat()
+                            val s = 1f + 0.26f * h
                             scaleX = s; scaleY = s
                         }
                         NavAnimStyle.None -> Unit
                     }
                 },
         )
+    }
+}
+
+/**
+ * 外观设置「导航动画」实时预览：药丸 + 会动的示例图标，所见即所得。
+ * 与底部导航共用 [NavAnimatedIcon]，预览不动就说明减少动效开着或样式为「无」。
+ */
+@Composable
+fun NavAnimPreview(style: NavAnimStyle, modifier: Modifier = Modifier) {
+    val night = LocalNightStyle.current
+    Box(
+        modifier
+            .width(72.dp)
+            .height(44.dp)
+            .background(
+                if (night) NightTokens.lime else NavSelectedContainer,
+                RoundedCornerShape(percent = 50),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        NavAnimatedIcon(TopTab.Playlists, selected = true, styleOverride = style)
     }
 }

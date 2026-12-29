@@ -161,6 +161,7 @@ import com.github.mytv.music.overlay.floatingIslandRequested
 import com.github.mytv.music.ui.AccountProfile
 import com.github.mytv.music.ui.Cover
 import com.github.mytv.music.ui.adaptive.DialogAvoidsFold
+import com.github.mytv.music.ui.adaptive.NavAnimPreview
 import com.github.mytv.music.ui.CoverBox
 import com.github.mytv.music.ui.InfoNote
 import com.github.mytv.music.ui.MusicActions
@@ -262,7 +263,20 @@ fun AppearanceSettingsScreen(
                         ) { actions.setNavAnim(style) }
                     }
                 }
-                SettingsNote("底部导航选中项会持续轻跳，点按任意一项立即大跳一次；开启「减少动画」时不播放。")
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    NavAnimPreview(appearance.navAnim)
+                    SettingsNote(
+                        when {
+                            appearance.reduceMotion -> "「减少动画」已开启，导航动画不播放（预览为静态）。"
+                            appearance.navAnim == com.github.mytv.music.ui.theme.NavAnimStyle.None ->
+                                "当前样式为「无」，底部导航不播放动画。"
+                            else -> "左侧为实时预览：底部导航选中项按此样式持续跳跃，点按任意一项立即大跳一次。"
+                        }
+                    )
+                }
             }
         }
         item(key = "wallpaperHead", contentType = "sectionHeader") { SectionLabel("背景壁纸") }
