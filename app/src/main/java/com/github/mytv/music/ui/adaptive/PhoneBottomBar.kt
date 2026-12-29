@@ -110,7 +110,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private val NavBarHeight = 64.dp
-private val MiniHeight = 54.dp
+private val MiniHeight = 50.dp
 private val MiniGap = 8.dp
 /** 悬浮胶囊（与迷你播放器）离屏幕左右边和底边（手势条上沿）的距离。 */
 private val FloatingMargin = 16.dp
@@ -384,7 +384,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Cover(song.cover, song.title, 40.dp, Modifier.sharedNowPlayingCover(RoundedCornerShape(10.dp)), corner = 10.dp)
+        Cover(song.cover, song.title, 36.dp, Modifier.sharedNowPlayingCover(RoundedCornerShape(10.dp)), corner = 10.dp)
         // 整行的读屏文案已包含歌名和歌手，这里的文字不再单独读
         Column(Modifier.weight(1f).clearAndSetSemantics {}) {
             Text(
