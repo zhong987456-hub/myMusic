@@ -31,8 +31,8 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarItemColors
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationItemColors
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -151,10 +151,12 @@ private val PillPadding = 8.dp
 
 /** 导航选中色：深棕药丸 + 米白，未选中灰褐。手机胶囊与平板栏共用同一组令牌。 */
 @Composable
-private fun navItemColors(): NavigationBarItemColors = NavigationBarItemDefaults.colors(
+private fun navItemColors(): NavigationItemColors = ShortNavigationBarItemDefaults.colors(
     selectedIconColor = NavSelectedContent,
-    selectedTextColor = NavSelectedContent,
-    indicatorColor = NavSelectedContainer,
+    // 标签在药丸下方、压在容器色上，用 onSurface（加粗区分），米白会看不见；图标在深棕药丸上用米白
+    selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
+    selectedTextColorStartIconPosition = NavSelectedContent,
+    selectedIndicatorColor = NavSelectedContainer,
     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
 )

@@ -100,7 +100,8 @@ import com.github.mytv.music.ui.theme.frosted
 @Composable
 private fun railItemColors() = NavigationRailItemDefaults.colors(
     selectedIconColor = NavSelectedContent,
-    selectedTextColor = NavSelectedContent,
+    // 标签在药丸下方压容器色，用 onSurface 加粗；图标在深棕药丸上用米白
+    selectedTextColor = MaterialTheme.colorScheme.onSurface,
     indicatorColor = NavSelectedContainer,
     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
