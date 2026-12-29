@@ -1285,17 +1285,9 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
     }
 
     private suspend fun fetchKuwoFallbackAudioInfo(cookie: String, rid: String): KuwoAudioInfo? {
-        var secretCookie = cookie
-        if (!secretCookie.contains("kw_token")) secretCookie += "; kw_token=secret_token"
         val fallbackUrl = "$PLAY_URL_FALLBACK_API?mid=$rid&type=music&httpsStatus=1"
         val fallbackBody = runCatching {
-            NativeHttp.get(
-                fallbackUrl,
-                headers = mapOf("Secret" to "kuwo_web_secret"),
-                cookie = secretCookie,
-                randomIp = true,
-                userAgent = KUWO_USER_AGENT,
-            )
+            kuwoSignedGet(fallbackUrl, KUWO_HOME)
         }.getOrNull() ?: return null
         val data = runCatching {
             json.decodeFromString<KuwoPlayUrlResponse>(fallbackBody).data
@@ -2242,7 +2234,7 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
         const val PLAYLIST_DETAIL_API = "http://nplserver.kuwo.cn/pl.svc"
         const val SONG_INFO_API = "https://m.kuwo.cn/newh5/singles/songinfoandlrc"
         const val MOBI_API = "https://mobi.kuwo.cn/mobi.s"
-        const val PLAY_URL_FALLBACK_API = "http://www.kuwo.cn/api/v1/www/music/playUrl"
+        const val PLAY_URL_FALLBACK_API = "https://www.kuwo.cn/api/v1/www/music/playUrl"
         const val NEW_LYRIC_API = "http://newlyric.kuwo.cn/newlyric.lrc"
         const val RECOMMEND_API = "http://wapi.kuwo.cn/api/pc/classify/playlist/getRcmPlayList"
         const val CATEGORY_TAG_API = "http://wapi.kuwo.cn/api/pc/classify/playlist/getTagList"
