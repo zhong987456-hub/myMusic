@@ -41,13 +41,15 @@ class StartupPageTest {
     }
 
     @Test
-    fun startupTabFallsBackToFirstVisibleEntry() {
-        assertEquals(TopTab.Charts, startupTabFor("", emptySet()))
+    fun startupTabDefaultsToPlaylists() {
+        // 没设置过启动页时默认进歌单
+        assertEquals(TopTab.Playlists, startupTabFor("", emptySet()))
+        assertEquals(TopTab.Charts, startupTabFor("charts", emptySet()))
         assertEquals(TopTab.Playlists, startupTabFor("playlists", emptySet()))
-        // 榜单被隐藏且没另选（或选中的也被隐藏）：落到第一个可见入口
+        // 选中的入口被隐藏：落回默认歌单，歌单也被隐藏才落第一个可见入口
         assertEquals(TopTab.Playlists, startupTabFor("", setOf("charts")))
         assertEquals(TopTab.Library, startupTabFor("search", setOf("charts", "playlists", "search")))
-        // 启动页选的是整页/未知值时底层仍用第一个可见入口
+        // 启动页选的是整页/未知值时底层用默认歌单（被隐藏时落第一个可见入口）
         assertEquals(TopTab.Library, startupTabFor("poster_wall", setOf("charts", "playlists", "search")))
     }
 
