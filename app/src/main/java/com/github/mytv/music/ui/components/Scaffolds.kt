@@ -16,6 +16,12 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.ui.graphics.Color
+import com.github.mytv.music.ui.theme.LocalAppearance
+import com.github.mytv.music.ui.theme.WallpaperBackground
+import com.github.mytv.music.ui.theme.wallpaperActive
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -53,6 +59,8 @@ fun PageScaffold(
     /** 电视空状态页没有可聚焦内容时的兜底焦点：落在顶栏返回键上。 */
     backFocus: FocusRequester? = null,
     large: Boolean = true,
+    /** 主 Tab 页传：顶栏操作区最左侧的日/夜风格切换（太阳/月亮），与外观设置同一状态。 */
+    onToggleDayNight: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     belowHeader: @Composable () -> Unit = {},
@@ -61,11 +69,17 @@ fun PageScaffold(
     val window = LocalAppWindow.current
     val overlay = LocalOverlayPadding.current
     if (window.isTv) {
-        Column(modifier.fillMaxSize().semantics { paneTitle = title }) {
-            TvPageHeader(title, subtitle, onBack, actions, backFocus)
+        Box(modifier.fillMaxSize()) {
+            WallpaperBackground(Modifier.fillMaxSize())
+            Column(Modifier.fillMaxSize().semantics { paneTitle = title }) {
+            TvPageHeader(title, subtitle, onBack, {
+                if (onToggleDayNight != null) DayNightToggleButton(onToggleDayNight)
+                actions()
+            }, backFocus)
             belowHeader()
             Box(Modifier.weight(1f)) {
                 content(PaddingValues(bottom = 48.dp))
+            }
             }
         }
         return
@@ -75,10 +89,19 @@ fun PageScaffold(
     } else {
         TopAppBarDefaults.pinnedScrollBehavior()
     }
+    val wallpaper = wallpaperActive()
     val colors = TopAppBarDefaults.topAppBarColors(
-        containerColor = MaterialTheme.colorScheme.surface,
-        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = if (wallpaper) Color.Transparent else MaterialTheme.colorScheme.surface,
+        scrolledContainerColor = if (wallpaper) {
+            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.82f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
     )
+    val allActions: @Composable RowScope.() -> Unit = {
+        if (onToggleDayNight != null) DayNightToggleButton(onToggleDayNight)
+        actions()
+    }
     val navigation: @Composable () -> Unit = {
         if (onBack != null) {
             IconButton(onClick = onBack, modifier = Modifier.tvFocusRing(CircleShape)) {
@@ -86,9 +109,11 @@ fun PageScaffold(
             }
         }
     }
+    Box(modifier) {
+    WallpaperBackground(Modifier.fillMaxSize())
     Scaffold(
-        modifier = modifier.nestedScroll(scroll.nestedScrollConnection).semantics { paneTitle = title },
-        containerColor = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection).semantics { paneTitle = title },
+        containerColor = if (wallpaper) Color.Transparent else MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0),
         floatingActionButton = floatingActionButton,
         topBar = {
@@ -99,7 +124,7 @@ fun PageScaffold(
                         title = { Text(title, Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         subtitle = if (subtitle.isNotBlank()) ({ Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis) }) else null,
                         navigationIcon = navigation,
-                        actions = actions,
+                        actions = allActions,
                         colors = colors,
                         scrollBehavior = scroll,
                     )
@@ -120,7 +145,7 @@ fun PageScaffold(
                             }
                         },
                         navigationIcon = navigation,
-                        actions = actions,
+                        actions = allActions,
                         colors = colors,
                         scrollBehavior = scroll,
                     )
@@ -137,6 +162,19 @@ fun PageScaffold(
                 top = inner.calculateTopPadding(),
                 bottom = inner.calculateBottomPadding() + overlay.calculateBottomPadding() + 24.dp,
             ),
+        )
+    }
+    }
+}
+
+/** 日/夜风格切换：日间显示太阳，夜间显示月亮；点击在日间·归弦与夜间·森夜之间切换。 */
+@Composable
+fun DayNightToggleButton(onToggle: () -> Unit) {
+    val night = LocalAppearance.current.nightStyle
+    IconButton(onClick = onToggle, modifier = Modifier.tvFocusRing(CircleShape)) {
+        Icon(
+            if (night) Icons.Filled.DarkMode else Icons.Filled.LightMode,
+            contentDescription = if (night) "切换日间风格" else "切换夜间风格",
         )
     }
 }

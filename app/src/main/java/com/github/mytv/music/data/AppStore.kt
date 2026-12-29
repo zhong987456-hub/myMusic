@@ -519,6 +519,8 @@ class SettingsStore(
     private val amoledKey = booleanPreferencesKey("amoled")
     private val uiStyleKey = stringPreferencesKey("ui_style")
     private val navAnimKey = stringPreferencesKey("nav_anim")
+    private val wallpaperEnabledKey = booleanPreferencesKey("wallpaper_enabled")
+    private val wallpaperKey = stringPreferencesKey("wallpaper_style")
     private val blurModeKey = stringPreferencesKey("blur_mode")
     private val lastSeedKey = intPreferencesKey("last_seed")
     private val sleepFadeKey = booleanPreferencesKey("sleep_fade")
@@ -763,6 +765,8 @@ class SettingsStore(
             amoled = values[amoledKey] ?: false,
             uiStyle = values[uiStyleKey] ?: "Day",
             navAnim = values[navAnimKey] ?: "Jelly",
+            wallpaperEnabled = values[wallpaperEnabledKey] ?: false,
+            wallpaper = values[wallpaperKey] ?: "PineForest",
             blurMode = values[blurModeKey] ?: "Auto",
             lastSeed = values[lastSeedKey] ?: 0,
             sleepFade = values[sleepFadeKey] ?: true,
@@ -844,6 +848,8 @@ class SettingsStore(
     suspend fun amoled(value: Boolean) = context.dataStore.edit { it[amoledKey] = value }
     suspend fun uiStyle(value: String) = context.dataStore.edit { it[uiStyleKey] = value }
     suspend fun navAnim(value: String) = context.dataStore.edit { it[navAnimKey] = value }
+    suspend fun wallpaperEnabled(value: Boolean) = context.dataStore.edit { it[wallpaperEnabledKey] = value }
+    suspend fun wallpaper(value: String) = context.dataStore.edit { it[wallpaperKey] = value }
     suspend fun blurMode(value: String) = context.dataStore.edit { it[blurModeKey] = value }
     suspend fun lyricsBackground(value: LyricsBackgroundMode) = context.dataStore.edit { it[lyricsBackgroundKey] = value.name }
     suspend fun notificationLyricsMode(value: NotificationLyricsMode) = context.dataStore.edit {
@@ -1799,6 +1805,9 @@ data class AppSettings(
     val uiStyle: String = "Day",
     /** 导航选中动画样式，见 NavAnimStyle。 */
     val navAnim: String = "Jelly",
+    /** 背景壁纸开关与样式名，见 WallpaperStyle。 */
+    val wallpaperEnabled: Boolean = false,
+    val wallpaper: String = "PineForest",
     val blurMode: String = "Auto",
     val lastSeed: Int = 0,
     val sleepFade: Boolean = true,

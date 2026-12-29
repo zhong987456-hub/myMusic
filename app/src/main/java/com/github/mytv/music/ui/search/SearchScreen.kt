@@ -180,6 +180,8 @@ import com.github.mytv.music.ui.adaptive.foldAnchor
 import com.github.mytv.music.ui.adaptive.rememberFoldAnchor
 import com.github.mytv.music.ui.adaptive.rememberFoldSplit
 import com.github.mytv.music.ui.components.AppLoading
+import com.github.mytv.music.ui.components.DayNightToggleButton
+import com.github.mytv.music.ui.theme.WallpaperBackground
 import com.github.mytv.music.ui.components.Posture
 import com.github.mytv.music.ui.components.ConnectedToggleGroup
 import com.github.mytv.music.ui.components.LocalAppSnackbar
@@ -576,6 +578,8 @@ private fun TouchSearch(
         }
     }
 
+    Box(Modifier.fillMaxSize()) {
+        WallpaperBackground(Modifier.fillMaxSize())
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -584,6 +588,7 @@ private fun TouchSearch(
                 .padding(horizontal = window.gutter)
                 .padding(top = 12.dp, bottom = 4.dp),
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
             SearchField(
                 value = ctx.query.value,
                 onValueChange = ctx.actions::setSearchQuery,
@@ -609,8 +614,10 @@ private fun TouchSearch(
                 },
                 focusRequester = fieldFocus,
                 onFocused = { if (!landing) onEdit(true) },
-                modifier = narrow,
+                modifier = Modifier.weight(1f),
             )
+            DayNightToggleButton(ctx.actions::toggleUiStyle)
+            }
             if (!docked) {
                 KindToggle(ctx, Modifier.padding(top = 10.dp).then(if (window.isPhone) Modifier.fillMaxWidth() else Modifier.widthIn(max = 420.dp).fillMaxWidth()))
             }
@@ -633,6 +640,7 @@ private fun TouchSearch(
                 }
             }
         }
+    }
     }
 }
 

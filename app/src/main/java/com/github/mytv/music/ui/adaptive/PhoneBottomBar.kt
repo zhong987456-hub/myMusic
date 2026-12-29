@@ -2,14 +2,21 @@ package com.github.mytv.music.ui.adaptive
 
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ripple
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.zIndex
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -41,9 +48,6 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationItemColors
-import androidx.compose.material3.ShortNavigationBarItemDefaults
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -97,6 +101,7 @@ import com.github.mytv.music.ui.theme.NavSelectedContainer
 import com.github.mytv.music.ui.theme.NavSelectedContent
 import com.github.mytv.music.ui.theme.NightTokens
 import com.github.mytv.music.ui.theme.frosted
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -170,21 +175,6 @@ fun PhoneBottomBar(
 
 private val PillPadding = 8.dp
 
-/** 导航选中色：深棕药丸 + 米白，未选中灰褐。手机胶囊与平板栏共用同一组令牌。 */
-@Composable
-private fun navItemColors(): NavigationItemColors {
-    val night = LocalNightStyle.current
-    return ShortNavigationBarItemDefaults.colors(
-        // 日间深棕药丸 + 米白图标；夜间荧光青柠药丸 + 深色图标
-        selectedIconColor = if (night) NightTokens.onLime else NavSelectedContent,
-        // 标签在药丸下方、压在容器色上：日间 onSurface 加粗，夜间青柠
-        selectedTextColor = if (night) NightTokens.lime else MaterialTheme.colorScheme.onSurface,
-        selectedIndicatorColor = if (night) NightTokens.lime else NavSelectedContainer,
-        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
 /**
  * 悬浮椭圆导航条：与迷你播放器同宽、全圆角、半透明磨砂（开模糊 frosted 78%，关模糊半透明实色 82%），
  * 阴影 Level 2，浅色主题再加一圈 1dp outlineVariant 40% 描边；深色只有阴影。
@@ -219,23 +209,71 @@ private fun FloatingNavBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         tabs.forEach { tab ->
-            val on = selected == tab.route
-            ShortNavigationBarItem(
-                selected = on,
+            NavCapsuleItem(
+                tab = tab,
+                selected = selected == tab.route,
                 onClick = { onSelect(tab.route) },
-                icon = { NavAnimatedIcon(tab, on) },
-                label = {
-                    Text(
-                        tab.label,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
-                    )
-                },
-                colors = navItemColors(),
                 modifier = Modifier.weight(1f),
             )
         }
+    }
+}
+
+/**
+ * 胶囊导航单项（自绘，不用 ShortNavigationBarItem：它的图标槽位会把跳跃动画裁在指示器里，
+ * 上一版动画因此几乎看不见）。选中药丸 60×34，图标动画在药丸上层自由跳出。
+ */
+@Composable
+private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val night = LocalNightStyle.current
+    val pill by animateColorAsState(
+        targetValue = when {
+            !selected -> Color.Transparent
+            night -> NightTokens.lime
+            else -> NavSelectedContainer
+        },
+        animationSpec = tween(220),
+        label = "navPill",
+    )
+    val labelColor = when {
+        selected && night -> NightTokens.lime
+        selected -> MaterialTheme.colorScheme.onSurface
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Column(
+        modifier
+            .heightIn(min = NavBarHeight)
+            .semantics {
+                role = Role.Tab
+                this.selected = selected
+                contentDescription = tab.label
+            }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(bounded = false, radius = 34.dp),
+                onClick = onClick,
+            )
+            .padding(vertical = 5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(
+            Modifier
+                .width(60.dp)
+                .height(34.dp)
+                .background(pill, RoundedCornerShape(percent = 50)),
+            contentAlignment = Alignment.Center,
+        ) {
+            NavAnimatedIcon(tab, selected)
+        }
+        Text(
+            tab.label,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            color = labelColor,
+        )
     }
 }
 
@@ -380,8 +418,10 @@ private fun Modifier.miniPlayerProgress(position: State<Long>, duration: Long, l
 }
 
 /**
- * 导航选中动画：样式在外观设置里选（[NavAnimStyle]），切换 Tab 时对新选中项播一次，
- * 萤火/弦光带轻微持续呼吸。减少动效开启时只画静态图标。纯绘制层，不影响点击与读屏。
+ * 导航选中动画：样式在外观设置里选（[NavAnimStyle]），切换 Tab 时对新选中项播一次约 480ms 的
+ * 明确跳跃（上移约 11dp + 放大到约 1.3 倍再弹性落回），萤火/弦光另带持续呼吸。
+ * 上一版只有图标内部缩放、无位移且被系统导航项槽位裁剪，用户实测看不见；现在图标在自绘
+ * 药丸上层（zIndex）自由跳出。减少动效开启时只画静态图标。纯绘制层，不影响点击与读屏。
  */
 @Composable
 private fun NavAnimatedIcon(tab: TopTab, selected: Boolean) {
@@ -390,16 +430,17 @@ private fun NavAnimatedIcon(tab: TopTab, selected: Boolean) {
     val animate = selected && !appearance.reduceMotion && style != NavAnimStyle.None
     val night = LocalNightStyle.current
     val glow = if (night) NightTokens.lime else BrandAmber
-    // 一次性进度：选中瞬间 0→1，各样式按它变形
+    val iconTint = when {
+        selected && night -> NightTokens.onLime
+        selected -> NavSelectedContent
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    // 一次性进度：selected 变 true 的那一帧从 0 播到 1；键含 selected，切换必触发
     val progress = remember(tab.route, style) { Animatable(0f) }
     LaunchedEffect(selected, style, appearance.reduceMotion) {
         if (animate) {
             progress.snapTo(0f)
-            when (style) {
-                NavAnimStyle.Jelly -> progress.animateTo(1f, spring(dampingRatio = 0.32f, stiffness = 260f))
-                NavAnimStyle.Plane -> progress.animateTo(1f, keyframes { durationMillis = 520 })
-                else -> progress.animateTo(1f, tween(720))
-            }
+            progress.animateTo(1f, tween(durationMillis = 480))
         } else {
             progress.snapTo(0f)
         }
@@ -408,58 +449,79 @@ private fun NavAnimatedIcon(tab: TopTab, selected: Boolean) {
     val breathing = if (animate && (style == NavAnimStyle.Firefly || style == NavAnimStyle.StringLight)) {
         val transition = rememberInfiniteTransition(label = "navBreath")
         transition.animateFloat(
-            initialValue = 0.55f, targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Reverse),
+            initialValue = 0.45f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Reverse),
             label = "navBreathAlpha",
         ).value
     } else 0f
     val p = progress.value
-    Box(contentAlignment = Alignment.Center) {
+    val hop = sin(p * PI).toFloat() // 0→1→0，跳跃包络
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.zIndex(1f)) {
         if (animate) {
             when (style) {
-                NavAnimStyle.Firefly -> Canvas(Modifier.size(44.dp)) {
+                NavAnimStyle.Firefly -> Canvas(Modifier.size(56.dp)) {
                     val r = size.minDimension / 2f
-                    drawCircle(glow.copy(alpha = 0.16f * breathing), radius = r, center = center)
-                    for (i in 0 until 3) {
-                        val angle = i * 2.1f + breathing * 1.6f
-                        val dist = r * 0.82f
+                    drawCircle(glow.copy(alpha = 0.20f * breathing), radius = r, center = center)
+                    for (i in 0 until 5) {
+                        val angle = i * 1.256f + breathing * 2.2f
+                        val dist = r * (0.72f + 0.18f * sin(breathing * PI.toFloat() + i))
                         drawCircle(
-                            glow.copy(alpha = 0.85f * breathing),
-                            radius = 2.2f,
-                            center = Offset(center.x + cos(angle) * dist, center.y + sin(angle) * dist * 0.72f),
+                            glow.copy(alpha = 0.95f * breathing),
+                            radius = 3.4f,
+                            center = Offset(center.x + cos(angle) * dist, center.y + sin(angle) * dist * 0.7f),
                         )
                     }
                 }
-                NavAnimStyle.Comet -> Canvas(Modifier.size(52.dp, 32.dp)) {
+                NavAnimStyle.Comet -> Canvas(Modifier.size(64.dp, 40.dp)) {
                     val alpha = (1f - p).coerceIn(0f, 1f)
                     if (alpha > 0f) {
                         drawLine(
-                            glow.copy(alpha = 0.75f * alpha),
-                            start = Offset(size.width * (0.05f + 0.35f * p), size.height * 0.78f),
-                            end = Offset(size.width * 0.92f, size.height * 0.30f),
-                            strokeWidth = 5f, cap = StrokeCap.Round,
+                            glow.copy(alpha = 0.85f * alpha),
+                            start = Offset(size.width * (0.02f + 0.30f * p), size.height * 0.85f),
+                            end = Offset(size.width * 0.88f, size.height * 0.22f),
+                            strokeWidth = 7f, cap = StrokeCap.Round,
                         )
-                        drawCircle(glow.copy(alpha = 0.35f * alpha), radius = 11f, center = Offset(size.width * 0.78f, size.height * 0.42f))
+                        drawCircle(glow.copy(alpha = 0.45f * alpha), radius = 15f, center = Offset(size.width * 0.80f, size.height * 0.36f))
+                        drawCircle(glow.copy(alpha = alpha), radius = 5f, center = Offset(size.width * 0.88f, size.height * 0.22f))
                     }
                 }
-                NavAnimStyle.StringLight -> Canvas(Modifier.size(44.dp, 32.dp)) {
+                NavAnimStyle.StringLight -> Canvas(Modifier.size(56.dp, 40.dp)) {
                     drawArc(
-                        color = glow.copy(alpha = 0.9f * breathing),
-                        startAngle = 200f, sweepAngle = 140f, useCenter = false,
-                        topLeft = Offset(size.width * 0.08f, size.height * 0.28f),
-                        size = Size(size.width * 0.84f, size.height * 0.9f),
-                        style = Stroke(width = 2.6f, cap = StrokeCap.Round),
+                        color = glow.copy(alpha = 0.95f * breathing),
+                        startAngle = 195f, sweepAngle = 150f, useCenter = false,
+                        topLeft = Offset(size.width * 0.06f, size.height * 0.30f),
+                        size = Size(size.width * 0.88f, size.height * 0.95f),
+                        style = Stroke(width = 3.6f, cap = StrokeCap.Round),
+                    )
+                    // 沿弧游走的光点
+                    val a = (195f + 150f * breathing) * PI.toFloat() / 180f
+                    drawCircle(
+                        glow,
+                        radius = 4f,
+                        center = Offset(
+                            size.width * 0.5f + cos(a) * size.width * 0.44f,
+                            size.height * 0.775f + sin(a) * size.height * 0.475f,
+                        ),
                     )
                 }
                 NavAnimStyle.Note -> {
-                    val rise = p
                     Text(
                         "♪",
-                        color = glow.copy(alpha = (1f - rise).coerceIn(0f, 1f)),
-                        fontSize = 15.sp,
+                        color = glow.copy(alpha = (1f - p).coerceIn(0f, 1f)),
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier
-                            .offset { IntOffset(14.dp.roundToPx(), (-6 - 18 * rise).dp.roundToPx()) }
-                            .graphicsLayer { rotationZ = -12f * rise },
+                            .offset { IntOffset(16.dp.roundToPx(), (-8 - 24 * p).dp.roundToPx()) }
+                            .graphicsLayer { rotationZ = -16f * p },
+                    )
+                    Text(
+                        "♫",
+                        color = glow.copy(alpha = (0.8f - p).coerceIn(0f, 1f)),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .offset { IntOffset((-22).dp.roundToPx(), (-4 - 18 * p).dp.roundToPx()) }
+                            .graphicsLayer { rotationZ = 12f * p },
                     )
                 }
                 else -> Unit
@@ -467,33 +529,46 @@ private fun NavAnimatedIcon(tab: TopTab, selected: Boolean) {
         }
         Icon(
             if (selected) tab.selectedIcon else tab.icon, null,
-            modifier = Modifier.graphicsLayer {
-                when {
-                    !animate -> Unit
-                    style == NavAnimStyle.Jelly -> {
-                        // 压扁回弹：横向先胀后收，纵向反相，spring 过冲带出果冻感
-                        scaleX = 1f + (1f - p) * 0.22f
-                        scaleY = 0.78f + 0.22f * p
+            tint = iconTint,
+            modifier = Modifier
+                .size(26.dp)
+                .graphicsLayer {
+                    if (!animate) return@graphicsLayer
+                    when (style) {
+                        NavAnimStyle.Jelly -> {
+                            // 明确跳起 + 放大，落回时横向压扁一瞬（果冻）
+                            translationY = -11.dp.toPx() * hop
+                            val s = 1f + 0.30f * hop
+                            scaleX = if (p > 0.82f) s + 0.10f * sin((p - 0.82f) / 0.18f * PI).toFloat() else s
+                            scaleY = if (p > 0.82f) s - 0.12f * sin((p - 0.82f) / 0.18f * PI).toFloat() else s
+                        }
+                        NavAnimStyle.Plane -> {
+                            translationY = -14.dp.toPx() * hop
+                            translationX = 6.dp.toPx() * hop
+                            rotationZ = -18f * hop
+                            val s = 1f + 0.22f * hop
+                            scaleX = s; scaleY = s
+                        }
+                        NavAnimStyle.Firefly, NavAnimStyle.StringLight -> {
+                            translationY = -6.dp.toPx() * hop - 2.dp.toPx() * breathing
+                            val s = 1f + 0.18f * hop + 0.06f * breathing
+                            scaleX = s; scaleY = s
+                        }
+                        NavAnimStyle.Comet -> {
+                            translationY = -9.dp.toPx() * hop
+                            translationX = -5.dp.toPx() * (1f - p)
+                            val s = 0.82f + 0.36f * hop + 0.18f * p
+                            scaleX = s; scaleY = s
+                        }
+                        NavAnimStyle.Note -> {
+                            translationY = -10.dp.toPx() * hop
+                            rotationZ = 8f * sin(p * PI * 2).toFloat()
+                            val s = 1f + 0.24f * hop
+                            scaleX = s; scaleY = s
+                        }
+                        NavAnimStyle.None -> Unit
                     }
-                    style == NavAnimStyle.Plane -> {
-                        val hop = sin(p * Math.PI).toFloat()
-                        translationY = -11.dp.toPx() * hop
-                        rotationZ = -14f * hop
-                        val s = 1f + 0.12f * hop
-                        scaleX = s; scaleY = s
-                    }
-                    style == NavAnimStyle.Firefly || style == NavAnimStyle.StringLight -> {
-                        val s = 1f + 0.05f * breathing
-                        scaleX = s; scaleY = s
-                        translationY = -1.5.dp.toPx() * breathing
-                    }
-                    style == NavAnimStyle.Comet -> {
-                        val s = 0.85f + 0.15f * p
-                        scaleX = s; scaleY = s
-                    }
-                    else -> Unit
-                }
-            },
+                },
         )
     }
 }

@@ -45,6 +45,16 @@ enum class NavAnimStyle(val label: String) {
     StringLight("弦光"),
 }
 
+/** 背景壁纸：程序化绘制的场景渐变，日间偏浅、夜间偏深，随界面风格自动适配。 */
+enum class WallpaperStyle(val label: String) {
+    PineForest("松林晨光"),
+    StarBridge("星桥夜色"),
+    ClearSpring("清泉"),
+    LotusPond("莲池"),
+    LakeLight("湖光"),
+    BambooShadow("竹影"),
+}
+
 enum class BlurMode(val label: String) {
     Auto("自动"),
     On("开"),
@@ -104,6 +114,9 @@ data class Appearance(
     val hapticStrength: HapticStrength = HapticStrength.Standard,
     val uiStyle: UiStyle = UiStyle.Day,
     val navAnim: NavAnimStyle = NavAnimStyle.Jelly,
+    /** 背景壁纸开关；关时浏览界面是纯色底。 */
+    val wallpaperEnabled: Boolean = false,
+    val wallpaper: WallpaperStyle = WallpaperStyle.PineForest,
     val lastSeed: Int = 0,
 ) {
     val nightStyle: Boolean get() = uiStyle == UiStyle.Night

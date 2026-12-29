@@ -323,6 +323,7 @@ private fun PhoneLibrary(
     PageScaffold(
         title = "我的",
         subtitle = syncHeadline(sync),
+        onToggleDayNight = actions::toggleUiStyle,
         actions = {
             SyncCloudButton(sync, nav.openSync)
             if (window.isPhone) {

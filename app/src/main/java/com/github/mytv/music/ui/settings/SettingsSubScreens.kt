@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FileDownload
@@ -194,6 +195,8 @@ import com.github.mytv.music.ui.theme.CustomSeedSwatches
 import com.github.mytv.music.ui.theme.FontScale
 import com.github.mytv.music.ui.theme.LayoutMode
 import com.github.mytv.music.ui.theme.LocalAppearance
+import com.github.mytv.music.ui.theme.WallpaperPreview
+import com.github.mytv.music.ui.theme.WallpaperStyle
 import com.github.mytv.music.ui.theme.SchemeStyle
 import com.github.mytv.music.ui.theme.label
 import kotlinx.coroutines.Dispatchers
@@ -260,6 +263,65 @@ fun AppearanceSettingsScreen(
                     }
                 }
                 SettingsNote("底部导航选中项的跳跃动画；开启「减少动画」时不播放。")
+            }
+        }
+        item(key = "wallpaperHead", contentType = "sectionHeader") { SectionLabel("背景壁纸") }
+        item(key = "wallpaperSwitch", contentType = "switchRow") {
+            SegmentedGroup {
+                SwitchRow(
+                    title = "背景壁纸",
+                    summary = "浏览界面铺场景壁纸，日夜自动适配",
+                    checked = appearance.wallpaperEnabled,
+                    onCheckedChange = { actions.setWallpaperEnabled(it) },
+                    index = 0,
+                    count = 1,
+                    icon = Icons.Filled.Image,
+                )
+            }
+        }
+        item(key = "wallpaperOptions", contentType = "wallpaperOptions") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    WallpaperStyle.entries.forEach { style ->
+                        val selected = style == appearance.wallpaper
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .semantics {
+                                    role = Role.RadioButton
+                                    this.selected = selected
+                                    contentDescription = "壁纸：${style.label}"
+                                }
+                                .clickable { actions.setWallpaper(style) },
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(width = 92.dp, height = 58.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .then(
+                                        if (selected) {
+                                            Modifier.border(2.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp))
+                                        } else {
+                                            Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
+                                        },
+                                    ),
+                            ) {
+                                WallpaperPreview(style, appearance.nightStyle, Modifier.fillMaxSize())
+                            }
+                            Text(
+                                style.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                SettingsNote("点选壁纸即开启；与上面的「配色来源 · 系统壁纸」取色互不影响。")
             }
         }
         item(key = "layoutHead", contentType = "sectionHeader") { SectionLabel("布局模式") }

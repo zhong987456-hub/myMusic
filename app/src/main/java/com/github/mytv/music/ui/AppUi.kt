@@ -364,6 +364,9 @@ class MusicActions(private val model: MusicViewModel) {
     fun setAmoled(value: Boolean) = model.setAmoled(value)
     fun setUiStyle(value: com.github.mytv.music.ui.theme.UiStyle) = model.setUiStyle(value)
     fun setNavAnim(value: com.github.mytv.music.ui.theme.NavAnimStyle) = model.setNavAnim(value)
+    fun toggleUiStyle() = model.toggleUiStyle()
+    fun setWallpaperEnabled(value: Boolean) = model.setWallpaperEnabled(value)
+    fun setWallpaper(value: com.github.mytv.music.ui.theme.WallpaperStyle) = model.setWallpaper(value)
     fun setBlurMode(value: com.github.mytv.music.ui.theme.BlurMode) = model.setBlurMode(value)
     fun setLyricsBackground(value: com.github.mytv.music.data.LyricsBackgroundMode) = model.setLyricsBackground(value)
     fun setNotificationLyricsMode(value: com.github.mytv.music.data.NotificationLyricsMode) =

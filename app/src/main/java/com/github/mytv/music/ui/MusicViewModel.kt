@@ -9871,6 +9871,22 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { app.settings.uiStyle(value.name) }
     fun setNavAnim(value: com.github.mytv.music.ui.theme.NavAnimStyle) =
         viewModelScope.launch { app.settings.navAnim(value.name) }
+    /** 顶栏太阳/月亮按钮：在日间·归弦与夜间·森夜之间切换。 */
+    fun toggleUiStyle() = viewModelScope.launch {
+        val next = if (settingsState.value.uiStyle == com.github.mytv.music.ui.theme.UiStyle.Night.name) {
+            com.github.mytv.music.ui.theme.UiStyle.Day
+        } else {
+            com.github.mytv.music.ui.theme.UiStyle.Night
+        }
+        app.settings.uiStyle(next.name)
+    }
+    fun setWallpaperEnabled(value: Boolean) =
+        viewModelScope.launch { app.settings.wallpaperEnabled(value) }
+    fun setWallpaper(value: com.github.mytv.music.ui.theme.WallpaperStyle) =
+        viewModelScope.launch {
+            app.settings.wallpaper(value.name)
+            app.settings.wallpaperEnabled(true)
+        }
     fun setBlurMode(value: BlurMode) = viewModelScope.launch { app.settings.blurMode(value.name) }
 
     // ---------- sleep timer ----------
@@ -11649,6 +11665,9 @@ internal fun AppSettings.toAppearance() = Appearance(
         ?: com.github.mytv.music.ui.theme.UiStyle.Day,
     navAnim = com.github.mytv.music.ui.theme.NavAnimStyle.entries.find { it.name == navAnim }
         ?: com.github.mytv.music.ui.theme.NavAnimStyle.Jelly,
+    wallpaperEnabled = wallpaperEnabled,
+    wallpaper = com.github.mytv.music.ui.theme.WallpaperStyle.entries.find { it.name == wallpaper }
+        ?: com.github.mytv.music.ui.theme.WallpaperStyle.PineForest,
     blur = BlurMode.entries.find { it.name == blurMode } ?: BlurMode.Auto,
     reduceMotion = reduceMotion,
     hapticStrength = hapticStrength,

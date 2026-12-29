@@ -182,6 +182,7 @@ private fun PhoneCharts(
     PageScaffold(
         title = "榜单",
         subtitle = chartsSubtitle(charts),
+        onToggleDayNight = actions::toggleUiStyle,
         actions = {
             IconButton(
                 onClick = { selection.start() },

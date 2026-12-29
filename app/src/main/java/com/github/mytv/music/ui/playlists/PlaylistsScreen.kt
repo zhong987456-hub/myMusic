@@ -197,6 +197,7 @@ private fun PhonePlaylists(
     PageScaffold(
         title = "歌单",
         subtitle = playlistsSubtitle(playlists),
+        onToggleDayNight = actions::toggleUiStyle,
         actions = {
             if (window.isTablet && (playlists.canCategorize || playlists.canListen)) {
                 ModeToggle(playlists, actions::setPlaylistMode, Modifier.width(if (playlists.canListen) 400.dp else 240.dp))
