@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -453,174 +454,166 @@ internal fun NavAnimatedIcon(
     val animate = selected && !appearance.reduceMotion && style != NavAnimStyle.None
     val night = LocalNightStyle.current
     val glow = if (night) NightTokens.lime else BrandAmber
-    val iconTint = when {
-        selected && night -> NightTokens.onLime
-        selected -> NavSelectedContent
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    // 一次大跳：切换到本项、或点按本项（含已选中）时播 560ms
+
+    // 选中/重复点按时做一次较大的弹跳；平时保留轻柔的待机起伏。
     val progress = remember(tab.route, style) { Animatable(0f) }
     LaunchedEffect(selected, style, appearance.reduceMotion, clickPulse) {
-        if (animate && (selected || clickPulse > 0)) {
+        if (animate) {
             progress.snapTo(0f)
             progress.animateTo(1f, tween(durationMillis = 560))
         } else {
             progress.snapTo(0f)
         }
     }
-    // 持续跳跃相位：无条件创建无限过渡，animate 只决定幅度
-    val transition = rememberInfiniteTransition(label = "navIdle")
-    val phaseState = transition.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Restart),
-        label = "navIdlePhase",
+    val transition = rememberInfiniteTransition(label = "dockNavIdle")
+    val phase = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1050, easing = LinearEasing), RepeatMode.Restart),
+        label = "dockNavPhase",
     )
-    // 跳跃包络：持续跳（sin 一周期一跳）与大跳取大；状态在调用方 lambda 内读取
-    fun hop(): Float {
-        if (!animate) return 0f
-        val idle = sin(phaseState.value * PI).toFloat()
-        val big = sin(progress.value * PI).toFloat()
-        return maxOf(idle, big)
+    val hop = if (animate) maxOf(
+        sin(phase.value * PI).toFloat(),
+        sin(progress.value * PI).toFloat(),
+    ) else 0f
+    val iconTint = when {
+        selected && night -> NightTokens.onLime
+        selected -> NavSelectedContent
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    fun breathing(): Float = 0.45f + 0.55f * sin(phaseState.value * PI).toFloat()
+
     Box(contentAlignment = Alignment.Center, modifier = Modifier.zIndex(1f)) {
         if (animate) {
-            when (style) {
-                NavAnimStyle.Firefly -> Canvas(Modifier.size(64.dp)) {
-                    val breath = breathing()
-                    val r = size.minDimension / 2f
-                    drawCircle(glow.copy(alpha = 0.22f * breath), radius = r, center = center)
-                    for (i in 0 until 5) {
-                        val angle = i * 1.256f + breath * 2.2f
-                        val dist = r * (0.72f + 0.18f * sin(breath * PI.toFloat() + i))
-                        drawCircle(
-                            glow.copy(alpha = 0.95f * breath),
-                            radius = 4.2f,
-                            center = Offset(center.x + cos(angle) * dist, center.y + sin(angle) * dist * 0.7f),
-                        )
+            Canvas(Modifier.size(64.dp, 44.dp)) {
+                val unit = size.minDimension / 40f
+                val cx = size.width / 2f
+                val cy = size.height * 0.43f - 5.5f * unit * hop
+                val r = 10f * unit
+                val pulse = 0.55f + 0.45f * sin(phase.value * PI).toFloat()
+
+                // 参考包中选中图形脚下的椭圆光影。
+                drawOval(
+                    glow.copy(alpha = 0.16f * pulse),
+                    topLeft = Offset(cx - r * 1.25f, cy + r * 1.05f),
+                    size = Size(r * 2.5f, r * 0.48f),
+                )
+
+                val stroke = Stroke(width = 2.0f * unit, cap = StrokeCap.Round)
+                when (style) {
+                    NavAnimStyle.StringLight -> {
+                        // 线条猫：猫耳、脸部轮廓、胡须与摆动尾线。
+                        val head = Path().apply {
+                            moveTo(cx - r * 0.82f, cy - r * 0.08f)
+                            lineTo(cx - r * 0.92f, cy - r * 0.92f)
+                            lineTo(cx - r * 0.20f, cy - r * 0.62f)
+                            quadraticTo(cx, cy - r * 0.76f, cx + r * 0.20f, cy - r * 0.62f)
+                            lineTo(cx + r * 0.92f, cy - r * 0.92f)
+                            lineTo(cx + r * 0.82f, cy - r * 0.08f)
+                            cubicTo(cx + r * 0.70f, cy + r * 0.82f, cx - r * 0.70f, cy + r * 0.82f, cx - r * 0.82f, cy - r * 0.08f)
+                            close()
+                        }
+                        drawPath(head, glow, style = stroke)
+                        drawLine(glow, Offset(cx - r * 0.50f, cy + r * 0.12f), Offset(cx - r * 1.12f, cy - r * 0.02f), strokeWidth = unit)
+                        drawLine(glow, Offset(cx - r * 0.50f, cy + r * 0.32f), Offset(cx - r * 1.08f, cy + r * 0.42f), strokeWidth = unit)
+                        drawLine(glow, Offset(cx + r * 0.50f, cy + r * 0.12f), Offset(cx + r * 1.12f, cy - r * 0.02f), strokeWidth = unit)
+                        drawLine(glow, Offset(cx + r * 0.50f, cy + r * 0.32f), Offset(cx + r * 1.08f, cy + r * 0.42f), strokeWidth = unit)
+                        drawCircle(glow, r * 0.075f, Offset(cx - r * 0.30f, cy + r * 0.10f))
+                        drawCircle(glow, r * 0.075f, Offset(cx + r * 0.30f, cy + r * 0.10f))
+                        drawArc(glow, 15f, 150f, false, Offset(cx - r * 0.22f, cy + r * 0.12f), Size(r * 0.44f, r * 0.34f), style = Stroke(width = unit))
+                        val tail = Path().apply {
+                            moveTo(cx + r * 0.70f, cy + r * 0.62f)
+                            cubicTo(cx + r * 1.25f, cy + r * 0.95f, cx + r * 1.35f, cy + r * 0.30f, cx + r * 1.05f, cy + r * 0.12f)
+                        }
+                        drawPath(tail, glow.copy(alpha = pulse), style = Stroke(width = 1.6f * unit, cap = StrokeCap.Round))
                     }
-                }
-                NavAnimStyle.Comet -> Canvas(Modifier.size(72.dp, 44.dp)) {
-                    val p = progress.value
-                    val alpha = maxOf((1f - p).coerceIn(0f, 1f), hop())
-                    if (alpha > 0f) {
-                        drawLine(
-                            glow.copy(alpha = 0.9f * alpha),
-                            start = Offset(size.width * (0.02f + 0.30f * p), size.height * 0.88f),
-                            end = Offset(size.width * 0.88f, size.height * 0.18f),
-                            strokeWidth = 8f, cap = StrokeCap.Round,
-                        )
-                        drawCircle(glow.copy(alpha = 0.45f * alpha), radius = 17f, center = Offset(size.width * 0.80f, size.height * 0.34f))
-                        drawCircle(glow.copy(alpha = alpha), radius = 6f, center = Offset(size.width * 0.88f, size.height * 0.18f))
+                    NavAnimStyle.Cat -> {
+                        // 小猫：填充耳朵与脸型，面部细节随待机相位轻微摆动。
+                        val cat = Path().apply {
+                            moveTo(cx - r * 0.78f, cy + r * 0.48f)
+                            lineTo(cx - r * 0.94f, cy - r * 0.88f)
+                            quadraticTo(cx - r * 0.88f, cy - r * 1.02f, cx - r * 0.70f, cy - r * 0.92f)
+                            lineTo(cx - r * 0.18f, cy - r * 0.56f)
+                            quadraticTo(cx, cy - r * 0.64f, cx + r * 0.18f, cy - r * 0.56f)
+                            lineTo(cx + r * 0.70f, cy - r * 0.92f)
+                            quadraticTo(cx + r * 0.92f, cy - r * 1.02f, cx + r * 0.94f, cy - r * 0.88f)
+                            lineTo(cx + r * 0.78f, cy + r * 0.48f)
+                            quadraticTo(cx, cy + r * 1.05f, cx - r * 0.78f, cy + r * 0.48f)
+                            close()
+                        }
+                        drawPath(cat, glow.copy(alpha = 0.22f), style = Stroke(width = 2.5f * unit))
+                        drawPath(cat, glow, style = Stroke(width = 2.2f * unit, cap = StrokeCap.Round))
+                        drawCircle(glow, r * 0.10f, Offset(cx - r * 0.30f, cy + r * 0.10f))
+                        drawCircle(glow, r * 0.10f, Offset(cx + r * 0.30f, cy + r * 0.10f))
+                        drawCircle(glow, r * 0.07f, Offset(cx, cy + r * 0.34f))
+                        drawLine(glow, Offset(cx, cy + r * 0.38f), Offset(cx - r * 0.15f, cy + r * 0.50f), strokeWidth = unit)
+                        drawLine(glow, Offset(cx, cy + r * 0.38f), Offset(cx + r * 0.15f, cy + r * 0.50f), strokeWidth = unit)
+                        drawCircle(glow.copy(alpha = 0.8f), r * 0.055f, Offset(cx - r * 0.86f, cy + r * 0.25f))
+                        drawCircle(glow.copy(alpha = 0.8f), r * 0.055f, Offset(cx + r * 0.86f, cy + r * 0.25f))
                     }
+                    NavAnimStyle.Firefly -> {
+                        drawCircle(glow.copy(alpha = 0.18f * pulse), r * 1.30f, Offset(cx, cy))
+                        drawOval(glow.copy(alpha = 0.55f), Offset(cx - r * 0.88f, cy - r * 0.34f), Size(r * 0.82f, r * 0.72f))
+                        drawOval(glow.copy(alpha = 0.55f), Offset(cx + r * 0.06f, cy - r * 0.34f), Size(r * 0.82f, r * 0.72f))
+                        drawCircle(glow, r * 0.42f, Offset(cx, cy + r * 0.10f))
+                        drawCircle(Color.White.copy(alpha = 0.85f), r * 0.10f, Offset(cx - r * 0.13f, cy))
+                        drawCircle(Color.White.copy(alpha = 0.85f), r * 0.10f, Offset(cx + r * 0.13f, cy))
+                        for (i in 0..3) {
+                            val a = phase.value * 6.283f + i * 1.5707f
+                            drawCircle(glow.copy(alpha = 0.9f * pulse), 1.2f * unit, Offset(cx + cos(a) * r * 1.35f, cy + sin(a) * r * 0.9f))
+                        }
+                    }
+                    NavAnimStyle.Jelly -> {
+                        val squash = 1f + 0.12f * sin(phase.value * PI * 2).toFloat()
+                        val jelly = Path().apply {
+                            moveTo(cx - r, cy + r * 0.58f)
+                            cubicTo(cx - r * 1.12f, cy - r * 0.25f, cx - r * 0.72f, cy - r, cx, cy - r * 0.92f)
+                            cubicTo(cx + r * 0.78f, cy - r, cx + r * 1.12f, cy - r * 0.20f, cx + r, cy + r * 0.58f)
+                            quadraticTo(cx, cy + r * 1.18f * squash, cx - r, cy + r * 0.58f)
+                            close()
+                        }
+                        drawPath(jelly, glow.copy(alpha = 0.88f))
+                        drawCircle(Color.White.copy(alpha = 0.9f), r * 0.08f, Offset(cx - r * 0.28f, cy + r * 0.05f))
+                        drawCircle(Color.White.copy(alpha = 0.9f), r * 0.08f, Offset(cx + r * 0.28f, cy + r * 0.05f))
+                        drawLine(Color.White.copy(alpha = 0.85f), Offset(cx - r * 0.16f, cy + r * 0.36f), Offset(cx + r * 0.16f, cy + r * 0.36f), strokeWidth = unit)
+                    }
+                    NavAnimStyle.Plane -> {
+                        val plane = Path().apply {
+                            moveTo(cx + r * 1.15f, cy - r * 0.82f)
+                            lineTo(cx - r * 1.12f, cy - r * 0.08f)
+                            lineTo(cx - r * 0.18f, cy + r * 0.30f)
+                            lineTo(cx + r * 1.15f, cy - r * 0.82f)
+                            lineTo(cx + r * 0.15f, cy + r * 0.88f)
+                            lineTo(cx - r * 0.18f, cy + r * 0.30f)
+                            close()
+                        }
+                        drawPath(plane, glow.copy(alpha = 0.18f), style = Stroke(width = 3.2f * unit, cap = StrokeCap.Round))
+                        drawPath(plane, glow, style = Stroke(width = 2.1f * unit, cap = StrokeCap.Round))
+                        drawLine(glow.copy(alpha = 0.65f), Offset(cx - r * 1.35f, cy + r * 0.82f), Offset(cx - r * 0.30f, cy + r * 0.42f), strokeWidth = 1.2f * unit)
+                    }
+                    NavAnimStyle.Comet -> {
+                        for (i in 3 downTo 1) {
+                            drawLine(glow.copy(alpha = 0.18f * i), Offset(cx - r * (0.45f + i * 0.24f), cy + r * (0.25f + i * 0.12f)), Offset(cx + r * 0.42f, cy - r * 0.35f), strokeWidth = (1.5f + i) * unit, cap = StrokeCap.Round)
+                        }
+                        drawCircle(glow.copy(alpha = 0.22f), r * 0.95f, Offset(cx + r * 0.40f, cy - r * 0.35f))
+                        drawCircle(Color.White, r * 0.30f, Offset(cx + r * 0.40f, cy - r * 0.35f))
+                        drawCircle(glow, r * 0.22f, Offset(cx + r * 0.40f, cy - r * 0.35f))
+                    }
+                    NavAnimStyle.Note -> {
+                        val x = cx + r * 0.28f
+                        val y = cy - r * 0.82f
+                        drawLine(glow, Offset(x, y), Offset(x, y + r * 1.20f), strokeWidth = 2.2f * unit, cap = StrokeCap.Round)
+                        drawLine(glow, Offset(x, y), Offset(x + r * 0.68f, y - r * 0.18f), strokeWidth = 2.2f * unit, cap = StrokeCap.Round)
+                        drawOval(glow, Offset(x - r * 0.60f, y + r * 0.88f), Size(r * 0.75f, r * 0.42f))
+                        drawOval(glow, Offset(x + r * 0.02f, y + r * 0.70f), Size(r * 0.75f, r * 0.42f))
+                        drawCircle(glow.copy(alpha = 0.45f), r * 0.18f, Offset(cx - r * 0.70f, cy - r * 0.70f))
+                    }
+                    NavAnimStyle.None -> Unit
                 }
-                NavAnimStyle.StringLight -> Canvas(Modifier.size(64.dp, 44.dp)) {
-                    val breath = breathing()
-                    drawArc(
-                        color = glow.copy(alpha = 0.95f * breath),
-                        startAngle = 195f, sweepAngle = 150f, useCenter = false,
-                        topLeft = Offset(size.width * 0.06f, size.height * 0.30f),
-                        size = Size(size.width * 0.88f, size.height * 0.95f),
-                        style = Stroke(width = 4.2f, cap = StrokeCap.Round),
-                    )
-                    val a = (195f + 150f * breath) * PI.toFloat() / 180f
-                    drawCircle(
-                        glow,
-                        radius = 5f,
-                        center = Offset(
-                            size.width * 0.5f + cos(a) * size.width * 0.44f,
-                            size.height * 0.775f + sin(a) * size.height * 0.475f,
-                        ),
-                    )
-                }
-                NavAnimStyle.Note -> {
-                    Text(
-                        "♪",
-                        color = glow,
-                        fontSize = 21.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .offset {
-                                val t = maxOf(progress.value, phaseState.value)
-                                IntOffset(18.dp.roundToPx(), (-10 - 28 * t).dp.roundToPx())
-                            }
-                            .graphicsLayer {
-                                alpha = (1f - maxOf(progress.value, phaseState.value)).coerceIn(0.15f, 1f)
-                                rotationZ = -16f * progress.value
-                            },
-                    )
-                    Text(
-                        "♫",
-                        color = glow,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .offset {
-                                val t = maxOf(progress.value, phaseState.value)
-                                IntOffset((-24).dp.roundToPx(), (-6 - 22 * t).dp.roundToPx())
-                            }
-                            .graphicsLayer {
-                                alpha = (0.85f - maxOf(progress.value, phaseState.value)).coerceIn(0.1f, 0.85f)
-                                rotationZ = 12f * progress.value
-                            },
-                    )
-                }
-                else -> Unit
             }
+        } else {
+            val tint = if (selected && night) NightTokens.onLime else if (selected) NavSelectedContent else MaterialTheme.colorScheme.onSurfaceVariant
+            Icon(tab.icon, null, tint = tint, modifier = Modifier.size(22.dp))
         }
-        Icon(
-            if (selected) tab.selectedIcon else tab.icon, null,
-            tint = iconTint,
-            modifier = Modifier
-                .size(22.dp)
-                .offset {
-                    // 位移在布局阶段读动画状态，每帧真正移动
-                    val h = hop()
-                    val (dx, dy) = when (style) {
-                        NavAnimStyle.Jelly -> 0f to -12f * h
-                        NavAnimStyle.Plane -> 7f * h to -15f * h
-                        NavAnimStyle.Firefly, NavAnimStyle.StringLight -> 0f to (-8f * h - 2f * breathing())
-                        NavAnimStyle.Comet -> -6f * (1f - progress.value) * h to -11f * h
-                        NavAnimStyle.Note -> 0f to -12f * h
-                        NavAnimStyle.None -> 0f to 0f
-                    }
-                    IntOffset(dx.dp.roundToPx(), dy.dp.roundToPx())
-                }
-                .graphicsLayer {
-                    if (!animate) return@graphicsLayer
-                    val h = hop()
-                    val p = progress.value
-                    when (style) {
-                        NavAnimStyle.Jelly -> {
-                            val s = 1f + 0.32f * h
-                            // 落回压扁：相位尾段横向变宽、纵向变矮
-                            val squash = sin(phaseState.value * PI * 2).toFloat().coerceAtLeast(0f) *
-                                (1f - h)
-                            scaleX = s + 0.14f * squash
-                            scaleY = s - 0.14f * squash
-                        }
-                        NavAnimStyle.Plane -> {
-                            rotationZ = -20f * h
-                            val s = 1f + 0.24f * h
-                            scaleX = s; scaleY = s
-                        }
-                        NavAnimStyle.Firefly, NavAnimStyle.StringLight -> {
-                            val s = 1f + 0.20f * h + 0.06f * breathing()
-                            scaleX = s; scaleY = s
-                        }
-                        NavAnimStyle.Comet -> {
-                            val s = 0.85f + 0.40f * h
-                            scaleX = s; scaleY = s
-                        }
-                        NavAnimStyle.Note -> {
-                            rotationZ = 10f * sin(phaseState.value * PI * 2).toFloat()
-                            val s = 1f + 0.26f * h
-                            scaleX = s; scaleY = s
-                        }
-                        NavAnimStyle.None -> Unit
-                    }
-                },
-        )
     }
 }
 
