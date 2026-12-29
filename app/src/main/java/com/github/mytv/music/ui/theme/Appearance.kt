@@ -110,7 +110,7 @@ data class Appearance(
     val customSeed: Int = BrandSeed.toArgb(),
     val browseStyle: SchemeStyle = SchemeStyle.TonalSpot,
     val playerStyle: SchemeStyle = SchemeStyle.Vibrant,
-    val contrast: Float = 0f,
+    val contrast: Float = 0.5f,
     /** 页面整体缩放百分比；同时作用于 dp 与 sp，100 表示跟随系统。 */
     val interfaceScale: Int = INTERFACE_SCALE_DEFAULT,
     val fontScale: FontScale = FontScale.Standard,
@@ -119,7 +119,7 @@ data class Appearance(
     val reduceMotion: Boolean = false,
     val hapticStrength: HapticStrength = HapticStrength.Standard,
     val uiStyle: UiStyle = UiStyle.Day,
-    val navAnim: NavAnimStyle = NavAnimStyle.Jelly,
+    val navAnim: NavAnimStyle = NavAnimStyle.StringLight,
     /** 背景壁纸开关；关时浏览界面是纯色底。 */
     val wallpaperEnabled: Boolean = false,
     val wallpaper: WallpaperStyle = WallpaperStyle.Scene1,
