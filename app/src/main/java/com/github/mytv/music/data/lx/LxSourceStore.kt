@@ -66,6 +66,9 @@ class LxSourceStore(context: Context) {
 
     suspend fun setEnabled(id: String, enabled: Boolean) = update(id) { it.copy(enabled = enabled) }
 
+    /** 内置音源后台改名同步用：只改显示名，不动脚本与开关。 */
+    suspend fun rename(id: String, name: String) = update(id) { it.copy(name = name) }
+
     suspend fun move(id: String, delta: Int) = withContext(Dispatchers.IO) {
         mutex.withLock {
             val current = mutableRecords.value.toMutableList()

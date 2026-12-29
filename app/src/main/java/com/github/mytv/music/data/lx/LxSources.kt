@@ -81,8 +81,9 @@ object LxSources : LxPlayback {
     private const val BUILTIN_LIST_URL =
         "https://raw.githubusercontent.com/zhong987456-hub/myMusic/main/Lxapi.json"
     private const val BUILTIN_PREFS = "lx_builtin_sources"
-    private const val KEY_SEEN_URLS = "seen_urls"
     private const val KEY_BUILTIN_URLS = "builtin_urls"
+    private const val KEY_LAST_LIST = "last_list_json"
+    private const val KEY_DISABLED_NAMES = "disabled_names"
 
     @Volatile
     private var builtinUrls: Set<String> = emptySet()
@@ -99,55 +100,96 @@ object LxSources : LxPlayback {
     }
 
     /**
-     * 启动时拉内置音源列表，把没见过的音源导入并默认开启（importScript 新记录 enabled=true）。
-     * 已见过的地址记在 SharedPreferences：用户手动关闭/删除后不会被重新打开或加回；
-     * 列表新增的音源下次启动自动加入并开启；列表移除的内置音源不自动删除，交给用户处理，
-     * 更不会动用户自加的音源。拉取/解析/单个导入失败都静默降级，不影响启动与现有音源。
+     * 每次打开 App 都重新拉仓库 Lxapi.json（加时间戳绕缓存），以后台列表为准实时同步内置音源：
+     * 新增自动导入并默认开启；改名同步到记录；改地址按名称认领、继承原开关状态后换新地址；
+     * 后台删除的内置音源同步移除。用户自加音源不在内置集合里，永不受影响。
+     * 用户手动关闭的状态按音源名称记在 SharedPreferences，同步不会强制打开；
+     * 只有从未出现过的新音源才默认开启。拉取失败用上次成功列表兜底，不清空、不影响启动。
      */
     suspend fun ensureBuiltinSources() {
         val context = appContext ?: return
-        val entries = runCatching { fetchBuiltinList() }
-            .onFailure { AppLog.w("LxSources", "内置音源列表拉取失败：${it.readableMessage()}") }
-            .getOrNull() ?: return
-        if (entries.isEmpty()) return
         val prefs = context.getSharedPreferences(BUILTIN_PREFS, Context.MODE_PRIVATE)
-        val seen = prefs.getStringSet(KEY_SEEN_URLS, emptySet()).orEmpty().toMutableSet()
-        val known = prefs.getStringSet(KEY_BUILTIN_URLS, emptySet()).orEmpty().toMutableSet()
-        known += entries.map { it.first }
-        builtinUrls = known
-        prefs.edit().putStringSet(KEY_BUILTIN_URLS, known).apply()
-        val existingUrls = store?.records?.value.orEmpty().map { it.sourceUrl }.toSet()
-        for ((url, _) in entries) {
-            if (url in seen) continue
-            if (url in existingUrls) {
-                // 用户已手动加过同一个脚本：只记为见过，不动它的开关状态
-                seen += url
+        val fetched = runCatching { fetchBuiltinList() }
+            .onFailure { AppLog.w("LxSources", "内置音源列表拉取失败，用上次列表兜底：${it.readableMessage()}") }
+            .getOrNull()
+        val entries = fetched ?: parseBuiltinList(prefs.getString(KEY_LAST_LIST, null).orEmpty())
+        if (entries.isEmpty()) return
+        if (fetched != null) {
+            prefs.edit().putString(KEY_LAST_LIST, org.json.JSONObject().put(
+                "urls",
+                org.json.JSONArray().apply {
+                    entries.forEach { (url, name) ->
+                        put(org.json.JSONObject().put("Lxurl", url).put("Lxname", name))
+                    }
+                },
+            ).toString()).apply()
+        }
+        val previousBuiltin = prefs.getStringSet(KEY_BUILTIN_URLS, emptySet()).orEmpty()
+        val disabledNames = prefs.getStringSet(KEY_DISABLED_NAMES, emptySet()).orEmpty().toMutableSet()
+        // 同步前先记下当前被用户关掉的内置音源名称，改地址/重装回来也不强制打开
+        store?.records?.value.orEmpty()
+            .filter { it.sourceUrl in previousBuiltin }
+            .forEach { if (it.enabled) disabledNames -= it.name else disabledNames += it.name }
+        val newUrls = entries.map { it.first }.toSet()
+        // 后台已删除（或已改地址）的旧内置音源：同步移除记录
+        for (record in store?.records?.value.orEmpty()) {
+            if (record.sourceUrl in previousBuiltin && record.sourceUrl !in newUrls) {
+                runCatching { delete(record.id) }
+                    .onFailure { AppLog.w("LxSources", "移除旧内置音源失败 ${record.name}：${it.readableMessage()}") }
+            }
+        }
+        val known = newUrls.toMutableSet()
+        for ((url, name) in entries) {
+            val existing = store?.records?.value.orEmpty().firstOrNull { it.sourceUrl == url }
+            if (existing != null) {
+                known += existing.sourceUrl
+                // 后台改名同步；开关状态不动
+                if (name.isNotBlank() && existing.name != name) {
+                    runCatching { requireStore().rename(existing.id, name) }
+                        .onFailure { AppLog.w("LxSources", "内置音源改名失败 $name：${it.readableMessage()}") }
+                }
                 continue
             }
             runCatching { importOnline(url) }
                 .onSuccess { record ->
-                    seen += url
-                    // 记录里存的是规范化后的地址，内置标注按它匹配
-                    if (known.add(record.sourceUrl)) {
-                        builtinUrls = known
-                        prefs.edit().putStringSet(KEY_BUILTIN_URLS, known).apply()
+                    known += record.sourceUrl
+                    if (name.isNotBlank() && record.name != name) {
+                        runCatching { requireStore().rename(record.id, name) }
+                    }
+                    // 用户此前关过同名音源（改地址回来）保持关闭；全新音源默认开启
+                    if (name in disabledNames || record.name in disabledNames) {
+                        runCatching { setEnabled(record.id, false) }
                     }
                 }
                 .onFailure { AppLog.w("LxSources", "内置音源导入失败 $url：${it.readableMessage()}") }
         }
-        prefs.edit().putStringSet(KEY_SEEN_URLS, seen).apply()
+        builtinUrls = known
+        prefs.edit()
+            .putStringSet(KEY_BUILTIN_URLS, known)
+            .putStringSet(KEY_DISABLED_NAMES, disabledNames)
+            .apply()
     }
 
-    /** 拉 Lxapi.json 并解析 urls；键名兼容 Lxurl / LxUurl 两种写法。 */
+    /** 拉 Lxapi.json（时间戳 + no-cache 绕过缓存，每次启动拿最新）；键名兼容 Lxurl / LxUurl。 */
     private suspend fun fetchBuiltinList(): List<Pair<String, String>> = withContext(Dispatchers.IO) {
         val text = client.newCall(
-            Request.Builder().url(BUILTIN_LIST_URL).header("Accept", "application/json,*/*").build(),
+            Request.Builder()
+                .url("$BUILTIN_LIST_URL?t=${System.currentTimeMillis()}")
+                .header("Accept", "application/json,*/*")
+                .header("Cache-Control", "no-cache")
+                .build(),
         ).execute().use { response ->
             if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code}")
             response.body.string()
         }
-        val urls = org.json.JSONObject(text).optJSONArray("urls") ?: return@withContext emptyList()
-        buildList {
+        parseBuiltinList(text)
+    }
+
+    private fun parseBuiltinList(text: String): List<Pair<String, String>> {
+        if (text.isBlank()) return emptyList()
+        val urls = runCatching { org.json.JSONObject(text).optJSONArray("urls") }.getOrNull()
+            ?: return emptyList()
+        return buildList {
             for (i in 0 until urls.length()) {
                 val item = urls.optJSONObject(i) ?: continue
                 val url = item.optString("Lxurl").ifBlank { item.optString("LxUurl") }.trim()
