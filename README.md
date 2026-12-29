@@ -2,9 +2,7 @@
 
 <p align="center"><img src="docs/images/banner.png" alt="归弦" width="100%"/></p>
 
-<p align="center">
-  <a href="https://github.com/sodahub-org/sodam"><img src="docs/images/sodam-logo.png" alt="Powered by SodaM" height="44"/></a>
-  <br/>
+
   <sub>汽水音乐会员整曲的签名服务由 <a href="https://github.com/sodahub-org/sodam">SodaM</a> 提供（AGPL-3.0）· Powered by SodaM</sub>
 </p>
 
