@@ -660,7 +660,7 @@ private fun LxImportSheet(
 private fun sourceSubtitle(record: LxSourceRecord): String = listOf(
     record.version.takeIf { it.isNotBlank() }?.let { "v$it" }.orEmpty(),
     record.author,
-    if (record.desktop) "桌面版插件" else if (record.sourceUrl.isBlank()) "本地脚本" else "在线脚本",
+    if (LxSources.isBuiltin(record)) "内置音源" else if (record.desktop) "桌面版插件" else if (record.sourceUrl.isBlank()) "本地脚本" else "在线脚本",
 ).filter { it.isNotBlank() }.joinToString(" · ")
 
 private fun sourceSummary(record: LxSourceRecord): String = listOf(

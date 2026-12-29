@@ -229,6 +229,11 @@ class MyMusicApp : Application(), ViewModelStoreOwner, Configuration.Provider {
             runCatching { LxSources.refreshStaleCapabilities() }
                 .onFailure { android.util.Log.w("MyMusicApp", "音源能力表重探失败：${it.message}") }
         }
+        // 内置音源：后台拉仓库 Lxapi.json，新音源自动导入并开启；失败静默，不挡启动
+        appScope.launch(Dispatchers.IO) {
+            runCatching { LxSources.ensureBuiltinSources() }
+                .onFailure { android.util.Log.w("MyMusicApp", "内置音源加载失败：${it.message}") }
+        }
         AppleTokenCache.attach(this)
         // 电视没有可靠的 System WebView：QQ 扫码直接用原生取码，不再先等隐藏 WebView 超时
         com.github.mytv.music.data.native.configureQQPreferNativeQr(isTelevision())

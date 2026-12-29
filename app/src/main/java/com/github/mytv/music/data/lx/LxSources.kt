@@ -77,6 +77,87 @@ object LxSources : LxPlayback {
         }
     }
 
+    /** 内置音源列表地址：仓库根目录 Lxapi.json，urls 里每项是一个 LX 脚本地址。 */
+    private const val BUILTIN_LIST_URL =
+        "https://raw.githubusercontent.com/zhong987456-hub/myMusic/main/Lxapi.json"
+    private const val BUILTIN_PREFS = "lx_builtin_sources"
+    private const val KEY_SEEN_URLS = "seen_urls"
+    private const val KEY_BUILTIN_URLS = "builtin_urls"
+
+    @Volatile
+    private var builtinUrls: Set<String> = emptySet()
+
+    /** 这条记录是不是内置音源（来自 Lxapi.json），设置页据此标注「内置」。 */
+    fun isBuiltin(record: LxSourceRecord): Boolean {
+        if (builtinUrls.isEmpty()) {
+            builtinUrls = appContext
+                ?.getSharedPreferences(BUILTIN_PREFS, Context.MODE_PRIVATE)
+                ?.getStringSet(KEY_BUILTIN_URLS, emptySet())
+                .orEmpty()
+        }
+        return record.sourceUrl.isNotBlank() && record.sourceUrl in builtinUrls
+    }
+
+    /**
+     * 启动时拉内置音源列表，把没见过的音源导入并默认开启（importScript 新记录 enabled=true）。
+     * 已见过的地址记在 SharedPreferences：用户手动关闭/删除后不会被重新打开或加回；
+     * 列表新增的音源下次启动自动加入并开启；列表移除的内置音源不自动删除，交给用户处理，
+     * 更不会动用户自加的音源。拉取/解析/单个导入失败都静默降级，不影响启动与现有音源。
+     */
+    suspend fun ensureBuiltinSources() {
+        val context = appContext ?: return
+        val entries = runCatching { fetchBuiltinList() }
+            .onFailure { AppLog.w("LxSources", "内置音源列表拉取失败：${it.readableMessage()}") }
+            .getOrNull() ?: return
+        if (entries.isEmpty()) return
+        val prefs = context.getSharedPreferences(BUILTIN_PREFS, Context.MODE_PRIVATE)
+        val seen = prefs.getStringSet(KEY_SEEN_URLS, emptySet()).orEmpty().toMutableSet()
+        val known = prefs.getStringSet(KEY_BUILTIN_URLS, emptySet()).orEmpty().toMutableSet()
+        known += entries.map { it.first }
+        builtinUrls = known
+        prefs.edit().putStringSet(KEY_BUILTIN_URLS, known).apply()
+        val existingUrls = store?.records?.value.orEmpty().map { it.sourceUrl }.toSet()
+        for ((url, _) in entries) {
+            if (url in seen) continue
+            if (url in existingUrls) {
+                // 用户已手动加过同一个脚本：只记为见过，不动它的开关状态
+                seen += url
+                continue
+            }
+            runCatching { importOnline(url) }
+                .onSuccess { record ->
+                    seen += url
+                    // 记录里存的是规范化后的地址，内置标注按它匹配
+                    if (known.add(record.sourceUrl)) {
+                        builtinUrls = known
+                        prefs.edit().putStringSet(KEY_BUILTIN_URLS, known).apply()
+                    }
+                }
+                .onFailure { AppLog.w("LxSources", "内置音源导入失败 $url：${it.readableMessage()}") }
+        }
+        prefs.edit().putStringSet(KEY_SEEN_URLS, seen).apply()
+    }
+
+    /** 拉 Lxapi.json 并解析 urls；键名兼容 Lxurl / LxUurl 两种写法。 */
+    private suspend fun fetchBuiltinList(): List<Pair<String, String>> = withContext(Dispatchers.IO) {
+        val text = client.newCall(
+            Request.Builder().url(BUILTIN_LIST_URL).header("Accept", "application/json,*/*").build(),
+        ).execute().use { response ->
+            if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code}")
+            response.body.string()
+        }
+        val urls = org.json.JSONObject(text).optJSONArray("urls") ?: return@withContext emptyList()
+        buildList {
+            for (i in 0 until urls.length()) {
+                val item = urls.optJSONObject(i) ?: continue
+                val url = item.optString("Lxurl").ifBlank { item.optString("LxUurl") }.trim()
+                if (url.startsWith("https://") || url.startsWith("http://")) {
+                    add(url to item.optString("Lxname").trim())
+                }
+            }
+        }
+    }
+
     override fun supports(providerId: String): Boolean {
         val source = LxPlatform.sourceKey(providerId) ?: return false
         return store?.records?.value.orEmpty().any {

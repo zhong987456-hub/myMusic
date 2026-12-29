@@ -1,0 +1,16 @@
+{
+    "urls": [
+        {
+            "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/allinone/latest.js",
+            "Lxname": "All in One"
+        },
+        {
+            "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/changqing/latest.js",
+            "Lxname": "ChangQing"
+        },
+        {
+            "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/doubao/latest.js",
+            "Lxname": "DouBao"
+        }
+    ]
+}
