@@ -766,7 +766,7 @@ class SettingsStore(
             uiStyle = values[uiStyleKey] ?: "Day",
             navAnim = values[navAnimKey] ?: "Jelly",
             wallpaperEnabled = values[wallpaperEnabledKey] ?: false,
-            wallpaper = values[wallpaperKey] ?: "PineForest",
+            wallpaper = values[wallpaperKey] ?: "Scene1",
             blurMode = values[blurModeKey] ?: "Auto",
             lastSeed = values[lastSeedKey] ?: 0,
             sleepFade = values[sleepFadeKey] ?: true,
@@ -1807,7 +1807,7 @@ data class AppSettings(
     val navAnim: String = "Jelly",
     /** 背景壁纸开关与样式名，见 WallpaperStyle。 */
     val wallpaperEnabled: Boolean = false,
-    val wallpaper: String = "PineForest",
+    val wallpaper: String = "Scene1",
     val blurMode: String = "Auto",
     val lastSeed: Int = 0,
     val sleepFade: Boolean = true,
