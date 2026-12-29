@@ -77,10 +77,10 @@ sealed interface WidgetTarget {
 enum class SearchRequest { Focus, Recognize }
 
 object WidgetLinks {
-    private const val EXTRA_TARGET = "com.mytv.mymusic.widget.TARGET"
-    private const val EXTRA_SOURCE = "com.mytv.mymusic.widget.SOURCE"
-    private const val EXTRA_ID = "com.mytv.mymusic.widget.ID"
-    private const val EXTRA_NAME = "com.mytv.mymusic.widget.NAME"
+    private const val EXTRA_TARGET = "com.guixian.music.widget.TARGET"
+    private const val EXTRA_SOURCE = "com.guixian.music.widget.SOURCE"
+    private const val EXTRA_ID = "com.guixian.music.widget.ID"
+    private const val EXTRA_NAME = "com.guixian.music.widget.NAME"
 
     fun intent(context: Context, target: WidgetTarget): Intent {
         val intent = Intent(context, MainActivity::class.java)

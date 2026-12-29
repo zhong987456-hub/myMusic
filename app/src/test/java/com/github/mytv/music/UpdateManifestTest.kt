@@ -80,16 +80,16 @@ class UpdateManifestTest {
         val arm64 = UpdateApk(url = "arm64.apk", size = 2, sha256 = "b")
         val manifest = UpdateManifest(
             packages = mapOf(
-                "com.github.mytv.music" to mapOf(
+                "com.guixian.music" to mapOf(
                     "armeabi-v7a" to arm32,
                     "arm64-v8a" to arm64,
                 ),
             ),
         )
 
-        assertEquals(arm64, manifest.selectApk("com.github.mytv.music", listOf("arm64-v8a", "armeabi-v7a")))
-        assertEquals(arm32, manifest.selectApk("com.github.mytv.music", listOf("armeabi-v7a", "arm64-v8a")))
-        assertEquals(arm32, manifest.selectApk("com.github.mytv.music", listOf("x86")))
+        assertEquals(arm64, manifest.selectApk("com.guixian.music", listOf("arm64-v8a", "armeabi-v7a")))
+        assertEquals(arm32, manifest.selectApk("com.guixian.music", listOf("armeabi-v7a", "arm64-v8a")))
+        assertEquals(arm32, manifest.selectApk("com.guixian.music", listOf("x86")))
     }
 
     @Test
@@ -105,7 +105,7 @@ class UpdateManifestTest {
             ),
         )
 
-        assertEquals(first, manifest.selectApk("com.github.mytv.music", listOf("x86")))
+        assertEquals(first, manifest.selectApk("com.guixian.music", listOf("x86")))
     }
 
     @Test
@@ -113,8 +113,8 @@ class UpdateManifestTest {
         val legacy = UpdateApk(url = "universal.apk", size = 3, sha256 = "c")
         val manifest = UpdateManifest(apk = legacy)
 
-        assertEquals(legacy, manifest.selectApk("com.mytv.mymusic", listOf("arm64-v8a")))
-        assertEquals(legacy, manifest.selectApk("com.github.mytv.music", listOf("x86")))
+        assertEquals(legacy, manifest.selectApk("com.guixian.music", listOf("arm64-v8a")))
+        assertEquals(legacy, manifest.selectApk("com.guixian.music", listOf("x86")))
     }
 
     @Test

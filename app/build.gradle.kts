@@ -75,7 +75,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.mytv.mymusic"
+        applicationId = "com.guixian.music"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
@@ -85,16 +85,16 @@ android {
         ndk.abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
     }
 
-    // 全量包沿用旧 applicationId，保证老用户能继续覆盖更新；分 ABI 包是独立应用。
+    // 全量包与分 ABI 包统一包名 com.guixian.music，是同一个应用，应用内更新按 ABI 选包。
     flavorDimensions += "distribution"
     productFlavors {
         create("full") {
             dimension = "distribution"
-            applicationId = "com.mytv.mymusic"
+            applicationId = "com.guixian.music"
         }
         create("split") {
             dimension = "distribution"
-            applicationId = "com.github.mytv.music"
+            applicationId = "com.guixian.music"
         }
     }
 
@@ -176,7 +176,7 @@ androidComponents {
             output.enabled.set(keepOutput)
             if (keepOutput) {
                 val abiSuffix = abi?.let { "-$it" }.orEmpty()
-                output.outputFileName.set("myMusic-$appVersionName$abiSuffix.apk")
+                output.outputFileName.set("Guixian-$appVersionName$abiSuffix.apk")
             }
         }
     }

@@ -24,7 +24,7 @@ def run(*args, timeout=600, check=True):
 
 
 run('shell', 'am', 'force-stop', test_pkg, check=False)
-run('shell', 'am', 'force-stop', 'com.mytv.mymusic', check=False)
+run('shell', 'am', 'force-stop', 'com.guixian.music', check=False)
 run('shell', 'rm', '-rf', f'/sdcard/Android/data/{test_pkg}/files/additional_test_output', check=False)
 run('install', '-r', app_apk, timeout=300)
 run('install', '-r', test_apk, timeout=300)
