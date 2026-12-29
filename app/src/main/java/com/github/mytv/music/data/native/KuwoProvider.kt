@@ -18,6 +18,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonNames
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
@@ -60,6 +61,8 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
     private val artistNameCache = java.util.concurrent.ConcurrentHashMap<String, String>()
     /** 音质探测结果按 cookie 缓存：四档要各打一次取流接口，不能每次进设置页都重跑。 */
     private val availableQualityCache = java.util.concurrent.ConcurrentHashMap<String, List<AudioQualityOption>>()
+    @Volatile private var kuwoSessionCookie = ""
+    @Volatile private var kuwoSessionExpiresAt = 0L
 
     override val supportsSearchPagination: Boolean = true
 
@@ -89,13 +92,17 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
             "rn" to limit.toString(),
             "all" to keyword,
         )
-        val body = NativeHttp.get(url, cookie = cookie, randomIp = true, userAgent = KUWO_USER_AGENT)
+        val body = kuwoSignedGet(
+            url,
+            "https://www.kuwo.cn/search/list?key=${urlEncode(keyword)}",
+        )
         val response = try {
             json.decodeFromString<KuwoSearchResponse>(body)
         } catch (e: Exception) {
             throw IllegalStateException("kuwo json parse error: ${e.message}", e)
         }
-        return response.abslist.orEmpty().mapNotNull { item ->
+        val items = response.data?.list?.takeIf { it.isNotEmpty() } ?: response.abslist.orEmpty()
+        return items.mapNotNull { item ->
             if (item.bitSwitch == 0) return@mapNotNull null
             val cleanId = item.musicRid.removePrefix("MUSIC_")
             Song(
@@ -112,6 +119,63 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
                 link = "http://www.kuwo.cn/play_detail/$cleanId",
                 extra = mapOf("rid" to cleanId),
             )
+        }
+    }
+
+    /**
+     * 酷我网页 API 要求会话签名：先从首页取得 Hm_Iuvt Cookie，
+     * 每次请求附带 reqId 与由 Cookie/随机 nonce 计算的 Secret。
+     */
+    private suspend fun kuwoSignedGet(url: String, referer: String): String {
+        var lastError: Exception? = null
+        repeat(2) { attempt ->
+            try {
+                val now = System.currentTimeMillis()
+                var session = kuwoSessionCookie
+                if (session.isBlank() || now >= kuwoSessionExpiresAt) {
+                    val home = NativeHttp.getResponse(KUWO_HOME, userAgent = KUWO_USER_AGENT)
+                    session = home.cookies[KUWO_SESSION_COOKIE].orEmpty()
+                    if (!validKuwoSessionCookie(session)) {
+                        throw IllegalStateException("kuwo session cookie unavailable")
+                    }
+                    kuwoSessionCookie = session
+                    kuwoSessionExpiresAt = now + KUWO_SESSION_TTL_MS
+                }
+                val nonce = Random.nextInt(10_000_000, 100_000_000)
+                val requestUrl = url + (if ('?' in url) "&" else "?") + "reqId=" + java.util.UUID.randomUUID()
+                return NativeHttp.get(
+                    requestUrl,
+                    headers = mapOf(
+                        "Referer" to referer,
+                        "Secret" to kuwoSecret(session, nonce),
+                    ),
+                    cookie = "$KUWO_SESSION_COOKIE=$session",
+                    userAgent = KUWO_USER_AGENT,
+                )
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                lastError = error
+                kuwoSessionCookie = ""
+                kuwoSessionExpiresAt = 0L
+                if (attempt == 1) throw error
+            }
+        }
+        throw lastError ?: IllegalStateException("kuwo request failed")
+    }
+
+    private fun validKuwoSessionCookie(value: String): Boolean =
+        value.length in 16..128 && value.all { it.isLetterOrDigit() }
+
+    private fun kuwoSecret(cookie: String, nonce: Int): String {
+        var state = 59_910_100L
+        val encoded = cookie.toByteArray(Charsets.UTF_8)
+        return buildString(encoded.size * 2 + 8) {
+            for (byte in encoded) {
+                state = (state * 9_253L + 23L) % 2_147_483_647L
+                val mixed = byte.toInt() xor (state * 255L / 2_147_483_647L).toInt()
+                append("%02x".format(Locale.ROOT, mixed and 0xff))
+            }
+            append("%08x".format(Locale.ROOT, nonce))
         }
     }
 
@@ -2160,7 +2224,10 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
     private companion object {
         const val KUWO_USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36"
-        const val SEARCH_MUSIC_API = "http://www.kuwo.cn/search/searchMusicBykeyWord"
+        const val KUWO_HOME = "https://www.kuwo.cn/"
+        const val KUWO_SESSION_COOKIE = "Hm_Iuvt_cdb524f42f23cer9b268564v7y735ewrq2324"
+        const val KUWO_SESSION_TTL_MS = 30 * 60 * 1000L
+        const val SEARCH_MUSIC_API = "https://www.kuwo.cn/search/searchMusicBykeyWord"
         const val SEARCH_LEGACY_API = "http://search.kuwo.cn/r.s"
         const val PLAYLIST_DETAIL_API = "http://nplserver.kuwo.cn/pl.svc"
         const val SONG_INFO_API = "https://m.kuwo.cn/newh5/singles/songinfoandlrc"
@@ -2284,19 +2351,25 @@ private fun kuwoAudioRank(bitrate: Int, format: String): Int =
         ?: KUWO_QUALITY_LADDER.options.size
 
 @Serializable
-private data class KuwoSearchResponse(val abslist: List<KuwoSearchItem>? = null)
+private data class KuwoSearchResponse(
+    val abslist: List<KuwoSearchItem>? = null,
+    val data: KuwoSearchData? = null,
+)
+
+@Serializable
+private data class KuwoSearchData(val list: List<KuwoSearchItem>? = null)
 
 @Serializable
 private data class KuwoSearchItem(
-    @SerialName("MUSICRID") val musicRid: String = "",
-    @SerialName("SONGNAME") val songName: String = "",
-    @SerialName("ARTIST") val artist: String = "",
-    @SerialName("ALBUM") val album: String = "",
-    @SerialName("DURATION") val duration: String = "",
-    @SerialName("hts_MVPIC") val htsMvPic: String = "",
+    @SerialName("MUSICRID") @JsonNames("rid", "id") val musicRid: String = "",
+    @SerialName("SONGNAME") @JsonNames("name") val songName: String = "",
+    @SerialName("ARTIST") @JsonNames("artist") val artist: String = "",
+    @SerialName("ALBUM") @JsonNames("album") val album: String = "",
+    @SerialName("DURATION") @JsonNames("duration") val duration: String = "",
+    @SerialName("hts_MVPIC") @JsonNames("pic") val htsMvPic: String = "",
     @SerialName("web_albumpic_short") val webAlbumPicShort: String = "",
-    @SerialName("MINFO") val minfo: String = "",
-    val bitSwitch: Int = 0,
+    @SerialName("MINFO") @JsonNames("minfo") val minfo: String = "",
+    val bitSwitch: Int? = null,
 )
 
 @Serializable
