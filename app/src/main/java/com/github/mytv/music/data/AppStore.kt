@@ -1795,7 +1795,7 @@ data class AppSettings(
     val customSeed: Int = 0xFF006B5F.toInt(),
     val browseStyle: String = "TonalSpot",
     val playerStyle: String = "Vibrant",
-    val contrast: Float = 0f,
+    val contrast: Float = 0.5f,
     /** 页面整体缩放百分比，见 Appearance.interfaceScale。 */
     val interfaceScale: Int = INTERFACE_SCALE_DEFAULT,
     /** 界面文字缩放倍数（1 为标准），见 Appearance.fontScale。 */
@@ -1804,7 +1804,7 @@ data class AppSettings(
     /** 界面风格：Day 日间归弦 / Night 夜间森夜，见 UiStyle。 */
     val uiStyle: String = "Day",
     /** 导航选中动画样式，见 NavAnimStyle。 */
-    val navAnim: String = "Jelly",
+    val navAnim: String = "StringLight",
     /** 背景壁纸开关与样式名，见 WallpaperStyle。 */
     val wallpaperEnabled: Boolean = false,
     val wallpaper: String = "Scene1",
