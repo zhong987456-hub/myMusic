@@ -551,7 +551,7 @@ fun PlayerScreen(
                 scaleX = scale
                 scaleY = scale
                 translationY = backProgress * 48.dp.toPx()
-                shape = RoundedCornerShape(32.dp * backProgress)
+                shape = RoundedCornerShape(28.dp * backProgress)
                 clip = backProgress > 0f
             }
             .background(MaterialTheme.colorScheme.surface)

@@ -158,7 +158,7 @@ internal fun TvSyncSetupContent(
                         modifier = Modifier
                             .padding(top = 16.dp)
                             .then(if (!connected) Modifier.focusRequester(primaryFocus) else Modifier)
-                            .tvFocusRing(RoundedCornerShape(24.dp)),
+                            .tvFocusRing(RoundedCornerShape(20.dp)),
                     ) { Text("改用遥控器输入") }
                 }
             }
@@ -206,7 +206,7 @@ internal fun TvSyncSetupContent(
                                 )
                             }
                             is TvSetupSession.Ready -> {
-                                Surface(shape = RoundedCornerShape(22.dp), color = Color.White) {
+                                Surface(shape = RoundedCornerShape(20.dp), color = Color.White) {
                                     QrCodeImage(
                                         text = current.url,
                                         modifier = Modifier.size(300.dp).padding(10.dp),
@@ -237,7 +237,7 @@ internal fun TvSyncSetupContent(
                                 )
                                 Button(
                                     onClick = { generation++ },
-                                    modifier = Modifier.padding(top = 16.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                                    modifier = Modifier.padding(top = 16.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                                 ) { Text("重新生成二维码") }
                             }
                         }

@@ -107,7 +107,7 @@ fun CrashReportDialog(
                     Button(
                         onClick = {
                             scope.launch {
-                                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("myMusic 崩溃报告", report.text)))
+                                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("归弦 崩溃报告", report.text)))
                                 snackbar.showSnackbar("完整崩溃报告已复制")
                             }
                         },

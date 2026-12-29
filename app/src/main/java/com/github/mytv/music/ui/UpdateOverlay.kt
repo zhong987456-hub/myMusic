@@ -162,7 +162,7 @@ private fun UpdateReminderPill(info: UpdateInfo, actions: MusicActions, modifier
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                "发现新版本 myMusic ${info.versionName}",
+                "发现新版本归弦 ${info.versionName}",
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -207,7 +207,7 @@ fun UpdatePromptDialog(info: UpdateInfo, silentInstallExpected: Boolean, actions
         modifier = Modifier.widthIn(max = 440.dp),
         title = {
             DialogAvoidsFold()
-            Text("发现新版本 myMusic ${info.versionName}")
+            Text("发现新版本归弦 ${info.versionName}")
         },
         text = {
             Column(
@@ -270,7 +270,7 @@ private fun UpdatePill(info: UpdateInfo, update: UpdateUiState, progress: () -> 
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                if (update.phase == UpdatePhase.Verifying) "正在校验 myMusic ${info.versionName}" else "正在下载 myMusic ${info.versionName}",
+                if (update.phase == UpdatePhase.Verifying) "正在校验归弦 ${info.versionName}" else "正在下载归弦 ${info.versionName}",
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -363,14 +363,14 @@ private fun InstallPermissionCard(
                     color = scheme.primary,
                 )
                 Text(
-                    "允许 myMusic 安装更新",
+                    "允许归弦安装更新",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold,
                 )
             }
         }
         Text(
-            "myMusic ${info.versionName} 已下载并校验完成。Android 要求先允许本应用安装未知来源应用：" +
+            "归弦 ${info.versionName} 已下载并校验完成。Android 要求先允许本应用安装未知来源应用：" +
                 "在系统设置里打开开关，返回应用后安装会自动继续。",
             style = MaterialTheme.typography.bodyMedium,
             color = scheme.onSurfaceVariant,

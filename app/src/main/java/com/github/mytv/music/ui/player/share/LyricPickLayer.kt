@@ -282,7 +282,7 @@ private fun PickRow(line: PickLine, selected: Boolean, singing: Boolean, onToggl
                 color = text,
             )
             if (line.sub.isNotBlank()) {
-                Text(line.sub, Modifier.padding(top = 2.dp), fontSize = 13.5.sp, lineHeight = 18.sp, color = sub)
+                Text(line.sub, Modifier.padding(top = 2.dp), fontSize = 14.sp, lineHeight = 18.sp, color = sub)
             }
         }
     }

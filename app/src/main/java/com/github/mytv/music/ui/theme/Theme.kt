@@ -128,6 +128,7 @@ fun MyMusicTheme(appearance: Appearance, coverSeed: Color?, content: @Composable
                 colorScheme = animated(scheme, appearance.reduceMotion),
                 motionScheme = if (appearance.reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
                 typography = AppTypography,
+                shapes = AppShapes,
             ) { OnSurfaceContent(content) }
         }
     }
@@ -175,6 +176,7 @@ fun PlayerTheme(seed: Color = LocalSeedColor.current, content: @Composable () ->
         colorScheme = animated(scheme, appearance.reduceMotion),
         motionScheme = if (appearance.reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
         typography = AppTypography,
+        shapes = AppShapes,
     ) { OnSurfaceContent(content) }
 }
 

@@ -545,7 +545,7 @@ private fun NowCard(
                         Text(
                             song.artist,
                             style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 12.5.sp,
+                                fontSize = 12.sp,
                                 lineHeight = (12.5f * 1.35f).sp,
                                 fontWeight = FontWeight.SemiBold,
                             ),
@@ -819,7 +819,7 @@ private fun PosterChip(
         Text(
             text,
             style = MaterialTheme.typography.labelMedium.copy(
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 lineHeight = 14.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.04.em,

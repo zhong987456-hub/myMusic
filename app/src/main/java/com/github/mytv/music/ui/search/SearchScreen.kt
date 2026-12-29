@@ -837,7 +837,7 @@ private fun rememberClipboardLink(enabled: Boolean, isLink: (String) -> Boolean)
 @Composable
 private fun LinkCard(title: String, url: String, busy: Boolean, onParse: () -> Unit, onDismiss: (() -> Unit)?) {
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -1656,7 +1656,7 @@ private fun BestMatchCard(
     focusRequester: FocusRequester? = null,
 ) {
     val window = LocalAppWindow.current
-    val shape = RoundedCornerShape(32.dp)
+    val shape = RoundedCornerShape(28.dp)
     val isCurrent = ctx.isCurrent(track)
     var menuOpen by remember { mutableStateOf(false) }
     val play: () -> Unit = {
@@ -1761,7 +1761,7 @@ private fun LoadMore(ctx: SearchCtx) {
         } else {
             FilledTonalButton(
                 onClick = ctx.actions::searchMore,
-                modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
             ) { Text(if (ctx.loading.value) "正在加载…" else "加载更多") }
         }
     }
@@ -1943,7 +1943,7 @@ private fun PartialFailureCard(
 ) {
     val song = ctx.kind.value == SearchKind.Song
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
@@ -1969,7 +1969,7 @@ private fun PartialFailureCard(
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .then(if (retryFocus != null) Modifier.focusRequester(retryFocus) else Modifier)
-                        .tvFocusRing(RoundedCornerShape(24.dp)),
+                        .tvFocusRing(RoundedCornerShape(20.dp)),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError,
@@ -1981,7 +1981,7 @@ private fun PartialFailureCard(
                 }
                 TextButton(
                     onClick = ctx.openSettings,
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
                 ) { Text("检查聚合平台") }
             }
@@ -2021,7 +2021,7 @@ private fun LoadingSkeleton(withBest: Boolean) {
 
 @Composable
 private fun BestSkeleton(vertical: Boolean) {
-    val shape = RoundedCornerShape(32.dp)
+    val shape = RoundedCornerShape(28.dp)
     if (vertical) {
         Column(
             Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(16.dp),
@@ -2195,7 +2195,7 @@ private fun StateBlock(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
-                    .tvFocusRing(RoundedCornerShape(24.dp)),
+                    .tvFocusRing(RoundedCornerShape(20.dp)),
             ) {
                 if (primary.first == "重试") {
                     Icon(Icons.Filled.Refresh, null, Modifier.size(18.dp))
@@ -2206,7 +2206,7 @@ private fun StateBlock(
             if (secondary != null) {
                 FilledTonalButton(
                     onClick = secondary.second,
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) { Text(secondary.first) }
             }
         }
@@ -2488,7 +2488,7 @@ private fun TvKeyboard(
         Button(
             onClick = onSubmit,
             enabled = query.isNotBlank(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
         ) {
             Icon(Icons.Filled.Search, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
@@ -2505,7 +2505,7 @@ private fun TvKey(
     description: String? = null,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(12.dp)
     Surface(
         onClick = onClick,
         modifier = modifier.height(44.dp).tvFocusRing(shape, scale = 1.1f),
@@ -2727,7 +2727,7 @@ private fun TvCollectionCard(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier
             .width(176.dp)

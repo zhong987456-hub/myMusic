@@ -1125,7 +1125,7 @@ private fun LazyListScope.albumIntro(collection: CollectionUiState, horizontal: 
     item(key = "albumIntro", contentType = "albumIntro") {
         androidx.compose.material3.Surface(
             Modifier.fillMaxWidth().padding(horizontal = horizontal).padding(bottom = 16.dp),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.9f),
         ) {
             Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {

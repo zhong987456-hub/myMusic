@@ -303,7 +303,7 @@ private fun LocalUploadSheet(
                     .fillMaxWidth()
                     .padding(top = 14.dp)
                     .heightIn(min = 52.dp)
-                    .tvFocusRing(RoundedCornerShape(26.dp)),
+                    .tvFocusRing(RoundedCornerShape(28.dp)),
             ) {
                 if (check is CheckState.Loading && configured) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)

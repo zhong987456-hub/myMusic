@@ -274,7 +274,7 @@ internal fun TakeEditor(initial: Take, onBack: () -> Unit, pauseMain: () -> Unit
                     Button(
                         onClick = requestExport,
                         enabled = ready && exporting == null,
-                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                     ) {
                         Icon(Icons.Filled.Download, null, Modifier.size(18.dp))
                         Text(exporting?.let { "保存中 $it%" } ?: "保存到音乐", Modifier.padding(start = 8.dp))
@@ -349,7 +349,7 @@ private fun WaveBox(
     endMs: Long,
     onSeek: (Long) -> Unit,
 ) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(20.dp)
     Box(
         Modifier
             .fillMaxWidth()

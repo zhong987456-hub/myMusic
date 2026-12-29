@@ -141,12 +141,12 @@ private fun CodeBlock(text: String) {
         Modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(12.dp)
             .horizontalScroll(rememberScrollState()),
         fontFamily = FontFamily.Monospace,
-        fontSize = 11.5.sp,
+        fontSize = 12.sp,
         lineHeight = 17.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

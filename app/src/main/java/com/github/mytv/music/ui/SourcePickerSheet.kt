@@ -217,7 +217,7 @@ fun SourcePickerSheet(state: MusicUiState, actions: MusicActions) {
                 if (canSplit) {
                     TextButton(
                         onClick = { splitMode = !splitMode },
-                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                     ) {
                         Icon(Icons.AutoMirrored.Filled.CallSplit, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
@@ -229,7 +229,7 @@ fun SourcePickerSheet(state: MusicUiState, actions: MusicActions) {
                         actions.closeSource()
                         actions.openMerge(track)
                     },
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) {
                     Icon(Icons.Filled.Merge, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))

@@ -1179,7 +1179,7 @@ internal fun PlayShuffleRow(
         Button(
             onClick = onPlay,
             enabled = enabled,
-            modifier = playModifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+            modifier = playModifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
         ) {
             Icon(Icons.Filled.PlayArrow, null, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
@@ -1188,7 +1188,7 @@ internal fun PlayShuffleRow(
         FilledTonalButton(
             onClick = onShuffle,
             enabled = enabled,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
         ) {
             Icon(Icons.Filled.Shuffle, null, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))

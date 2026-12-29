@@ -175,7 +175,7 @@ fun SyncCenterScreen(
                                 savedWebDavDraft(sync)?.let { actions.connectWebDav(it.copy(pinnedCertificate = newCertificate)) }
                             },
                             enabled = sync.status != SyncStatus.Syncing,
-                            modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                            modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                         ) { Text(if (savedCheck.certificateChanged) "信任新证书并同步" else "信任这张证书并同步") }
                     }
                 }
@@ -456,15 +456,15 @@ private fun SyncIntroCard(onConnect: (String) -> Unit, focus: FocusRequester) {
             ) {
                 Button(
                     onClick = { onConnect("gist") },
-                    modifier = Modifier.heightIn(min = 48.dp).focusRequester(focus).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).focusRequester(focus).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) { Text("连接 GitHub Gist") }
                 FilledTonalButton(
                     onClick = { onConnect("gitee") },
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) { Text("Gitee") }
                 FilledTonalButton(
                     onClick = { onConnect(WebDavSyncProvider.ID) },
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) { Text("WebDAV") }
             }
         }
@@ -521,7 +521,7 @@ private fun SyncAccountCard(sync: SyncUiState, actions: MusicActions, focus: Foc
                 Button(
                     onClick = actions::syncNow,
                     enabled = !syncing,
-                    modifier = Modifier.heightIn(min = 48.dp).focusRequester(focus).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).focusRequester(focus).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) {
                     Icon(Icons.Filled.Refresh, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -534,7 +534,7 @@ private fun SyncAccountCard(sync: SyncUiState, actions: MusicActions, focus: Foc
                     FilledTonalButton(
                         onClick = { actions.testWebDav(null) },
                         enabled = !testing && !syncing,
-                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                     ) {
                         if (testing) {
                             LoadingIndicator(Modifier.size(20.dp))
@@ -545,7 +545,7 @@ private fun SyncAccountCard(sync: SyncUiState, actions: MusicActions, focus: Foc
                 } else if (account.remoteUrl.isNotBlank()) {
                     FilledTonalButton(
                         onClick = { runCatching { uri.openUri(account.remoteUrl) } },
-                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                     ) { Text(if (account.provider == "gitee") "查看代码片段" else "查看 Gist") }
                 }
             }
@@ -575,7 +575,7 @@ fun SyncConflictCard(conflict: SyncConflictUi, actions: MusicActions) {
             }
             Button(
                 onClick = { open = true },
-                modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,
                     contentColor = MaterialTheme.colorScheme.onError,

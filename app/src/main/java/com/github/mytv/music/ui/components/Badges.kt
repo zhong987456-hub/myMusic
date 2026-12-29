@@ -145,7 +145,7 @@ fun SourceChip(
             Text(
                 mode,
                 Modifier
-                    .background(content.copy(alpha = 0.14f), RoundedCornerShape(7.dp))
+                    .background(content.copy(alpha = 0.14f), RoundedCornerShape(8.dp))
                     .padding(horizontal = 7.dp, vertical = 1.dp),
                 style = MaterialTheme.typography.labelSmall,
             )

@@ -1,6 +1,6 @@
-# myMusic
+# 归弦
 
-<p align="center"><img src="docs/images/banner.png" alt="myMusic" width="100%"/></p>
+<p align="center"><img src="docs/images/banner.png" alt="归弦" width="100%"/></p>
 
 <p align="center">
   <a href="https://github.com/sodahub-org/sodam"><img src="docs/images/sodam-logo.png" alt="Powered by SodaM" height="44"/></a>
@@ -8,7 +8,7 @@
   <sub>汽水音乐会员整曲的签名服务由 <a href="https://github.com/sodahub-org/sodam">SodaM</a> 提供（AGPL-3.0）· Powered by SodaM</sub>
 </p>
 
-myMusic 是面向 Android 6.0 及以上设备的音乐客户端，支持手机、平板、折叠屏和电视。界面使用 Jetpack Compose 与 Material 3；触摸、鼠标、键盘和遥控器使用同一套焦点与播放操作。
+归弦（原名 myMusic）是面向 Android 6.0 及以上设备的音乐客户端，支持手机、平板、折叠屏和电视。界面使用 Jetpack Compose 与 Material 3；触摸、鼠标、键盘和遥控器使用同一套焦点与播放操作。
 
 音乐平台能力来自 [music-lib](https://github.com/guohuiyuan/music-lib)（AGPL-3.0），本项目已将平台层移植为原生实现，不需要额外的后端服务。
 
@@ -17,21 +17,21 @@ myMusic 是面向 Android 6.0 及以上设备的音乐客户端，支持手机�
 - 项目主页：https://github.com/zhong987456-hub/myMusic
 - 界面与设计稿汇总：https://zhong987456-hub.github.io/myMusic/
 - Linux Do 社区：https://linux.do/
-- 配套工具：[易用TV助手](https://github.com/pangtugg/easytv-partner) 收录了 myMusic 及其他开源 TV 应用，可一键安装，并提供扫码遥控、文件传输、应用安装与更新等模块，方便在电视上集中管理和查看各应用的配置与使用教程，无需注册账号。
+- 配套工具：[易用TV助手](https://github.com/pangtugg/easytv-partner) 收录了 归弦 及其他开源 TV 应用，可一键安装，并提供扫码遥控、文件传输、应用安装与更新等模块，方便在电视上集中管理和查看各应用的配置与使用教程，无需注册账号。
 
 两个入口在应用的 `设置 › 关于与更新` 里同样提供：手机上点按打开，电视上用手机扫页面上的二维码（二维码由本机编码器生成，不经过第三方图片服务）。
 
-友情链接：[SodaM](https://github.com/sodahub-org/sodam) —— Linux / macOS / Windows 上的汽水音乐桌面客户端，由 [sodahub-org](https://github.com/sodahub-org) 独立维护，不是 myMusic 项目的一部分；myMusic 的整曲签名服务也由它提供。
+友情链接：[SodaM](https://github.com/sodahub-org/sodam) —— Linux / macOS / Windows 上的汽水音乐桌面客户端，由 [sodahub-org](https://github.com/sodahub-org) 独立维护，不是 归弦 项目的一部分；归弦 的整曲签名服务也由它提供。
 
 <p align="center">
-  <a href="https://github.com/sodahub-org/sodam"><img src="docs/images/sodam-logo.png" alt="SodaM：第三方汽水音乐桌面客户端，非 myMusic 组成部分" height="88"/></a>
+  <a href="https://github.com/sodahub-org/sodam"><img src="docs/images/sodam-logo.png" alt="SodaM：第三方汽水音乐桌面客户端，非 归弦 组成部分" height="88"/></a>
 </p>
 
 ## 宣传视频
 
 <p align="center">
   <a href="https://youtu.be/8uoFaqIpxL4">
-    <img src="https://i.ytimg.com/vi/8uoFaqIpxL4/maxresdefault.jpg" alt="myMusic 1.1 宣传视频" width="640" style="border-radius: 16px;">
+    <img src="https://i.ytimg.com/vi/8uoFaqIpxL4/maxresdefault.jpg" alt="归弦 1.1 宣传视频" width="640" style="border-radius: 16px;">
   </a>
 </p>
 
@@ -79,18 +79,18 @@ myMusic 是面向 Android 6.0 及以上设备的音乐客户端，支持手机�
 
 <table>
   <tr>
-    <td align="center"><img src="screenshots/phone.png" height="430" alt="myMusic 手机"/><br/><sub>手机 · 1080×2400</sub></td>
+    <td align="center"><img src="screenshots/phone.png" height="430" alt="归弦 手机"/><br/><sub>手机 · 1080×2400</sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="screenshots/fold.png" width="430" alt="myMusic 折叠屏"/><br/><sub>折叠屏 · 2208×1840</sub></td>
-    <td align="center" width="50%"><img src="screenshots/dualscreen.png" width="520" alt="myMusic 双面屏"/><br/><sub>双面屏 · 2784×1800</sub></td>
+    <td align="center" width="50%"><img src="screenshots/fold.png" width="430" alt="归弦 折叠屏"/><br/><sub>折叠屏 · 2208×1840</sub></td>
+    <td align="center" width="50%"><img src="screenshots/dualscreen.png" width="520" alt="归弦 双面屏"/><br/><sub>双面屏 · 2784×1800</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/tablet.png" width="380" alt="myMusic 平板"/><br/><sub>平板 · 2560×1600</sub></td>
-    <td align="center"><img src="screenshots/tv.png" width="430" alt="myMusic 电视"/><br/><sub>电视 · 1920×1080</sub></td>
+    <td align="center"><img src="screenshots/tablet.png" width="380" alt="归弦 平板"/><br/><sub>平板 · 2560×1600</sub></td>
+    <td align="center"><img src="screenshots/tv.png" width="430" alt="归弦 电视"/><br/><sub>电视 · 1920×1080</sub></td>
   </tr>
 </table>
 
@@ -121,7 +121,7 @@ myMusic 是面向 Android 6.0 及以上设备的音乐客户端，支持手机�
 - 歌词文字可以把“原文 / 译文”写在一行的歌词拆成两行、简体转繁体、给韩文和日文假名歌词补上罗马音（后两项需要 Android 10 及以上），对播放页、系统媒体播放条、Flyme 状态栏歌词、桌面小组件、海报墙、词幕和 SuperLyric 都生效；歌词下面那一行可以选显示翻译、罗马音或都显示。这些都默认关闭。
 - Android 8.1 及以上可与本机的 [词幕 Lyricon](https://github.com/tomakino/lyricon)（Apache-2.0）互通：默认发送当前歌曲、逐行 / 逐字歌词和播放进度；在 `设置 › 播放页` 也能开启接收其他播放器歌词并查看预览。
 - Android 8.0 及以上可在 `设置 › 播放页` 开启把当前歌曲和整首歌词发送给 [SuperLyric](https://github.com/HChenX/SuperLyric)，供支持 SuperLyric 的状态栏歌词客户端显示；默认关闭，和词幕互不影响。
-- Flyme 手机可以直接使用系统状态栏歌词，随当前句更新，不需要安装词幕或 SuperLyric；在系统里开启状态栏歌词，并允许 myMusic 发送通知即可。
+- Flyme 手机可以直接使用系统状态栏歌词，随当前句更新，不需要安装词幕或 SuperLyric；在系统里开启状态栏歌词，并允许 归弦 发送通知即可。
 - 切歌过渡：在 `设置 › 播放与换源` 打开后，自动接下一首时把上一首的结尾和下一首的开头叠起来。方式可选交叉淡化（固定 4 / 6 / 8 / 10 秒）、智能过渡（先分析两首的节拍、速度、首尾，再挑切拍、低频交接、尾奏承接或交叉淡化）或不过渡（整首播完直接切）；播放页还能画一圈过渡进度。下一首会提前准备好；来不及或者遇到直播、带版权的整曲就直接切，设置页留一行「上一次接歌」说明用了什么。手动切歌不受影响。
 - K 歌与伴唱：播放页的「伴唱」能把原唱调小、升降调；「K 歌」是全屏演唱页，有 KTV 双行歌词、音准线、打分、录音和混响；电视上是 KTV 大屏，手机扫码就能在浏览器里点歌。
 - 定时关闭：15 / 30 / 45 / 60 分钟或播完当前歌曲；结束前 30 秒淡出。计时在播放服务里，后台和锁屏都有效。
@@ -181,7 +181,7 @@ myMusic 是面向 Android 6.0 及以上设备的音乐客户端，支持手机�
 
 - 切到后台或锁屏后继续播放，并保留系统媒体通知与控制。
 - 播放队列和位置存在本机：进程被系统回收后，桌面组件、系统媒体控件和蓝牙耳机的“继续播放”从上次的位置接着放（上次放完了就从这首开头）。
-- 电视上默认在按 Home、切到别的应用或连按两次返回退出时暂停播放；`设置 › 播放页 › 后台播放`（默认关，只有电视布局显示）打开后和手机一样，离开应用也接着放，要停就进应用按暂停，或用通知栏、系统媒体控件上的停止。系统屏保、息屏不算离开应用，音乐会继续放。被屏保或别的应用打断的播放，回到 myMusic 时会接着放（自己按的暂停、睡眠定时、队列播完不会）。
+- 电视上默认在按 Home、切到别的应用或连按两次返回退出时暂停播放；`设置 › 播放页 › 后台播放`（默认关，只有电视布局显示）打开后和手机一样，离开应用也接着放，要停就进应用按暂停，或用通知栏、系统媒体控件上的停止。系统屏保、息屏不算离开应用，音乐会继续放。被屏保或别的应用打断的播放，回到 归弦 时会接着放（自己按的暂停、睡眠定时、队列播完不会）。
 - `设置 › 播放页 › 播放时阻止屏保`（默认开，只有电视布局显示）：播放期间保持屏幕常亮，系统屏保就不启动。系统屏保本就是「屏幕超时」才启动的，所以只有这一种拦法；电视自己拉的第三方屏保界面拦不住，那时靠上一条兜着。屏幕会一直亮着，OLED 有烧屏风险。
 - 播放过的音频会自动缓存，可在设置中清除播放缓存。
 - 播放器与歌曲列表的下载按钮会把音频保存到应用目录。已完成的下载会在播放时优先作为本地音源，网络不可用时也能从本地文件播放。

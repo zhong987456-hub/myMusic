@@ -415,7 +415,6 @@ private fun ChartCarousel(
     onPlay: (TopList) -> Unit,
 ) {
     val gutter = LocalAppWindow.current.gutter
-    val caption = MaterialTheme.colorScheme.surfaceContainer
     HorizontalMultiBrowseCarousel(
         state = rememberCarouselState { charts.size },
         preferredItemWidth = if (large) 400.dp else 200.dp,
@@ -433,6 +432,14 @@ private fun ChartCarousel(
         Box(
             Modifier
                 .fillMaxHeight()
+                .graphicsLayer {
+                    // 侧卡缩放降透明，让裁切看起来是刻意的轮播而不是切错了
+                    val f = if (info.maxSize > info.minSize) {
+                        ((info.size - info.minSize) / (info.maxSize - info.minSize)).coerceIn(0f, 1f)
+                    } else 1f
+                    alpha = 0.55f + 0.45f * f
+                    scaleY = 0.94f + 0.06f * f
+                }
                 .maskClip(RoundedCornerShape(28.dp))
                 // 不另设 contentDescription：轮播项的描述会落在子节点上，和下面的标题文字一起被读两遍
                 .clickable { onOpen(chart) },
@@ -442,7 +449,7 @@ private fun ChartCarousel(
                 Modifier
                     .fillMaxSize()
                     .graphicsLayer { alpha = captionAlpha(info.size, info.minSize, info.maxSize) }
-                    .background(Brush.verticalGradient(0.4f to caption.copy(alpha = 0f), 1f to caption.copy(alpha = 0.94f))),
+                    .background(com.github.mytv.music.ui.theme.CoverScrimBrush),
             )
             Row(
                 Modifier
@@ -458,17 +465,24 @@ private fun ChartCarousel(
                         chart.name,
                         style = if (large) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
+                        color = androidx.compose.ui.graphics.Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     val detail = chart.updateFrequency.ifBlank { provider }
                     if (detail.isNotBlank()) {
-                        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        Text(detail, style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f), maxLines = 1)
                     }
                 }
                 // 只有大项才能点播放键，窄条上点到的一律是“打开榜单”
                 if (showPlay) {
-                    FilledIconButton(onClick = { onPlay(chart) }) {
+                    FilledIconButton(
+                        onClick = { onPlay(chart) },
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = com.github.mytv.music.ui.theme.BrandAmber,
+                            contentColor = androidx.compose.ui.graphics.Color(0xFF33270A),
+                        ),
+                    ) {
                         Icon(Icons.Filled.PlayArrow, "播放${chart.name}")
                     }
                 }
@@ -574,7 +588,7 @@ private fun ChartSpotlight(
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 124.dp)
+            .heightIn(min = 108.dp)
             .clip(shape)
             .background(MaterialTheme.colorScheme.tertiaryContainer)
             .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
@@ -628,7 +642,7 @@ private fun ChartSpotlight(
                 )
             }
         }
-        Cover(song.cover, song.title, 92.dp, shape = MaterialShapes.Cookie12Sided.toShape())
+        Cover(song.cover, song.title, 76.dp, shape = MaterialShapes.Cookie12Sided.toShape())
     }
 }
 
@@ -1100,7 +1114,7 @@ internal fun DiscoverCard(
     val tv = LocalAppWindow.current.isTv
     Column(
         modifier
-            .tvCardFocus(RoundedCornerShape(24.dp), onFocused)
+            .tvCardFocus(RoundedCornerShape(20.dp), onFocused)
             .clip(RoundedCornerShape(20.dp))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(bottom = 6.dp),

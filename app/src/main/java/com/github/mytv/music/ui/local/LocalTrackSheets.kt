@@ -254,11 +254,11 @@ internal fun LocalTrackInfoSheet(
         ) {
             OutlinedButton(
                 onClick = onAddToPlaylist,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
             ) { Text("加入歌单") }
             Button(
                 onClick = onPlayNext,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
             ) { Text("下一首播放") }
         }
     }
@@ -426,7 +426,7 @@ internal fun LocalRematchSheet(target: LocalMatchTarget, library: LocalLibrary, 
                         library.launch { rejectMatch(localId) }
                         onDismiss()
                     },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) { Text("不匹配") }
             }
             val choice = shown.firstOrNull { it.song.key == picked }
@@ -436,7 +436,7 @@ internal fun LocalRematchSheet(target: LocalMatchTarget, library: LocalLibrary, 
                     onDismiss()
                 },
                 enabled = choice != null && choice.song.key != current?.song?.key,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
             ) { Text("使用这个") }
         }
     }

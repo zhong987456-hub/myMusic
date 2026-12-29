@@ -252,7 +252,7 @@ internal fun AiSettingsScreen(
                             }
                         },
                         enabled = !classifyBusy && classifyConfig != null,
-                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                     ) { Text(if (classifyBusy) "正在测试…" else "测试分类模型") }
                     Text(
                         "只发送固定样本，不读取你的歌单",
@@ -282,7 +282,7 @@ internal fun AiSettingsScreen(
                             }
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) { Text(if (saved) "已保存" else "保存 AI 设置") }
                 if (saveError.isNotBlank()) {
                     Text(saveError, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)

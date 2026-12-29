@@ -694,7 +694,7 @@ fun EmptyState(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (actionLabel != null && onAction != null) {
-                    Button(onClick = onAction, modifier = Modifier.heightIn(min = 48.dp).focusRequester(actionFocus).tvFocusRing(RoundedCornerShape(24.dp))) {
+                    Button(onClick = onAction, modifier = Modifier.heightIn(min = 48.dp).focusRequester(actionFocus).tvFocusRing(RoundedCornerShape(20.dp))) {
                         Text(actionLabel)
                     }
                 }
@@ -704,7 +704,7 @@ fun EmptyState(
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .then(if (hasPrimary) Modifier else Modifier.focusRequester(actionFocus))
-                            .tvFocusRing(RoundedCornerShape(24.dp)),
+                            .tvFocusRing(RoundedCornerShape(20.dp)),
                     ) {
                         Text(secondaryLabel)
                     }

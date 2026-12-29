@@ -1348,7 +1348,7 @@ private fun LibraryBentoRow(
     onCloudMusic: () -> Unit,
     onDownloads: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(20.dp)
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

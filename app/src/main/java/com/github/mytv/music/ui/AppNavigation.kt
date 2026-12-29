@@ -164,10 +164,10 @@ import dev.chrisbanes.haze.rememberHazeState
 
 /** 顶层入口。设置不再占一格：手机在“我的”右上角，平板和电视在导航栏底部。 */
 enum class TopTab(val route: String, val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
-    Charts("charts", "榜单", Icons.Outlined.Insights, Icons.Filled.Insights),
-    Playlists("playlists", "歌单", Icons.AutoMirrored.Outlined.QueueMusic, Icons.AutoMirrored.Filled.QueueMusic),
-    Search("search", "搜索", Icons.Outlined.Search, Icons.Filled.Search),
-    Library("library", "我的", Icons.Outlined.LibraryMusic, Icons.Filled.LibraryMusic),
+    Charts("charts", "榜单", Icons.Filled.Insights, Icons.Filled.Insights),
+    Playlists("playlists", "歌单", Icons.AutoMirrored.Filled.QueueMusic, Icons.AutoMirrored.Filled.QueueMusic),
+    Search("search", "搜索", Icons.Filled.Search, Icons.Filled.Search),
+    Library("library", "我的", Icons.Filled.LibraryMusic, Icons.Filled.LibraryMusic),
 }
 
 /** 各功能的路由文件通过它拿到导航、ViewModel 和公共跳转。 */

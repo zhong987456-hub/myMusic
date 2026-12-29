@@ -319,7 +319,7 @@ internal fun WebDavForm(
                 }
             },
             enabled = ready && check?.running != true && !syncing,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
         ) {
             if (check?.running == true) {
                 LoadingIndicator(Modifier.size(20.dp))
@@ -338,7 +338,7 @@ internal fun WebDavForm(
                 }
             },
             enabled = ready && !syncing,
-            modifier = Modifier.weight(1.3f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+            modifier = Modifier.weight(1.3f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
         ) {
             if (syncing) {
                 LoadingIndicator(Modifier.size(22.dp), color = MaterialTheme.colorScheme.onPrimary)

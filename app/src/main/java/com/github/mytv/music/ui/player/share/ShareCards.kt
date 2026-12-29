@@ -423,7 +423,7 @@ private fun DraggableCardQr(
         modifier = Modifier
             .offset { IntOffset(shown.x.roundToInt(), shown.y.roundToInt()) }
             .size(SHARE_QR_SIZE.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .then(
                 if (onPosition == null) {
                     Modifier
@@ -918,7 +918,7 @@ private fun PlayerCard(data: ShareCardData, look: ShareCardLook, images: ShareIm
                 drawPath(path, p.accent, style = Stroke(width = 4f, cap = StrokeCap.Round))
                 drawLine(p.track, Offset(size.width * 0.6f, mid), Offset(size.width - 2f, mid), strokeWidth = 4f, cap = StrokeCap.Round)
             }
-            CardText("♪ myMusic", ShareFonts.style(800, 24, 30, p.accent), maxLines = 1)
+            CardText("♪ 归弦", ShareFonts.style(800, 24, 30, p.accent), maxLines = 1)
         }
     }
 }

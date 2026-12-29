@@ -322,7 +322,7 @@ private fun StageHintChip(hint: StageHint?, modifier: Modifier = Modifier) {
     val current = shown ?: return
     Surface(
         modifier.graphicsLayer { this.alpha = alpha.value },
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f),
     ) {
         Row(
@@ -346,7 +346,7 @@ private fun NowSinging(c: StageControls, modifier: Modifier = Modifier) {
         modifier
             .widthIn(max = 380.dp)
             .height(64.dp)
-            .clip(RoundedCornerShape(32.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f))
             .padding(start = 8.dp, end = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -374,7 +374,7 @@ private fun QueuedPill(queued: Int, next: Song?) {
     Row(
         Modifier
             .height(48.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f))
             .padding(start = 8.dp, end = 20.dp)
             .widthIn(max = 320.dp),
@@ -406,13 +406,13 @@ private fun QueuedPill(queued: Int, next: Song?) {
 private fun OrderQr(url: String, modifier: Modifier = Modifier) {
     Row(
         modifier
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f))
             .padding(start = 10.dp, end = 18.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(72.dp).clip(RoundedCornerShape(10.dp)).background(Color.White).padding(4.dp)) {
+        Box(Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).padding(4.dp)) {
             QrCodeImage(url, Modifier.fillMaxSize(), description = "点歌二维码")
         }
         Text("扫码点歌", fontSize = 17.sp, fontWeight = FontWeight.Bold)

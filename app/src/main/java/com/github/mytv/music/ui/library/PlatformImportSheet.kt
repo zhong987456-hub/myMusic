@@ -272,7 +272,7 @@ private fun ColumnScope.PlatformImportBody(state: PlatformImportUi, actions: Mus
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 12.dp)
             .heightIn(min = 52.dp)
-            .tvFocusRing(RoundedCornerShape(26.dp)),
+            .tvFocusRing(RoundedCornerShape(28.dp)),
     ) {
         Text(
             when {

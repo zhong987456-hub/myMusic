@@ -89,7 +89,7 @@ private fun VolumeNormalizationCard(enabled: Boolean, onToggle: (Boolean) -> Uni
         Modifier
             .widthIn(max = 560.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .toggleable(value = enabled, role = Role.Switch, onValueChange = onToggle)
             .padding(horizontal = 18.dp, vertical = 14.dp),
@@ -246,7 +246,7 @@ private fun BandsPanel(
         Modifier
             .widthIn(max = 560.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(start = 10.dp, end = 10.dp, top = 18.dp, bottom = 12.dp)
             .alpha(if (enabled) 1f else 0.5f),

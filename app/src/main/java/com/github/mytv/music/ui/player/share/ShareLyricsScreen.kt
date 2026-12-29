@@ -879,7 +879,7 @@ private fun ShareOptions(
             Text(
                 "在预览里按住二维码可以拖动；松手会自己避开文字。",
                 Modifier.padding(start = 4.dp),
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 color = scheme.onSurfaceVariant,
             )
         }
@@ -942,7 +942,7 @@ private fun ColorSwatchButton(label: String, color: Color, modifier: Modifier, o
     Surface(
         onClick = onClick,
         modifier = modifier.height(48.dp),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = color,
         contentColor = readableOn(color),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),

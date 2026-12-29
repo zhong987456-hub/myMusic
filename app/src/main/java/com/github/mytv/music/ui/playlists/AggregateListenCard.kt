@@ -154,7 +154,7 @@ internal fun AggregateListenCard(
                 } else if (listen.active) {
                     FilledTonalButton(
                         onClick = { if (!busy) actions.refreshAggregateListen() },
-                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)).semantics {
+                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)).semantics {
                             if (busy) disabled()
                         },
                     ) {
@@ -186,7 +186,7 @@ internal fun AggregateListenCard(
                         }
                     },
                     // 忙时忽略点击但保留焦点，电视不会因按钮突然 disabled 而丢失焦点。
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)).semantics {
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)).semantics {
                         stateDescription = status
                         if (blocked) disabled()
                     },
@@ -197,7 +197,7 @@ internal fun AggregateListenCard(
                 }
                 FilledTonalButton(
                     onClick = { configure = true },
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) {
                     Icon(Icons.Filled.Tune, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -219,7 +219,7 @@ internal fun AggregateListenCard(
             if (failedSources.isNotEmpty() || listen.retryable) {
                 TextButton(
                     onClick = { if (canStart) actions.retryAggregateListen() },
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)).semantics {
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)).semantics {
                         if (!canStart) disabled()
                     },
                 ) { Text(if (busy) "正在获取推荐…" else "重试推荐") }
@@ -251,7 +251,7 @@ private fun AggregateListenSheet(
         ) {
             FilledTonalButton(
                 onClick = close,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).focusRequester(firstFocus).tvFocusRing(RoundedCornerShape(24.dp)),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).focusRequester(firstFocus).tvFocusRing(RoundedCornerShape(20.dp)),
             ) { Text("完成") }
             InfoNote("个性化推荐需要该平台的有效账号。启用来源不代表已经登录，请先在「设置 → 平台账号」完成登录；暂不可用的来源会跳过，其他来源仍可继续。")
             if (playlists.aggregateListen.active) {
@@ -273,7 +273,7 @@ private fun AggregateListenSheet(
                 )
                 TextButton(
                     onClick = actions::refreshListeningModes,
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) { Text("重新读取模式") }
             }
             sources.forEach { source ->
@@ -350,7 +350,7 @@ private fun AggregateSourceOptions(
                             onClick = {
                                 expandedGroups = if (expanded) expandedGroups - group else expandedGroups + group
                             },
-                            modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                            modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                         ) {
                             Text(
                                 "${group.ifBlank { "其他" }}（${modes.size}）${if (expanded) " ▾" else " ▸"}",
@@ -393,7 +393,7 @@ private fun AggregateSourceOptions(
                         // 频率平时收起，点开才出三档。
                         TextButton(
                             onClick = { expandedFreq[mode.id] = !open },
-                            modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                            modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                         ) { Text("频率 · ${aggregateWeightLabel(weight)}") }
                     }
                     if (open) {
@@ -421,7 +421,7 @@ private fun AggregateSourceOptions(
                 Text("这个平台暂时没有可用模式。", style = MaterialTheme.typography.bodyMedium)
                 TextButton(
                     onClick = { actions.retryListenSource(source.providerId) },
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) { Text("重新读取${source.providerName}模式") }
             }
             if (selectedIds.isNotEmpty() && selected.isEmpty() && source.modes.isNotEmpty()) {

@@ -334,7 +334,7 @@ private fun NeteaseCloudCard(index: LocalIndex, netease: CloudListState, nicknam
                 )
                 Button(
                     onClick = onOpenAccounts,
-                    modifier = Modifier.padding(top = 10.dp).tvFocusRing(RoundedCornerShape(24.dp))
+                    modifier = Modifier.padding(top = 10.dp).tvFocusRing(RoundedCornerShape(20.dp))
                         .then(if (focus != null) Modifier.focusRequester(focus) else Modifier),
                 ) {
                     Text("去平台账号登录")

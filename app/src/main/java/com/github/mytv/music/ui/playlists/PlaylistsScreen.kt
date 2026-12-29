@@ -868,7 +868,7 @@ private fun ListeningModeCard(
         modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .tvCardFocus(RoundedCornerShape(24.dp))
+            .tvCardFocus(RoundedCornerShape(20.dp))
             .clip(shape)
             .clickable(enabled = !starting, onClickLabel = "播放${mode.name}", onClick = onClick),
     ) {

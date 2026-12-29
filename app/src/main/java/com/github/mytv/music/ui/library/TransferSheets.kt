@@ -163,7 +163,7 @@ internal fun ExportSheet(ids: List<String>?, actions: MusicActions, onDismiss: (
         subtitle = when {
             download != null -> if (tv) "这台电视没有系统文件选择器" else "这台设备没有系统文件选择器"
             current == null -> "挑几个歌单导出成一个文件，可以发给别人"
-            else -> "myMusic 歌单文件 · 不包含平台账号和 Cookie"
+            else -> "归弦歌单文件 · 不包含平台账号和 Cookie"
         },
     ) {
         val file = download
@@ -263,7 +263,7 @@ private fun ColumnScope.ExportPickStep(
             .fillMaxWidth()
             .padding(start = 24.dp, end = 24.dp, top = 16.dp)
             .heightIn(min = 52.dp)
-            .tvFocusRing(RoundedCornerShape(26.dp)),
+            .tvFocusRing(RoundedCornerShape(28.dp)),
     ) { Text(if (chosen.isEmpty()) "下一步" else "下一步 · 已选 ${chosen.size} 个") }
 }
 
@@ -329,7 +329,7 @@ private fun ColumnScope.ExportConfirmStep(
         val counts = preview.counts
         val empty = counts.kept == 0
         Text(
-            if (empty) "歌单里还没有歌" else "发给另一台装了 myMusic 的设备，用「我的 › 新建 › 从文件导入」打开，所有平台都能完整还原。",
+            if (empty) "歌单里还没有歌" else "发给另一台装了归弦的设备，用「我的 › 新建 › 从文件导入」打开，所有平台都能完整还原。",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -375,7 +375,7 @@ private fun ColumnScope.ExportConfirmStep(
                         close()
                     },
                     enabled = !empty,
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) {
                     Icon(Icons.Filled.Share, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -395,7 +395,7 @@ private fun ColumnScope.ExportConfirmStep(
                     }
                 },
                 enabled = !empty,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).then(saveFocus).tvFocusRing(RoundedCornerShape(24.dp)),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).then(saveFocus).tvFocusRing(RoundedCornerShape(20.dp)),
             ) {
                 Icon(Icons.Filled.SaveAlt, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
@@ -484,7 +484,7 @@ private fun ColumnScope.ImportPreviewBody(plan: ImportPlan, applying: Boolean, a
             .padding(horizontal = 16.dp),
     ) {
         val note = buildString {
-            append(if (plan.lx) "认出是洛雪导出的歌单文件。" else "认出是 myMusic 歌单文件。")
+            append(if (plan.lx) "认出是洛雪导出的歌单文件。" else "认出是归弦歌单文件。")
             append("勾选要导入的；导入后是普通自建歌单，会跟着同步。")
             if (plan.legacy) append("旧版格式，已按洛雪的规则转换。")
             if (plan.newerVersion) append("文件来自更新的版本，部分信息可能丢失。")
@@ -589,7 +589,7 @@ private fun ColumnScope.ImportPreviewBody(plan: ImportPlan, applying: Boolean, a
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 12.dp)
             .heightIn(min = 52.dp)
-            .tvFocusRing(RoundedCornerShape(26.dp)),
+            .tvFocusRing(RoundedCornerShape(28.dp)),
     ) {
         Text(
             when {
@@ -825,7 +825,7 @@ private fun ColumnScope.FileTransferBody(mode: TransferMode, session: FileTransf
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
-                Modifier.size(qrSize).clip(RoundedCornerShape(22.dp)).background(
+                Modifier.size(qrSize).clip(RoundedCornerShape(20.dp)).background(
                     if (session is FileTransferSession.Ready) Color.White else MaterialTheme.colorScheme.surfaceContainerHigh,
                 ),
                 contentAlignment = Alignment.Center,
@@ -853,14 +853,14 @@ private fun ColumnScope.FileTransferBody(mode: TransferMode, session: FileTransf
                             modifier = Modifier
                                 .padding(top = 14.dp)
                                 .sheetDefaultFocus(tv, session)
-                                .tvFocusRing(RoundedCornerShape(24.dp)),
+                                .tvFocusRing(RoundedCornerShape(20.dp)),
                         ) { Text("重新生成") }
                     }
                 }
             }
             Text(
                 if (upload) {
-                    "用手机扫码，在打开的网页里选文件\nmyMusic 歌单（.mymusic.json）或洛雪（.lxmc）"
+                    "用手机扫码，在打开的网页里选文件\n归弦歌单（.mymusic.json）或洛雪（.lxmc）"
                 } else {
                     "用手机扫码，在打开的网页里下载\n${(mode as TransferMode.Download).file.fileName}"
                 },
@@ -886,7 +886,7 @@ private fun ColumnScope.FileTransferBody(mode: TransferMode, session: FileTransf
                     .padding(top = 14.dp)
                     .heightIn(min = 48.dp)
                     .sheetDefaultFocus(tv && session !is FileTransferSession.Expired && session !is FileTransferSession.Error, session is FileTransferSession.Ready)
-                    .tvFocusRing(RoundedCornerShape(24.dp)),
+                    .tvFocusRing(RoundedCornerShape(20.dp)),
             ) { Text("关闭") }
         }
     }
@@ -988,7 +988,7 @@ internal fun Modifier.sheetDefaultFocus(enabled: Boolean, key: Any? = Unit): Mod
 /** 平台小块：图标 + 「网易云 30」；[skipped] 的画删除线（导入时本应用没有的平台）。 */
 @Composable
 internal fun PlatformChip(provider: String, count: Int, skipped: Boolean = false) {
-    Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(
             Modifier.padding(start = 4.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,

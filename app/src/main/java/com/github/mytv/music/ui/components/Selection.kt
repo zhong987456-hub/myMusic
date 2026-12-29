@@ -372,7 +372,7 @@ private fun SelectionSidePanel(content: SelectionContent, modifier: Modifier) {
     }
     Surface(
         modifier = modifier.widthIn(max = 360.dp).fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
@@ -443,7 +443,7 @@ private fun SelectionRangeGuide(content: SelectionContent) {
                 contentDescription = announcement
                 liveRegion = LiveRegionMode.Polite
             },
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
     ) {
@@ -558,7 +558,7 @@ private fun SelectionSideActions(content: SelectionContent) {
         Button(
             onClick = actions[0].onClick,
             enabled = enabled,
-            modifier = Modifier.fillMaxWidth().height(54.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+            modifier = Modifier.fillMaxWidth().height(54.dp).tvFocusRing(RoundedCornerShape(20.dp)),
         ) {
             Icon(actions[0].icon, null)
             Spacer(Modifier.width(8.dp))
@@ -603,7 +603,7 @@ fun SelectionRowTrailing(selection: SelectionState, key: String) {
         }
         if (selection.rangeMode && endpoint != null) {
             Surface(
-                shape = RoundedCornerShape(7.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {

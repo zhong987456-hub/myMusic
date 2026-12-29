@@ -401,7 +401,7 @@ fun HarnessModelEditScreen(configId: String?, onBack: () -> Unit) {
                                 runtime.testConnection(draft, apiKey.ifBlank { null })
                             },
                             enabled = !testing && draft.baseUrl.isNotBlank() && (draft.model.isNotBlank() || draft.deployment.isNotBlank()),
-                            modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                            modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                         ) {
                             if (testing) {
                                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
@@ -415,7 +415,7 @@ fun HarnessModelEditScreen(configId: String?, onBack: () -> Unit) {
                         }
                     }
                     if (steps.isNotEmpty()) {
-                        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text("连接测试", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 steps.forEach { step ->
@@ -478,7 +478,7 @@ fun HarnessModelEditScreen(configId: String?, onBack: () -> Unit) {
                             if (!saveFailed) onBack()
                         },
                         enabled = canSave && !testing,
-                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                     ) { Text("保存模型") }
                     TextButton(onClick = onBack, modifier = Modifier.tvFocusRing(CircleShape)) { Text("取消") }
                 }
@@ -685,7 +685,7 @@ fun HarnessPermissionsScreen(onBack: () -> Unit) {
             }
             itemsIndexed(DataScopes, key = { _, s -> "scope:${s.key}" }) { _, scope ->
                 val current = perms.accessFor(scope.key)
-                Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(scope.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                         Text(scope.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

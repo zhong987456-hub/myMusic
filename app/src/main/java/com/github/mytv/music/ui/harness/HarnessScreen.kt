@@ -419,7 +419,7 @@ private fun HarnessConnectCard(state: HarnessUiState, onOpenModels: () -> Unit) 
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
-            Button(onClick = onOpenModels, modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp))) {
+            Button(onClick = onOpenModels, modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp))) {
                 Text(if (state.configs.isEmpty()) "接入我的模型" else "模型管理")
             }
         }
@@ -503,7 +503,7 @@ private fun HarnessMessageBlock(message: HarnessChatMessage, state: HarnessUiSta
         "user" -> {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Surface(
-                    shape = RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp),
+                    shape = RoundedCornerShape(20.dp, 20.dp, 8.dp, 20.dp),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.widthIn(max = 340.dp),
                 ) {
@@ -511,7 +511,7 @@ private fun HarnessMessageBlock(message: HarnessChatMessage, state: HarnessUiSta
                         if (message.attachments.isNotEmpty()) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 message.attachments.forEach { meta ->
-                                    Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)) {
+                                    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)) {
                                         Text(
                                             meta.label.ifBlank { if (meta.kind == "AUDIO") "录音" else "图片" },
                                             Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -541,7 +541,7 @@ private fun HarnessMessageBlock(message: HarnessChatMessage, state: HarnessUiSta
                 }
                 if (message.text.isNotBlank()) {
                     Surface(
-                        shape = RoundedCornerShape(6.dp, 20.dp, 20.dp, 20.dp),
+                        shape = RoundedCornerShape(8.dp, 20.dp, 20.dp, 20.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.widthIn(max = 560.dp),
                     ) {
@@ -568,7 +568,7 @@ private fun HarnessRunningBlock(state: HarnessUiState) {
         if (state.trace.isNotEmpty()) HarnessTraceList(state.trace)
         if (state.streamingText.isNotBlank()) {
             Surface(
-                shape = RoundedCornerShape(6.dp, 20.dp, 20.dp, 20.dp),
+                shape = RoundedCornerShape(8.dp, 20.dp, 20.dp, 20.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.widthIn(max = 560.dp),
             ) {
@@ -718,7 +718,7 @@ private fun HarnessErrorCard(toolName: String, message: String) {
 private fun HarnessEvidenceCard(payload: JsonObject, fallbackTitle: String) {
     val title = payload["title"]?.jsonPrimitive?.contentOrNull.orEmpty().ifBlank { fallbackTitle.ifBlank { "结果" } }
     val rows = (payload["rows"] as? JsonArray).orEmpty()
-    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.widthIn(max = 560.dp).readableFocus(RoundedCornerShape(18.dp))) {
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.widthIn(max = 560.dp).readableFocus(RoundedCornerShape(16.dp))) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             rows.forEach { el ->
@@ -760,7 +760,7 @@ private fun HarnessTracksCard(payload: JsonObject, fallbackTitle: String) {
     val tracks = (payload["tracks"] as? JsonArray).orEmpty()
     val note = payload["note"]?.jsonPrimitive?.contentOrNull.orEmpty()
         .ifBlank { "候选结果仅供助手筛选，不会自动播放" }
-    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.widthIn(max = 560.dp).readableFocus(RoundedCornerShape(18.dp))) {
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.widthIn(max = 560.dp).readableFocus(RoundedCornerShape(16.dp))) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("$title（${tracks.size}）", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             tracks.take(30).forEachIndexed { index, el ->
@@ -861,7 +861,7 @@ private fun HarnessDraftPlaylistCard(draft: HarnessDraftPlaylist, state: Harness
                 Button(
                     onClick = { runtime.playDraftPlaylist(draft.id) },
                     enabled = editable && draft.tracks.isNotEmpty(),
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) {
                     Icon(Icons.Filled.PlayArrow, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -870,7 +870,7 @@ private fun HarnessDraftPlaylistCard(draft: HarnessDraftPlaylist, state: Harness
                 OutlinedButton(
                     onClick = { saveOpen = true },
                     enabled = editable && draft.tracks.isNotEmpty(),
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) {
                     Icon(Icons.Filled.Save, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -1024,7 +1024,7 @@ private fun HarnessStatsCard(payload: JsonObject) {
 private fun HarnessRoutesCard(payload: JsonObject, fallbackTitle: String) {
     val routes = (payload["routes"] as? JsonArray).orEmpty()
     val charts = (payload["charts"] as? JsonArray).orEmpty()
-    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.readableFocus(RoundedCornerShape(18.dp))) {
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.readableFocus(RoundedCornerShape(16.dp))) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(fallbackTitle.ifBlank { "可用的页面" }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             routes.forEach { el ->
@@ -1092,7 +1092,7 @@ private fun HarnessProposalCard(proposal: HarnessProposal, state: HarnessUiState
                         Button(
                             onClick = { runtime.applyProposal(proposal.id) },
                             enabled = !state.applying && !state.busy,
-                            modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                            modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                         ) {
                             if (state.applying) {
                                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
@@ -1258,10 +1258,10 @@ private fun HarnessComposer(
                 OutlinedTextField(
                     value = state.draft,
                     onValueChange = runtime::setDraft,
-                    modifier = Modifier.weight(1f).tvFieldFocusExit().tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.weight(1f).tvFieldFocusExit().tvFocusRing(RoundedCornerShape(20.dp)),
                     placeholder = { Text(if (state.connected) "问问 myHarness…" else "先接入模型") },
                     maxLines = 4,
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(20.dp),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { if (!state.busy && (state.draft.isNotBlank() || state.attachments.isNotEmpty())) runtime.send() }),
                 )
@@ -1580,7 +1580,7 @@ private fun HarnessVoiceSheet(
                                 onDismiss()
                             },
                             enabled = state.connected && !state.busy,
-                            modifier = Modifier.tvFocusRing(RoundedCornerShape(24.dp)),
+                            modifier = Modifier.tvFocusRing(RoundedCornerShape(20.dp)),
                         ) { Text("直接发送") }
                     }
                 }
@@ -1601,7 +1601,7 @@ private fun HarnessVoiceSheet(
                 if (recording) {
                     Button(
                         onClick = onStop,
-                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                     ) {
                         Icon(Icons.Filled.Stop, null)
                         Spacer(Modifier.width(8.dp))
@@ -1611,7 +1611,7 @@ private fun HarnessVoiceSheet(
                     Button(
                         onClick = onStart,
                         enabled = mode == "text" || supportsAudio,
-                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                     ) {
                         Icon(Icons.Filled.Mic, null)
                         Spacer(Modifier.width(8.dp))

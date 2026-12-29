@@ -375,7 +375,7 @@ internal val PosterWallBottomChrome = 92.dp
 
 private val PillHeight = 48.dp
 private val PhonePillTop = 8.dp
-private val PillShape = RoundedCornerShape(24.dp)
+private val PillShape = RoundedCornerShape(20.dp)
 private val ChromeShadow = 6.dp
 private const val ChromeFadeMs = 500
 private const val ChromeScrimAlpha = 0.86f
@@ -536,7 +536,7 @@ private fun WallTitlePill(title: String, subtitle: String, onBack: (() -> Unit)?
                 )
                 Text(
                     subtitle,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

@@ -1,23 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Adaptive-icon foreground: the series screen frame and the myMusic symbol. Generated from my-series-brand/index.html by my-series-brand/tools/build_assets.py; do not edit by hand. -->
+<!-- 归弦「弦月祥云」自适应图标前景：描金弯月与祥云、七弦一弦拨弯、朱砂徽点、梅枝。
+     108dp 画布，内容收在中心安全区内。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- 描金弯月（右上） -->
     <path
-        android:pathData="M39,34.5H69A9.5,9.5 0 0 1 78.5,44V64A9.5,9.5 0 0 1 69,73.5H39A9.5,9.5 0 0 1 29.5,64V44A9.5,9.5 0 0 1 39,34.5Z"
-        android:strokeColor="#FF62E8CF"
-        android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:fillColor="#FFF2C14E"
+        android:fillType="evenOdd"
+        android:pathData="M80,21a13,13 0 1,0 0,26a10.4,10.4 0 1,1 0,-26Z" />
+    <!-- 梅枝与粉花（左上） -->
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M45.14,63.89A7.4,5.6 -22 1 0 58.86,58.34A7.4,5.6 -22 1 0 45.14,63.89Z" />
+        android:pathData="M24,22q8,6 13,14"
+        android:strokeColor="#FF6B4A2F"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round" />
     <path
-        android:pathData="M56.67,59.98V43.5"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:fillColor="#FFE8A0A8"
+        android:pathData="M30,24a3.4,3.4 0 1,0 0.01,0Z" />
+    <path
+        android:fillColor="#FFE8A0A8"
+        android:pathData="M24.5,29.5a2.9,2.9 0 1,0 0.01,0Z" />
+    <path
+        android:fillColor="#FFD98A96"
+        android:pathData="M34,30.5a2.7,2.7 0 1,0 0.01,0Z" />
+    <!-- 七弦：两侧米白细线 -->
+    <path
+        android:pathData="M38,32v40"
+        android:strokeColor="#66EFE3C8"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M45,32v40"
+        android:strokeColor="#A6EFE3C8"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M63,32v40"
+        android:strokeColor="#A6EFE3C8"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M70,32v40"
+        android:strokeColor="#66EFE3C8"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <!-- 中间一弦被拨弯，琥珀色 -->
+    <path
+        android:pathData="M54,32q6,20 0,40"
+        android:strokeColor="#FFF2C14E"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round" />
+    <!-- 朱砂徽点 -->
+    <path
+        android:fillColor="#FFC73E2C"
+        android:pathData="M57.5,52a4.6,4.6 0 1,0 0.01,0Z" />
+    <!-- 描金祥云（底部） -->
+    <path
+        android:pathData="M26,88q0,-9 9,-9q1.6,-7.6 10,-7q7.6,0.8 8.4,7.4q8.4,0 8.4,8.6"
+        android:strokeColor="#FFE8D9AE"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M58,94q0,-8 8,-8q1.4,-6.6 8.6,-6q6.6,0.7 7.2,6.4q7.2,0 7.2,7.6"
+        android:strokeColor="#BFE8D9AE"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
 </vector>

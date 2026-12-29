@@ -690,7 +690,7 @@ internal fun TvWallHint(withMenu: Boolean, then: String, modifier: Modifier = Mo
     Row(
         modifier
             .height(36.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Color.Black.copy(alpha = 0.38f))
             .padding(horizontal = 14.dp)
             .clearAndSetSemantics { contentDescription = spoken },
@@ -718,7 +718,7 @@ private fun KeyCap(label: String) {
     Text(
         label,
         Modifier
-            .border(1.5.dp, color, RoundedCornerShape(6.dp))
+            .border(1.5.dp, color, RoundedCornerShape(8.dp))
             .padding(horizontal = 6.dp, vertical = 1.dp),
         color = color,
         fontSize = 11.sp,

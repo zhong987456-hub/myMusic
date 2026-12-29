@@ -248,7 +248,7 @@ private fun WideResult(result: StageResult, b: ResultButtons, onClose: () -> Uni
                 }
                 ResultCards(result)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val shape = RoundedCornerShape(24.dp)
+                    val shape = RoundedCornerShape(20.dp)
                     result.next?.let { next ->
                         Button(
                             onClick = b.onNext,
@@ -353,7 +353,7 @@ private fun TotalText(total: Int?, size: TextUnit) {
 @Composable
 private fun ResultCards(result: StageResult) {
     val summary = result.summary ?: return
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(20.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -468,14 +468,14 @@ private fun ScoreShareCard(result: StageResult, cover: ImageBitmap?, modifier: M
     Column(
         modifier
             .width(SHARE_CARD_WIDTH.dp)
-            .clip(RoundedCornerShape(40.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(scheme.surfaceContainer)
             .padding(48.dp),
         verticalArrangement = Arrangement.spacedBy(36.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             if (cover != null) {
-                Image(cover, null, Modifier.size(112.dp).clip(RoundedCornerShape(24.dp)), contentScale = ContentScale.Crop)
+                Image(cover, null, Modifier.size(112.dp).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop)
             }
             Column(Modifier.weight(1f)) {
                 Text(result.song.name, fontSize = 40.sp, lineHeight = 48.sp, fontWeight = FontWeight.Black, color = scheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -522,7 +522,7 @@ private fun ScoreShareCard(result: StageResult, cover: ImageBitmap?, modifier: M
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("myMusic · K 歌", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
+            Text("归弦 · K 歌", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             Spacer(Modifier.weight(1f))
         }
     }

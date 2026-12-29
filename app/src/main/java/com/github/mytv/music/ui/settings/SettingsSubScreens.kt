@@ -462,7 +462,7 @@ private fun AppearancePreview(state: MusicUiState, actions: MusicActions) {
         }
         Column(Modifier.weight(1f)) {
             Text(
-                song?.title ?: "myMusic",
+                song?.title ?: "归弦",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -528,7 +528,7 @@ private fun ColorSourceCard(
         if (reduceMotion) snap() else MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "sourceCorner",
     )
-    val ringShape = RoundedCornerShape(24.dp)
+    val ringShape = RoundedCornerShape(20.dp)
     Column(
         modifier
             .tvFocusRing(ringShape)
@@ -1986,7 +1986,7 @@ private fun QrLoginBody(
         Box(
             Modifier
                 .size(qrSize)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(20.dp))
                 // 二维码需要浅底深码，扫码器才认，不跟随主题
                 .background(Color.White)
                 .padding(10.dp),
@@ -2682,7 +2682,7 @@ fun LicensesScreen(onBack: () -> Unit, embedded: Boolean = false) {
         item(key = "app", contentType = "licenseCard") {
             TextCard(
                 title = "GNU Affero General Public License v3.0",
-                body = "myMusic 的应用代码与移植的平台层均以 AGPL-3.0 发布。",
+                body = "归弦的应用代码与移植的平台层均以 AGPL-3.0 发布。",
                 index = 0,
                 count = 1,
                 footer = {
@@ -2748,10 +2748,10 @@ fun PrivacyScreen(onBack: () -> Unit, embedded: Boolean = false) {
         "留在本机" to "最近播放、下载文件、播放进度和匹配缓存只保存在设备上。同步令牌和 WebDAV 密码使用 Android Keystore 加密，只保存在本机。",
         "本地音乐" to "扫描只读音频文件，不读图片和视频，也不改动文件本身；封面缓存和扫描记录只存在本机，匹配结果也只存在本机，除非这首歌加进了已同步的歌单或喜欢（见下）。自动匹配时，有标签的歌把歌名和歌手发给已启用平台的搜索；没有标签的截取 3 秒、降到 8 kHz 单声道算成指纹，只把指纹发给网易云音乐的听歌识曲，音频本身不离开设备。加进已同步歌单或喜欢的本地歌，同步文件里只有这些：歌名、歌手、专辑、时长、文件名、文件指纹、文件所在设备的名字、云端副本的位置和匹配结果（匹配到哪个平台的哪首歌）。不包含文件路径、音频、歌词和封面图片，也不包含播放地址和 WebDAV 密码。音频文件只在你点了上传时才会传出去：选网易云盘就传到你自己的网易云盘，选 WebDAV 就传到你自己的服务器；传的是原文件，默认只在 Wi-Fi 下传。把只在本机的歌加进已同步的歌单时只会提醒一句，从不自动上传。QQ 音乐云盘只读取列表、播放已匹配的歌，不会往里上传。",
         "歌词背景音频分析" to "“律动”只分析 ExoPlayer 已解码、正在输出的 PCM，不读取麦克风，不申请录音权限，也不保存或上传音频及频谱。暂停或离开播放页后停止分析。",
-        "词幕歌词互通" to "“发送歌词到词幕”默认开启，把当前歌曲名、歌手、歌词和播放进度通过本机的词幕核心服务提供给其他应用；不包含音频、Cookie、令牌或播放地址。“接收其他播放器歌词”默认关闭，开启后只在本机显示词幕收到的歌曲和歌词。两项均可在设置 › 播放页关闭，数据不经 myMusic 服务器。",
+        "词幕歌词互通" to "“发送歌词到词幕”默认开启，把当前歌曲名、歌手、歌词和播放进度通过本机的词幕核心服务提供给其他应用；不包含音频、Cookie、令牌或播放地址。“接收其他播放器歌词”默认关闭，开启后只在本机显示词幕收到的歌曲和歌词。两项均可在设置 › 播放页关闭，数据不经归弦服务器。",
         "写入你选择的云端" to "启用同步后，自建歌单、收藏、平台账号 Cookie 和音乐服务器凭据会写入你的 GitHub Gist、Gitee 代码片段或 WebDAV 目录。这些内容以明文保存，请勿公开文件链接或共享该目录；同步文件不包含同步令牌、WebDAV 密码、服务器证书指纹、播放地址和下载文件。选 WebDAV 时，同步文件写在你的 WebDAV 目录里；WebDAV 密码只存在本机，不进同步文件。",
-        "网络请求" to "应用直接请求音乐平台上游接口、更新清单、同步服务和你配置的音乐服务器，没有 myMusic 自建中转服务器。音乐服务器的地址、用户名和凭据只发给对应服务器。汽水播放签名器默认使用 SodaM 的公共签名服务（可在设置里关闭或换成自建实例），会员整曲的取流请求会带着 Cookie 和完整请求头发给该服务。YouTube Music 直连 YouTube 取流；使用 music.op.wiki 音源时，搜索和音频由这个第三方服务提供，取流只发送歌曲 ID，不发送 Cookie。用 music.op.wiki 账号登录时，用户名和密码只发给它，本机只保存会话 Cookie。第三方仍会看到其服务所需的常规请求信息。扫码登录的二维码在本机生成。",
-        "自定义音源" to "只有你主动导入时才会运行落雪自定义音源脚本。脚本保存在本机，不随音乐库同步；它可以通过自己的接口访问网络，并会收到待播放歌曲的歌名、歌手、平台歌曲 ID、时长和封面等取流所需信息，但不会收到 myMusic 保存的平台 Cookie。在线更新会重新下载原地址的脚本；删除音源会删除本机脚本。请只导入信任的脚本。",
+        "网络请求" to "应用直接请求音乐平台上游接口、更新清单、同步服务和你配置的音乐服务器，没有归弦自建中转服务器。音乐服务器的地址、用户名和凭据只发给对应服务器。汽水播放签名器默认使用 SodaM 的公共签名服务（可在设置里关闭或换成自建实例），会员整曲的取流请求会带着 Cookie 和完整请求头发给该服务。YouTube Music 直连 YouTube 取流；使用 music.op.wiki 音源时，搜索和音频由这个第三方服务提供，取流只发送歌曲 ID，不发送 Cookie。用 music.op.wiki 账号登录时，用户名和密码只发给它，本机只保存会话 Cookie。第三方仍会看到其服务所需的常规请求信息。扫码登录的二维码在本机生成。",
+        "自定义音源" to "只有你主动导入时才会运行落雪自定义音源脚本。脚本保存在本机，不随音乐库同步；它可以通过自己的接口访问网络，并会收到待播放歌曲的歌名、歌手、平台歌曲 ID、时长和封面等取流所需信息，但不会收到归弦保存的平台 Cookie。在线更新会重新下载原地址的脚本；删除音源会删除本机脚本。请只导入信任的脚本。",
         "播放上报" to "开启“播放上报”（设置 › 播放上报，默认开）后，正在播放的曲目 ID、实际播放时长（暂停不计）、是否播完，以及切歌 / 暂停 / 换队列的原因会回传给该曲目所属的平台，用来让推荐流跟上你的口味；汽水还会把最近听过的曲目连时长一起带在推荐请求里。接入的平台有汽水音乐、网易云音乐、QQ音乐、酷我音乐和千千音乐；咪咕与 JOOX 公开面上没有可实现的上报接口。上报不带用户名、Cookie、播放地址或文件内容。关掉开关后一个请求都不发，已经发出去的服务端记录不会撤回。",
         "诊断信息" to "复制诊断只包含版本、设备型号、Android 版本、启用平台和最近错误；不包含 Cookie、令牌或完整播放 URL。",
     )

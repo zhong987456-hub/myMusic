@@ -1161,7 +1161,7 @@ private fun NextChip(next: Song?, queued: Int, modifier: Modifier = Modifier) {
         AsyncImage(
             model = next.cover,
             contentDescription = null,
-            modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)),
+            modifier = Modifier.size(24.dp).clip(RoundedCornerShape(8.dp)),
             contentScale = ContentScale.Crop,
         )
         Text(

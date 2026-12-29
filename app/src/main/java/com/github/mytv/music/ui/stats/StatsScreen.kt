@@ -570,7 +570,7 @@ private fun StatsBars(
                         Modifier
                             .fillMaxWidth(0.68f)
                             .fillMaxHeight((value.toFloat() / max).coerceIn(0.03f, 1f))
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(if (index == highlight) hot else if (value > 0) normal else empty),
                     )
                 }
@@ -627,7 +627,7 @@ private fun SortChip(label: String, on: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun StatsTrackRow(track: StatsTrack, index: Int, onPlay: (StatsTrack) -> Unit, large: Boolean) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier
             .fillMaxWidth()
@@ -893,7 +893,7 @@ private fun StatsRecapCard(
     val title = if (data.period == StatsPeriod.Year) "你的 ${data.range.end.year} 年度回顾" else "${data.period.label}回顾"
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
     ) {
@@ -934,7 +934,7 @@ private fun StatsFooter(
         }
         Text(
             "统计只保存在本机，不上传；导出文件不含账号或设备信息。",
-            fontSize = 11.5.sp,
+            fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

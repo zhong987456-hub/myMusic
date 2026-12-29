@@ -343,7 +343,7 @@ private fun RecapTopTracks(data: StatsData) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             data.tracks.sortedByDescending { it.playedMs }.take(5).forEachIndexed { index, track ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(RecapCard)
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(RecapCard)
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -358,7 +358,7 @@ private fun RecapTopTracks(data: StatsData) {
                         Text(
                             track.title,
                             color = Color.White,
-                            fontSize = 14.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -375,7 +375,7 @@ private fun RecapTopTracks(data: StatsData) {
                         Text(
                             formatListenDuration(track.playedMs),
                             color = Color.White,
-                            fontSize = 12.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
@@ -444,7 +444,7 @@ private fun RecapTrend(data: StatsData) {
                     Modifier
                         .weight(1f)
                         .fillMaxHeight((value.toFloat() / max).coerceIn(0.03f, 1f))
-                        .clip(RoundedCornerShape(5.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(
                             if (index == chart.third) {
                                 Brush.verticalGradient(listOf(RecapAccent, RecapAccent2))
@@ -746,7 +746,7 @@ private fun RecapShareCard(data: StatsData, modifier: Modifier = Modifier) {
 @Composable
 private fun ShareMetric(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(18.dp)).background(RecapCard).padding(horizontal = 16.dp, vertical = 14.dp),
+        modifier.clip(RoundedCornerShape(16.dp)).background(RecapCard).padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Text(label, color = Color.White.copy(alpha = 0.5f), fontSize = 13.sp)
         Text(value, Modifier.padding(top = 2.dp), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)

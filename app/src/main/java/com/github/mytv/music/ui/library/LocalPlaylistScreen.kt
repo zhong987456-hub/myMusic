@@ -1040,7 +1040,7 @@ private fun PlaylistActionRow(
                     if (enabled) {
                         PlayAllSplitButton(onPlayAll = onPlayAll, onShuffle = onShuffle)
                     } else if (onAdd != null) {
-                        Button(onClick = onAdd, modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp))) {
+                        Button(onClick = onAdd, modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp))) {
                             Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text("添加歌曲")
@@ -1049,7 +1049,7 @@ private fun PlaylistActionRow(
                 }
                 if (add != null && fit.add) {
                     if (fit.addLabel) {
-                        FilledTonalButton(onClick = add, modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp))) {
+                        FilledTonalButton(onClick = add, modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp))) {
                             Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("添加")

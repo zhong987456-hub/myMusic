@@ -10024,7 +10024,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 return@launch
             }
             if (value && !FloatingLyricsService.hasPermission(app)) {
-                message("还没有悬浮窗权限，请在系统设置中允许 myMusic 显示在其他应用上层")
+                message("还没有悬浮窗权限，请在系统设置中允许归弦显示在其他应用上层")
                 return@launch
             }
             if (value) app.settings.floatingLyricsLocked(false)
@@ -10052,7 +10052,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val native = PlaybackIslandSupport.detect(app)
         val requested = floatingIslandRequested(value, native.supported, television = false)
         if (requested && !PlaybackIslandService.hasPermission(app)) {
-            message("还没有悬浮窗权限，请允许 myMusic 显示在其他应用上层")
+            message("还没有悬浮窗权限，请允许归弦显示在其他应用上层")
             return@launch
         }
         app.settings.playbackIslandMode(value)
@@ -10969,8 +10969,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val context = getApplication<Application>()
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         val code = if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
-        "myMusic ${info.versionName} ($code)"
-    }.getOrDefault("myMusic")
+        "归弦 ${info.versionName} ($code)"
+    }.getOrDefault("归弦")
 
     /** 导入完的提示：「已导入 3 个歌单，共 298 首（12 首原来就在）」；有失败的写清几个失败。 */
     private fun importResultText(result: com.github.mytv.music.data.transfer.ImportResult): String = buildString {
@@ -11313,7 +11313,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val enabled = enabledProviders().joinToString("、") { it.name }
         val log = AppLog.snapshot()
         return buildString {
-            appendLine("myMusic 诊断信息")
+            appendLine("归弦 诊断信息")
             appendLine("版本：${info?.versionName.orEmpty()} ($code)")
             appendLine("设备：${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
             appendLine("Android：${android.os.Build.VERSION.RELEASE} (SDK ${android.os.Build.VERSION.SDK_INT})")
@@ -11350,7 +11350,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(android.content.Intent.EXTRA_STREAM, uri)
-            putExtra(android.content.Intent.EXTRA_SUBJECT, "myMusic 日志 $stamp")
+            putExtra(android.content.Intent.EXTRA_SUBJECT, "归弦 日志 $stamp")
             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(

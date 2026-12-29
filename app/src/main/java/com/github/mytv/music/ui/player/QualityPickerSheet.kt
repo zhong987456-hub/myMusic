@@ -152,14 +152,14 @@ fun QualityPickerSheet(state: MusicUiState, actions: MusicActions) {
                     TextButton(
                         onClick = actions::restoreDefaultQuality,
                         enabled = !busy,
-                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                        modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                     ) { Text("恢复本次默认") }
                 }
                 Spacer(Modifier.weight(1f))
                 TextButton(
                     onClick = actions::refreshQuality,
                     enabled = !busy,
-                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                 ) {
                     Icon(Icons.Filled.Refresh, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))

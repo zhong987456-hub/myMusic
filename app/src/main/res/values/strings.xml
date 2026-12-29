@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">myMusic</string>
+    <string name="app_name">归弦</string>
 
     <!-- 系统媒体按键拉起播放服务、续播失败时的兜底通知 -->
     <string name="playback_resume_channel">继续播放</string>

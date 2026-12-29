@@ -236,7 +236,7 @@ fun AboutScreen(
                     count = 8,
                     onClick = {
                         scope.launch {
-                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("myMusic 诊断信息", actions.diagnostics())))
+                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("归弦 诊断信息", actions.diagnostics())))
                             snackbar.showSnackbar("诊断信息已复制")
                         }
                     },
@@ -417,7 +417,7 @@ private fun LinkQrCell(
                 .sizeIn(maxWidth = qrSize, maxHeight = qrSize)
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(Color.White)
                 .padding(10.dp),
             contentAlignment = Alignment.Center,
@@ -458,7 +458,7 @@ private fun AppHeader(versionName: String, versionCode: Long) {
         ) {
             Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(126.dp))
         }
-        Text("myMusic", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.headlineSmall)
+        Text("归弦", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.headlineSmall)
         Text(
             "版本 ${versionName.ifBlank { "1.0" }}（构建 $versionCode） · AGPL-3.0",
             style = MaterialTheme.typography.bodyMedium,
