@@ -1,5 +1,7 @@
 package com.github.mytv.music.ui.theme
 
+import com.github.mytv.music.R
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
