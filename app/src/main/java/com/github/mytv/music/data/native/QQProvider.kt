@@ -2228,28 +2228,78 @@ class QQProvider : BaseNativeProvider(QQ_INFO) {
         return playlist to songs
     }
 
-    private suspend fun fetchSongDetail(cookie: String, songMid: String): Song {
-        val url = QQ_SONG_DETAIL_API + "?" + qqQuery("songmid" to songMid, "format" to "json")
-        val body = NativeHttp.get(
-            url,
-            headers = mapOf("Referer" to QQ_SEARCH_REFERER),
-            cookie = "",
-            randomIp = true,
-            userAgent = QQ_USER_AGENT,
-        )
-        return parseSongDetail(body)
-    }
+    private suspend fun fetchSongDetail(cookie: String, songMid: String): Song =
+        requestMusicuSongDetail(buildJsonObject {
+            putJsonObject("param") {
+                put("song_type", 0)
+                put("song_mid", songMid)
+            }
+        })
 
     private suspend fun fetchSongDetailByID(cookie: String, songId: String): Song {
-        val url = QQ_SONG_DETAIL_API + "?" + qqQuery("songid" to songId, "format" to "json")
-        val body = NativeHttp.get(
-            url,
-            headers = mapOf("Referer" to QQ_SEARCH_REFERER),
+        val numericId = songId.toLongOrNull()
+            ?: throw IllegalArgumentException("invalid qq numeric song id")
+        return requestMusicuSongDetail(buildJsonObject {
+            putJsonObject("param") {
+                put("song_type", 0)
+                put("song_id", numericId)
+            }
+        })
+    }
+
+    private suspend fun requestMusicuSongDetail(request: JsonObject): Song {
+        val payload = buildJsonObject {
+            putJsonObject("songinfo") {
+                put("module", "music.pf_song_detail_svr")
+                put("method", "get_song_detail_yqq")
+                put("param", request["param"] ?: JsonNull)
+            }
+        }
+        val response = NativeHttp.postJson(
+            QQ_MUSICU_API,
+            payload.toString(),
+            headers = mapOf("Referer" to "https://y.qq.com/", "Accept" to "application/json"),
             cookie = "",
             randomIp = true,
-            userAgent = QQ_USER_AGENT,
+            userAgent = QQ_WINDOWS_USER_AGENT,
         )
-        return parseSongDetail(body)
+        return parseMusicuSongDetail(response.body)
+    }
+
+    internal fun parseMusicuSongDetail(body: String): Song {
+        val root = json.parseToJsonElement(body).jsonObject
+        val node = (root["songinfo"] as? JsonObject)
+            ?: throw IllegalStateException("qq song detail response missing songinfo")
+        val code = node.mapInt("code")
+        if (code != 0) throw IllegalStateException("qq song detail api error code: $code")
+        val data = node["data"] as? JsonObject
+            ?: throw IllegalStateException("qq song detail response missing data")
+        val track = data["track_info"] as? JsonObject
+            ?: throw IllegalStateException("qq song detail response missing track_info")
+        val mid = track.mapString("mid")
+        if (mid.isBlank()) throw IllegalStateException("qq song detail response missing song mid")
+        val singer = (track["singer"] as? JsonArray).orEmpty()
+            .mapNotNull { (it as? JsonObject)?.mapString("name")?.takeIf(String::isNotBlank) }
+            .joinToString("、")
+        val album = track["album"] as? JsonObject
+        val albumMid = album?.mapString("mid").orEmpty()
+        val songId = track.mapString("id").toLongOrNull() ?: 0L
+        val type = track.mapInt("type")
+        return Song(
+            id = mid,
+            name = track.mapString("name"),
+            artist = singer,
+            album = album?.mapString("name").orEmpty(),
+            duration = track.mapInt("interval"),
+            source = "qq",
+            cover = if (albumMid.isNotBlank()) coverUrl(albumMid) else "",
+            link = "https://y.qq.com/n/ryqq/songDetail/$mid",
+            extra = buildMap {
+                put("songmid", mid)
+                if (songId > 0) put("song_id", songId.toString())
+                if (type > 0) put("song_type", type.toString())
+            },
+        )
     }
 
     private fun parseSongDetail(body: String): Song {
