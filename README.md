@@ -10,7 +10,7 @@
 ## 项目与社区
 
 - 项目主页：https://github.com/zhong987456-hub/myMusic
-- 界面与设计稿汇总：https://zhong987456-hub.github.io/myMusic/
+- 上游：https://github.com/mytv-android/myMusic
 
 两个入口在应用的 `设置 › 关于与更新` 里同样提供：手机上点按打开，电视上用手机扫页面上的二维码（二维码由本机编码器生成，不经过第三方图片服务）。
 
