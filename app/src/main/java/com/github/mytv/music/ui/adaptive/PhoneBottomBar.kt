@@ -196,34 +196,42 @@ private fun FloatingNavBar(
     // 跟着外壳配色走（详情页海报视图会换成深色），不看系统深浅色
     val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val outline = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-    Row(
-        modifier
-            .fillMaxWidth()
-            // M3 Level 2 = 3dp
-            .shadow(3.dp, shape)
-            .clip(shape)
-            // frosted 的模糊层按矩形画，前面的 clip 把它裁成胶囊；关模糊也保留半透明
-            .then(if (blur) Modifier.frosted(container.copy(alpha = 0.78f), shape) else Modifier.background(container.copy(alpha = 0.82f), shape))
-            .then(if (light) Modifier.border(1.dp, outline, shape) else Modifier)
-            .heightIn(min = NavBarHeight)
-            .padding(horizontal = PillPadding)
-            .selectableGroup(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        tabs.forEach { tab ->
-            NavCapsuleItem(
-                tab = tab,
-                selected = selected == tab.route,
-                onClick = { onSelect(tab.route) },
-                modifier = Modifier.weight(1f),
-            )
+    // 分层：底层单独画胶囊背景（阴影/裁剪/磨砂/描边），内容层不 clip——
+    // 否则图标上跳、萤火光点、音符会被胶囊上沿裁掉，动画等于没做。
+    Box(modifier.fillMaxWidth()) {
+        Box(
+            Modifier
+                .matchParentSize()
+                // M3 Level 2 = 3dp
+                .shadow(3.dp, shape)
+                .clip(shape)
+                // frosted 的模糊层按矩形画，前面的 clip 把它裁成胶囊；关模糊也保留半透明
+                .then(if (blur) Modifier.frosted(container.copy(alpha = 0.78f), shape) else Modifier.background(container.copy(alpha = 0.82f), shape))
+                .then(if (light) Modifier.border(1.dp, outline, shape) else Modifier),
+        )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = NavBarHeight)
+                .padding(horizontal = PillPadding)
+                .selectableGroup(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            tabs.forEach { tab ->
+                NavCapsuleItem(
+                    tab = tab,
+                    selected = selected == tab.route,
+                    onClick = { onSelect(tab.route) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
 
 /**
  * 胶囊导航单项（自绘，不用 ShortNavigationBarItem：它的图标槽位会把跳跃动画裁在指示器里，
- * 上一版动画因此几乎看不见）。选中药丸 60×34，图标动画在药丸上层自由跳出。
+ * 上一版动画因此几乎看不见）。选中药丸 54×30，图标动画在药丸上层自由跳出。
  */
 @Composable
 private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -263,8 +271,8 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, 
     ) {
         Box(
             Modifier
-                .width(60.dp)
-                .height(34.dp)
+                .width(54.dp)
+                .height(30.dp)
                 .background(pill, RoundedCornerShape(percent = 50)),
             contentAlignment = Alignment.Center,
         ) {
@@ -539,7 +547,7 @@ private fun NavAnimatedIcon(tab: TopTab, selected: Boolean, clickPulse: Int = 0)
             if (selected) tab.selectedIcon else tab.icon, null,
             tint = iconTint,
             modifier = Modifier
-                .size(26.dp)
+                .size(22.dp)
                 .graphicsLayer {
                     if (!animate) return@graphicsLayer
                     when (style) {
