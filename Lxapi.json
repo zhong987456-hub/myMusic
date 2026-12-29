@@ -11,6 +11,38 @@
         {
             "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/doubao/latest.js",
             "Lxname": "DouBao"
+        },
+        {
+            "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/feichangdao/latest.js",
+            "Lxname": "FeiChangDao"
+        },
+        {
+            "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/fish/latest.js",
+            "Lxname": "Fish"
+        },
+        {
+            "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/flower/latest.js",
+            "Lxname": "Flower"
+        },
+        {
+            "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/grass/latest.js",
+            "Lxname": "Grass"
+        },
+        {
+            "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/helloworld/latest.js",
+            "Lxname": "HelloWorld"
+        },
+        {
+            "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/huanyin/latest.js",
+            "Lxname": "HuanYin"
+        },
+        {
+            "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/huibq/latest.js",
+            "Lxname": "Huibq"
+        },
+        {
+            "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/hyw/latest.js",
+            "Lxname": "HYW"
         }
     ]
 }
