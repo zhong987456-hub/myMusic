@@ -9867,6 +9867,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun setHapticStrength(value: com.github.mytv.music.data.HapticStrength) =
         viewModelScope.launch { app.settings.hapticStrength(value) }
     fun setAmoled(value: Boolean) = viewModelScope.launch { app.settings.amoled(value) }
+    fun setUiStyle(value: com.github.mytv.music.ui.theme.UiStyle) =
+        viewModelScope.launch { app.settings.uiStyle(value.name) }
+    fun setNavAnim(value: com.github.mytv.music.ui.theme.NavAnimStyle) =
+        viewModelScope.launch { app.settings.navAnim(value.name) }
     fun setBlurMode(value: BlurMode) = viewModelScope.launch { app.settings.blurMode(value.name) }
 
     // ---------- sleep timer ----------
@@ -11641,6 +11645,10 @@ internal fun AppSettings.toAppearance() = Appearance(
     interfaceScale = interfaceScale.coerceIn(INTERFACE_SCALE_RANGE),
     fontScale = FontScale.of(fontScale),
     amoled = amoled,
+    uiStyle = com.github.mytv.music.ui.theme.UiStyle.entries.find { it.name == uiStyle }
+        ?: com.github.mytv.music.ui.theme.UiStyle.Day,
+    navAnim = com.github.mytv.music.ui.theme.NavAnimStyle.entries.find { it.name == navAnim }
+        ?: com.github.mytv.music.ui.theme.NavAnimStyle.Jelly,
     blur = BlurMode.entries.find { it.name == blurMode } ?: BlurMode.Auto,
     reduceMotion = reduceMotion,
     hapticStrength = hapticStrength,

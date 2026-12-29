@@ -2,6 +2,16 @@ package com.github.mytv.music.ui.adaptive
 
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
@@ -36,6 +46,7 @@ import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -45,6 +56,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -75,11 +90,17 @@ import com.github.mytv.music.ui.components.sharedNowPlayingCover
 import com.github.mytv.music.ui.theme.BrandAmber
 import com.github.mytv.music.ui.theme.BrandAmberContent
 import com.github.mytv.music.ui.theme.LocalBlurPolicy
+import com.github.mytv.music.ui.theme.LocalAppearance
+import com.github.mytv.music.ui.theme.LocalNightStyle
+import com.github.mytv.music.ui.theme.NavAnimStyle
 import com.github.mytv.music.ui.theme.NavSelectedContainer
 import com.github.mytv.music.ui.theme.NavSelectedContent
+import com.github.mytv.music.ui.theme.NightTokens
 import com.github.mytv.music.ui.theme.frosted
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 private val NavBarHeight = 64.dp
 private val MiniHeight = 54.dp
@@ -151,14 +172,18 @@ private val PillPadding = 8.dp
 
 /** 导航选中色：深棕药丸 + 米白，未选中灰褐。手机胶囊与平板栏共用同一组令牌。 */
 @Composable
-private fun navItemColors(): NavigationItemColors = ShortNavigationBarItemDefaults.colors(
-    selectedIconColor = NavSelectedContent,
-    // 标签在药丸下方、压在容器色上，用 onSurface（加粗区分），米白会看不见；图标在深棕药丸上用米白
-    selectedTextColor = MaterialTheme.colorScheme.onSurface,
-    selectedIndicatorColor = NavSelectedContainer,
-    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-)
+private fun navItemColors(): NavigationItemColors {
+    val night = LocalNightStyle.current
+    return ShortNavigationBarItemDefaults.colors(
+        // 日间深棕药丸 + 米白图标；夜间荧光青柠药丸 + 深色图标
+        selectedIconColor = if (night) NightTokens.onLime else NavSelectedContent,
+        // 标签在药丸下方、压在容器色上：日间 onSurface 加粗，夜间青柠
+        selectedTextColor = if (night) NightTokens.lime else MaterialTheme.colorScheme.onSurface,
+        selectedIndicatorColor = if (night) NightTokens.lime else NavSelectedContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
 
 /**
  * 悬浮椭圆导航条：与迷你播放器同宽、全圆角、半透明磨砂（开模糊 frosted 78%，关模糊半透明实色 82%），
@@ -198,7 +223,7 @@ private fun FloatingNavBar(
             ShortNavigationBarItem(
                 selected = on,
                 onClick = { onSelect(tab.route) },
-                icon = { Icon(if (on) tab.selectedIcon else tab.icon, null) },
+                icon = { NavAnimatedIcon(tab, on) },
                 label = {
                     Text(
                         tab.label,
@@ -237,17 +262,17 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
             .height(MiniHeight)
             .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f))
             .clip(shape)
-            .background(NavSelectedContainer),
+            .background(if (LocalNightStyle.current) NightTokens.olive else NavSelectedContainer),
     ) {
         Row(
             Modifier.fillMaxSize().padding(start = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(Icons.Filled.MyLocation, null, tint = NavSelectedContent)
+            Icon(Icons.Filled.MyLocation, null, tint = if (LocalNightStyle.current) NightTokens.onOlive else NavSelectedContent)
             Text(
                 "打开来源歌单",
-                color = NavSelectedContent,
+                color = if (LocalNightStyle.current) NightTokens.onOlive else NavSelectedContent,
                 style = MaterialTheme.typography.labelLarge,
             )
         }
@@ -328,7 +353,11 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        PlayPauseButton(state.playing, { actions.transport("play") }, size = PlayButtonSize.Compact, containerColor = BrandAmber, contentColor = BrandAmberContent)
+        PlayPauseButton(
+            state.playing, { actions.transport("play") }, size = PlayButtonSize.Compact,
+            containerColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber,
+            contentColor = if (LocalNightStyle.current) NightTokens.onLime else BrandAmberContent,
+        )
         IconButton(onClick = { actions.transport("next") }, modifier = Modifier.size(40.dp)) {
             Icon(Icons.Filled.SkipNext, "下一首", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
         }
@@ -339,7 +368,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
 /** 整条迷你播放器底边的 2dp 进度；只在绘制阶段读进度，不触发其他内容重组。 */
 @Composable
 private fun Modifier.miniPlayerProgress(position: State<Long>, duration: Long, live: Boolean = false): Modifier {
-    val progressColor = BrandAmber
+    val progressColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber
     val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
     return drawBehind {
         val fraction = if (!live && duration > 0) (position.value.toFloat() / duration).coerceIn(0f, 1f) else 0f
@@ -347,5 +376,124 @@ private fun Modifier.miniPlayerProgress(position: State<Long>, duration: Long, l
         val topLeft = Offset(0f, size.height - lineHeight)
         drawRect(trackColor, topLeft = topLeft, size = Size(size.width, lineHeight))
         drawRect(progressColor, topLeft = topLeft, size = Size(size.width * fraction, lineHeight))
+    }
+}
+
+/**
+ * 导航选中动画：样式在外观设置里选（[NavAnimStyle]），切换 Tab 时对新选中项播一次，
+ * 萤火/弦光带轻微持续呼吸。减少动效开启时只画静态图标。纯绘制层，不影响点击与读屏。
+ */
+@Composable
+private fun NavAnimatedIcon(tab: TopTab, selected: Boolean) {
+    val appearance = LocalAppearance.current
+    val style = appearance.navAnim
+    val animate = selected && !appearance.reduceMotion && style != NavAnimStyle.None
+    val night = LocalNightStyle.current
+    val glow = if (night) NightTokens.lime else BrandAmber
+    // 一次性进度：选中瞬间 0→1，各样式按它变形
+    val progress = remember(tab.route, style) { Animatable(0f) }
+    LaunchedEffect(selected, style, appearance.reduceMotion) {
+        if (animate) {
+            progress.snapTo(0f)
+            when (style) {
+                NavAnimStyle.Jelly -> progress.animateTo(1f, spring(dampingRatio = 0.32f, stiffness = 260f))
+                NavAnimStyle.Plane -> progress.animateTo(1f, keyframes { durationMillis = 520 })
+                else -> progress.animateTo(1f, tween(720))
+            }
+        } else {
+            progress.snapTo(0f)
+        }
+    }
+    // 持续呼吸（萤火光晕 / 弦光弧）
+    val breathing = if (animate && (style == NavAnimStyle.Firefly || style == NavAnimStyle.StringLight)) {
+        val transition = rememberInfiniteTransition(label = "navBreath")
+        transition.animateFloat(
+            initialValue = 0.55f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Reverse),
+            label = "navBreathAlpha",
+        ).value
+    } else 0f
+    val p = progress.value
+    Box(contentAlignment = Alignment.Center) {
+        if (animate) {
+            when (style) {
+                NavAnimStyle.Firefly -> Canvas(Modifier.size(44.dp)) {
+                    val r = size.minDimension / 2f
+                    drawCircle(glow.copy(alpha = 0.16f * breathing), radius = r, center = center)
+                    for (i in 0 until 3) {
+                        val angle = i * 2.1f + breathing * 1.6f
+                        val dist = r * 0.82f
+                        drawCircle(
+                            glow.copy(alpha = 0.85f * breathing),
+                            radius = 2.2f,
+                            center = Offset(center.x + cos(angle) * dist, center.y + sin(angle) * dist * 0.72f),
+                        )
+                    }
+                }
+                NavAnimStyle.Comet -> Canvas(Modifier.size(52.dp, 32.dp)) {
+                    val alpha = (1f - p).coerceIn(0f, 1f)
+                    if (alpha > 0f) {
+                        drawLine(
+                            glow.copy(alpha = 0.75f * alpha),
+                            start = Offset(size.width * (0.05f + 0.35f * p), size.height * 0.78f),
+                            end = Offset(size.width * 0.92f, size.height * 0.30f),
+                            strokeWidth = 5f, cap = StrokeCap.Round,
+                        )
+                        drawCircle(glow.copy(alpha = 0.35f * alpha), radius = 11f, center = Offset(size.width * 0.78f, size.height * 0.42f))
+                    }
+                }
+                NavAnimStyle.StringLight -> Canvas(Modifier.size(44.dp, 32.dp)) {
+                    drawArc(
+                        color = glow.copy(alpha = 0.9f * breathing),
+                        startAngle = 200f, sweepAngle = 140f, useCenter = false,
+                        topLeft = Offset(size.width * 0.08f, size.height * 0.28f),
+                        size = Size(size.width * 0.84f, size.height * 0.9f),
+                        style = Stroke(width = 2.6f, cap = StrokeCap.Round),
+                    )
+                }
+                NavAnimStyle.Note -> {
+                    val rise = p
+                    Text(
+                        "♪",
+                        color = glow.copy(alpha = (1f - rise).coerceIn(0f, 1f)),
+                        fontSize = 15.sp,
+                        modifier = Modifier
+                            .offset { IntOffset(14.dp.roundToPx(), (-6 - 18 * rise).dp.roundToPx()) }
+                            .graphicsLayer { rotationZ = -12f * rise },
+                    )
+                }
+                else -> Unit
+            }
+        }
+        Icon(
+            if (selected) tab.selectedIcon else tab.icon, null,
+            modifier = Modifier.graphicsLayer {
+                when {
+                    !animate -> Unit
+                    style == NavAnimStyle.Jelly -> {
+                        // 压扁回弹：横向先胀后收，纵向反相，spring 过冲带出果冻感
+                        scaleX = 1f + (1f - p) * 0.22f
+                        scaleY = 0.78f + 0.22f * p
+                    }
+                    style == NavAnimStyle.Plane -> {
+                        val hop = sin(p * Math.PI).toFloat()
+                        translationY = -11.dp.toPx() * hop
+                        rotationZ = -14f * hop
+                        val s = 1f + 0.12f * hop
+                        scaleX = s; scaleY = s
+                    }
+                    style == NavAnimStyle.Firefly || style == NavAnimStyle.StringLight -> {
+                        val s = 1f + 0.05f * breathing
+                        scaleX = s; scaleY = s
+                        translationY = -1.5.dp.toPx() * breathing
+                    }
+                    style == NavAnimStyle.Comet -> {
+                        val s = 0.85f + 0.15f * p
+                        scaleX = s; scaleY = s
+                    }
+                    else -> Unit
+                }
+            },
+        )
     }
 }

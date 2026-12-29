@@ -362,6 +362,8 @@ class MusicActions(private val model: MusicViewModel) {
     fun setFontScale(value: com.github.mytv.music.ui.theme.FontScale) = model.setFontScale(value)
     fun setHapticStrength(value: com.github.mytv.music.data.HapticStrength) = model.setHapticStrength(value)
     fun setAmoled(value: Boolean) = model.setAmoled(value)
+    fun setUiStyle(value: com.github.mytv.music.ui.theme.UiStyle) = model.setUiStyle(value)
+    fun setNavAnim(value: com.github.mytv.music.ui.theme.NavAnimStyle) = model.setNavAnim(value)
     fun setBlurMode(value: com.github.mytv.music.ui.theme.BlurMode) = model.setBlurMode(value)
     fun setLyricsBackground(value: com.github.mytv.music.data.LyricsBackgroundMode) = model.setLyricsBackground(value)
     fun setNotificationLyricsMode(value: com.github.mytv.music.data.NotificationLyricsMode) =

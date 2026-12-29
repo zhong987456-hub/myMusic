@@ -65,6 +65,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.github.mytv.music.ui.theme.LocalNightStyle
+import com.github.mytv.music.ui.theme.NightTokens
 import com.github.mytv.music.ui.adaptive.DialogFoldAnchor
 import com.github.mytv.music.ui.adaptive.dialogFoldAnchor
 import com.github.mytv.music.ui.adaptive.rememberDialogFoldSplit
@@ -135,7 +137,7 @@ fun AdaptiveSheet(
         ModalBottomSheet(
             onDismissRequest = onDismiss,
             sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = if (LocalNightStyle.current) NightTokens.olive else MaterialTheme.colorScheme.surfaceContainerLow,
             scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = scrimAlpha),
         ) {
             // 返回键：比面板自带的返回处理注册得晚，先拿到；不依赖面板的返回键会不会问 confirmValueChange
@@ -261,7 +263,11 @@ fun AdaptiveSheet(
                             translationX = size.width * 0.6f * backProgress * toward
                         },
                     shape = if (tv) RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp) else RoundedCornerShape(28.dp),
-                    color = if (tv) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                    color = when {
+                        LocalNightStyle.current -> NightTokens.olive
+                        tv -> MaterialTheme.colorScheme.surfaceContainer
+                        else -> MaterialTheme.colorScheme.surfaceContainerLow
+                    },
                     shadowElevation = 6.dp,
                 ) {
                     Column(Modifier.fillMaxSize().padding(top = if (tv) 36.dp else 16.dp, bottom = 16.dp)) {

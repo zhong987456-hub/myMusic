@@ -141,6 +141,7 @@ class MainActivity : ComponentActivity() {
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
             val dark = tvDevice ||
+                state.appearance.nightStyle ||
                 state.appearance.layout == LayoutMode.Tv ||
                 state.appearance.isDark(isSystemInDarkTheme()) ||
                 ((state.playerOpen || state.posterOpen) && state.current != null) ||

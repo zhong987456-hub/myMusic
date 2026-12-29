@@ -517,6 +517,8 @@ class SettingsStore(
     private val interfaceScaleKey = intPreferencesKey("interface_scale")
     private val fontScaleKey = floatPreferencesKey("font_scale")
     private val amoledKey = booleanPreferencesKey("amoled")
+    private val uiStyleKey = stringPreferencesKey("ui_style")
+    private val navAnimKey = stringPreferencesKey("nav_anim")
     private val blurModeKey = stringPreferencesKey("blur_mode")
     private val lastSeedKey = intPreferencesKey("last_seed")
     private val sleepFadeKey = booleanPreferencesKey("sleep_fade")
@@ -759,6 +761,8 @@ class SettingsStore(
             interfaceScale = (values[interfaceScaleKey] ?: INTERFACE_SCALE_DEFAULT).coerceIn(INTERFACE_SCALE_RANGE),
             fontScale = values[fontScaleKey] ?: 1f,
             amoled = values[amoledKey] ?: false,
+            uiStyle = values[uiStyleKey] ?: "Day",
+            navAnim = values[navAnimKey] ?: "Jelly",
             blurMode = values[blurModeKey] ?: "Auto",
             lastSeed = values[lastSeedKey] ?: 0,
             sleepFade = values[sleepFadeKey] ?: true,
@@ -838,6 +842,8 @@ class SettingsStore(
         context.dataStore.edit { it[interfaceScaleKey] = value.coerceIn(INTERFACE_SCALE_RANGE) }
     suspend fun fontScale(value: Float) = context.dataStore.edit { it[fontScaleKey] = value }
     suspend fun amoled(value: Boolean) = context.dataStore.edit { it[amoledKey] = value }
+    suspend fun uiStyle(value: String) = context.dataStore.edit { it[uiStyleKey] = value }
+    suspend fun navAnim(value: String) = context.dataStore.edit { it[navAnimKey] = value }
     suspend fun blurMode(value: String) = context.dataStore.edit { it[blurModeKey] = value }
     suspend fun lyricsBackground(value: LyricsBackgroundMode) = context.dataStore.edit { it[lyricsBackgroundKey] = value.name }
     suspend fun notificationLyricsMode(value: NotificationLyricsMode) = context.dataStore.edit {
@@ -1789,6 +1795,10 @@ data class AppSettings(
     /** 界面文字缩放倍数（1 为标准），见 Appearance.fontScale。 */
     val fontScale: Float = 1f,
     val amoled: Boolean = false,
+    /** 界面风格：Day 日间归弦 / Night 夜间森夜，见 UiStyle。 */
+    val uiStyle: String = "Day",
+    /** 导航选中动画样式，见 NavAnimStyle。 */
+    val navAnim: String = "Jelly",
     val blurMode: String = "Auto",
     val lastSeed: Int = 0,
     val sleepFade: Boolean = true,

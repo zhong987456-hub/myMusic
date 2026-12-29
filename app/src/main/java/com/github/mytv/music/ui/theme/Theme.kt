@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
@@ -119,6 +120,7 @@ fun MyMusicTheme(appearance: Appearance, coverSeed: Color?, content: @Composable
     val scheme = remember(seed, dark, appearance) { appColorScheme(seed, dark, appearance) }
     CompositionLocalProvider(
         LocalAppearance provides appearance,
+        LocalNightStyle provides appearance.nightStyle,
         LocalDensity provides scaledDensity,
         LocalSeedColor provides seed,
         LocalBlurPolicy provides rememberBlurPolicy(appearance.blur, tv),
@@ -136,7 +138,7 @@ fun MyMusicTheme(appearance: Appearance, coverSeed: Color?, content: @Composable
 
 /** 当前外观实际生效的深浅：电视固定深色。主题和启动窗口底色共用这一份判断。 */
 internal fun Appearance.effectiveDark(systemDark: Boolean, physicalTv: Boolean): Boolean =
-    physicalTv || layout == LayoutMode.Tv || isDark(systemDark)
+    nightStyle || physicalTv || layout == LayoutMode.Tv || isDark(systemDark)
 
 /** 当前外观实际生效的种子色；封面取色还没取到时用上次的，再退到品牌色。 */
 internal fun Appearance.effectiveSeed(coverSeed: Color?, wallpaperSeed: Color?): Color = when (colorSource) {
@@ -148,7 +150,7 @@ internal fun Appearance.effectiveSeed(coverSeed: Color?, wallpaperSeed: Color?):
 
 /** App 主题配色。启动窗口底色也用这同一份算法，界面首帧的 surface 和它一致。 */
 internal fun appColorScheme(seed: Color, dark: Boolean, appearance: Appearance): ColorScheme =
-    dynamicColorScheme(
+    if (appearance.nightStyle) NightColorScheme else dynamicColorScheme(
         seedColor = seed,
         isDark = dark,
         isAmoled = appearance.amoled,
@@ -157,6 +159,46 @@ internal fun appColorScheme(seed: Color, dark: Boolean, appearance: Appearance):
         specVersion = ColorSpec.SpecVersion.SPEC_2025,
     )
 
+/** 夜间「森夜」固定配色：深空底、荧光青柠强调、深橄榄容器面；开启时覆盖种子色与深浅设置。 */
+internal val NightColorScheme: ColorScheme = darkColorScheme(
+    primary = NightTokens.lime,
+    onPrimary = NightTokens.onLime,
+    primaryContainer = NightTokens.olive,
+    onPrimaryContainer = NightTokens.onOlive,
+    inversePrimary = NightTokens.limeDeep,
+    secondary = Color(0xFFC6E88A),
+    onSecondary = Color(0xFF24330A),
+    secondaryContainer = Color(0xFF39432A),
+    onSecondaryContainer = NightTokens.onOlive,
+    tertiary = Color(0xFF9FD8C9),
+    onTertiary = Color(0xFF0B2E28),
+    tertiaryContainer = Color(0xFF1E3A34),
+    onTertiaryContainer = Color(0xFFCDEEE2),
+    background = NightTokens.bg,
+    onBackground = NightTokens.text,
+    surface = NightTokens.bg,
+    onSurface = NightTokens.text,
+    surfaceVariant = NightTokens.surfaceHi,
+    onSurfaceVariant = NightTokens.textSecondary,
+    surfaceTint = NightTokens.lime,
+    inverseSurface = NightTokens.text,
+    inverseOnSurface = NightTokens.bgDeep,
+    error = Color(0xFFFFB4A8),
+    onError = Color(0xFF5F1410),
+    errorContainer = Color(0xFF7A271E),
+    onErrorContainer = Color(0xFFFFDAD3),
+    outline = Color.White.copy(alpha = 0.13f),
+    outlineVariant = Color.White.copy(alpha = 0.08f),
+    scrim = Color.Black,
+    surfaceBright = NightTokens.surfaceHi,
+    surfaceDim = NightTokens.bgDeep,
+    surfaceContainerLowest = NightTokens.bgDeep,
+    surfaceContainerLow = NightTokens.card,
+    surfaceContainer = NightTokens.surface,
+    surfaceContainerHigh = NightTokens.surfaceHi,
+    surfaceContainerHighest = Color(0xFF1E2635),
+)
+
 /**
  * 播放页固定深色，用同一个种子色生成彩度更高的 Vibrant 配色。
  * [seed] 默认是当前种子色；歌词分享页传打开那一刻的种子色，切歌后配色不跟着变。
@@ -164,6 +206,15 @@ internal fun appColorScheme(seed: Color, dark: Boolean, appearance: Appearance):
 @Composable
 fun PlayerTheme(seed: Color = LocalSeedColor.current, content: @Composable () -> Unit) {
     val appearance = LocalAppearance.current
+    if (appearance.nightStyle) {
+        MaterialExpressiveTheme(
+            colorScheme = animated(NightColorScheme, appearance.reduceMotion),
+            motionScheme = if (appearance.reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
+            typography = AppTypography,
+            shapes = AppShapes,
+        ) { OnSurfaceContent(content) }
+        return
+    }
     val scheme = rememberDynamicColorScheme(
         seedColor = seed,
         isDark = true,

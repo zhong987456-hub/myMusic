@@ -28,6 +28,23 @@ enum class SchemeStyle(val label: String, val palette: PaletteStyle) {
     Fidelity("保真", PaletteStyle.Fidelity),
 }
 
+/** 界面风格：日间是归弦原 UI；夜间是深空底 + 荧光青柠的「森夜」风，开启时覆盖配色来源与深浅设置。 */
+enum class UiStyle(val label: String) {
+    Day("日间 · 归弦"),
+    Night("夜间 · 森夜"),
+}
+
+/** 底部导航选中动画样式；减少动效开启时一律不播。 */
+enum class NavAnimStyle(val label: String) {
+    None("无"),
+    Jelly("果冻"),
+    Firefly("萤火"),
+    Note("音符"),
+    Comet("彗星"),
+    Plane("纸飞机"),
+    StringLight("弦光"),
+}
+
 enum class BlurMode(val label: String) {
     Auto("自动"),
     On("开"),
@@ -85,9 +102,13 @@ data class Appearance(
     val blur: BlurMode = BlurMode.Auto,
     val reduceMotion: Boolean = false,
     val hapticStrength: HapticStrength = HapticStrength.Standard,
+    val uiStyle: UiStyle = UiStyle.Day,
+    val navAnim: NavAnimStyle = NavAnimStyle.Jelly,
     val lastSeed: Int = 0,
 ) {
-    fun isDark(system: Boolean): Boolean = when (theme) {
+    val nightStyle: Boolean get() = uiStyle == UiStyle.Night
+
+    fun isDark(system: Boolean): Boolean = if (nightStyle) true else when (theme) {
         "dark" -> true
         "light" -> false
         else -> system

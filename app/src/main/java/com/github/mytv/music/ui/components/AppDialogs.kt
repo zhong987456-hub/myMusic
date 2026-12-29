@@ -25,9 +25,12 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.PopupProperties
+import com.github.mytv.music.ui.theme.LocalNightStyle
+import com.github.mytv.music.ui.theme.NightTokens
 
 /** Dialog / Popup 是独立窗口，主窗口根节点的点按检测覆盖不到，统一在各自内容容器上补一层。 */
 @Composable
@@ -39,8 +42,8 @@ fun AppAlertDialog(
     icon: (@Composable () -> Unit)? = null,
     title: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
-    shape: Shape = AlertDialogDefaults.shape,
-    containerColor: Color = AlertDialogDefaults.containerColor,
+    shape: Shape? = null,
+    containerColor: Color = Color.Unspecified,
     iconContentColor: Color = AlertDialogDefaults.iconContentColor,
     titleContentColor: Color = AlertDialogDefaults.titleContentColor,
     textContentColor: Color = AlertDialogDefaults.textContentColor,
@@ -55,8 +58,13 @@ fun AppAlertDialog(
         icon = icon,
         title = title,
         text = text,
-        shape = shape,
-        containerColor = containerColor,
+        // 夜间风格：深橄榄面 + 28dp 大圆角；日间保持 M3 默认
+        shape = shape ?: if (LocalNightStyle.current) RoundedCornerShape(28.dp) else AlertDialogDefaults.shape,
+        containerColor = when {
+            containerColor != Color.Unspecified -> containerColor
+            LocalNightStyle.current -> NightTokens.olive
+            else -> AlertDialogDefaults.containerColor
+        },
         iconContentColor = iconContentColor,
         titleContentColor = titleContentColor,
         textContentColor = textContentColor,
@@ -90,8 +98,8 @@ fun AppDropdownMenu(
     scrollState: ScrollState = rememberScrollState(),
     // 和 Material3 DropdownMenu 的默认保持一致：可聚焦的弹窗窗口才能收到遥控器方向键和确认键
     properties: PopupProperties = PopupProperties(focusable = true),
-    shape: Shape = MenuDefaults.shape,
-    containerColor: Color = MenuDefaults.containerColor,
+    shape: Shape? = null,
+    containerColor: Color = Color.Unspecified,
     tonalElevation: Dp = MenuDefaults.TonalElevation,
     shadowElevation: Dp = MenuDefaults.ShadowElevation,
     border: BorderStroke? = null,
@@ -124,8 +132,12 @@ fun AppDropdownMenu(
         offset = offset,
         scrollState = scrollState,
         properties = properties,
-        shape = shape,
-        containerColor = containerColor,
+        shape = shape ?: if (LocalNightStyle.current) RoundedCornerShape(20.dp) else MenuDefaults.shape,
+        containerColor = when {
+            containerColor != Color.Unspecified -> containerColor
+            LocalNightStyle.current -> NightTokens.olive
+            else -> MenuDefaults.containerColor
+        },
         tonalElevation = tonalElevation,
         shadowElevation = shadowElevation,
         border = border,

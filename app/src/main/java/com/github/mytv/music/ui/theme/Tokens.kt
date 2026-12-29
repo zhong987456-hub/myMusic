@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -64,6 +65,29 @@ val NavSelectedContent = Color(0xFFFFF3D6)
 
 /** 琥珀播放键上的图标色（深棕）。 */
 val BrandAmberContent = Color(0xFF33270A)
+
+/**
+ * 夜间「森夜」风格令牌：深空底 + 荧光青柠强调 + 深橄榄弹层面。
+ * 只借鉴配色与形态，不含任何第三方素材；日间风格完全不用这组色。
+ */
+object NightTokens {
+    val bg = Color(0xFF0A0D12)
+    val bgDeep = Color(0xFF07090D)
+    val surface = Color(0xFF12161F)
+    val surfaceHi = Color(0xFF171D29)
+    val card = Color(0xFF10151E)
+    val olive = Color(0xFF2B3324)
+    val text = Color(0xFFF1F5E9)
+    val textSecondary = Color(0xFF9AA3B4)
+    val textWeak = Color(0xFF66707F)
+    val lime = Color(0xFFD8FF4F)
+    val limeDeep = Color(0xFFA9D629)
+    val onLime = Color(0xFF1A2405)
+    val onOlive = Color(0xFFE6F2C8)
+}
+
+/** 当前是否夜间风格；导航、弹层等少数组件读它切换颜色，业务屏只靠主题配色。 */
+val LocalNightStyle = staticCompositionLocalOf { false }
 
 /**
  * 压图遮罩：所有封面上的文字共用这一层——底部深色渐变（透明 → 黑 0.82）+ 白字，

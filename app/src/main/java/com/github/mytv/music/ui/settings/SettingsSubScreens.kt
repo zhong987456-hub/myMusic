@@ -228,6 +228,40 @@ fun AppearanceSettingsScreen(
     val groupWidth = Modifier.widthIn(max = 480.dp).fillMaxWidth()
     SettingsPage(SettingsSection.Appearance, embedded, onBack) {
         item(key = "preview", contentType = "appearancePreview") { AppearancePreview(state, actions) }
+        item(key = "uiStyleHead", contentType = "sectionHeader") { SectionLabel("界面风格") }
+        item(key = "uiStyle", contentType = "toggleGroup") {
+            ConnectedToggleGroup(
+                options = com.github.mytv.music.ui.theme.UiStyle.entries,
+                selected = appearance.uiStyle,
+                onSelect = { actions.setUiStyle(it) },
+                label = { it.label },
+                modifier = groupWidth,
+                icon = {
+                    when (it) {
+                        com.github.mytv.music.ui.theme.UiStyle.Day -> Icons.Filled.LightMode
+                        com.github.mytv.music.ui.theme.UiStyle.Night -> Icons.Filled.DarkMode
+                    }
+                },
+            )
+        }
+        item(key = "uiStyleNote", contentType = "note") {
+            SettingsNote("日间是归弦原界面；夜间「森夜」是深空底加荧光青柠的整套配色，开启时覆盖下面的主题与配色来源，关掉恢复原设置。切换立即生效。")
+        }
+        item(key = "navAnimHead", contentType = "sectionHeader") { SectionLabel("导航动画") }
+        item(key = "navAnim", contentType = "navAnimOptions") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.github.mytv.music.ui.theme.NavAnimStyle.entries.forEach { style ->
+                        MusicChip(
+                            text = style.label,
+                            selected = style == appearance.navAnim,
+                            description = "导航动画：${style.label}",
+                        ) { actions.setNavAnim(style) }
+                    }
+                }
+                SettingsNote("底部导航选中项的跳跃动画；开启「减少动画」时不播放。")
+            }
+        }
         item(key = "layoutHead", contentType = "sectionHeader") { SectionLabel("布局模式") }
         item(key = "layout", contentType = "layoutOptions") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
