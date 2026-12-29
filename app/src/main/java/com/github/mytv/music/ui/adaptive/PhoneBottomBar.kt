@@ -2,7 +2,6 @@ package com.github.mytv.music.ui.adaptive
 
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.width
@@ -239,15 +238,6 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, 
     val night = LocalNightStyle.current
     // 点按计数：点已选中项也触发一次大跳跃，不只靠切换瞬间
     var clickPulse by remember(tab.route) { mutableIntStateOf(0) }
-    val pill by animateColorAsState(
-        targetValue = when {
-            !selected -> Color.Transparent
-            night -> NightTokens.lime
-            else -> NavSelectedContainer
-        },
-        animationSpec = tween(220),
-        label = "navPill",
-    )
     val labelColor = when {
         selected && night -> NightTokens.lime
         selected -> MaterialTheme.colorScheme.onSurface
@@ -270,15 +260,9 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        // 选中底色与动画图层分离：动画画布需要 64×44dp 的空间向胶囊上方跃起，
-        // 不能被 54×30dp 的胶囊尺寸压缩，否则只剩一块静态色块。
+        // 参考 DockNavView：整条导航胶囊统一承载背景，选中项不再铺同色药丸；
+        // 动画图形和脚下光环在独立画布中浮起，避免与选中底色融为一块。
         Box(Modifier.size(64.dp, 44.dp), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .width(54.dp)
-                    .height(30.dp)
-                    .background(pill, RoundedCornerShape(percent = 50)),
-            )
             NavAnimatedIcon(tab, selected, clickPulse)
         }
         Text(
@@ -455,7 +439,7 @@ internal fun NavAnimatedIcon(
     val style = styleOverride ?: appearance.navAnim
     val animate = selected && !appearance.reduceMotion && style != NavAnimStyle.None
     val night = LocalNightStyle.current
-    val glow = if (night) NightTokens.onLime else BrandAmber
+    val glow = if (night) NightTokens.lime else BrandAmber
 
     // 选中/重复点按时做一次较大的弹跳；平时保留轻柔的待机起伏。
     val progress = remember(tab.route, style) { Animatable(0f) }
