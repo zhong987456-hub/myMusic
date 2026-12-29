@@ -2,6 +2,8 @@ package com.github.mytv.music.data.lx
 
 import android.content.Context
 import com.github.mytv.music.AppLog
+import com.github.mytv.music.data.GithubMirrors
+import com.github.mytv.music.data.SettingsStore
 import com.github.mytv.music.data.Song
 import com.github.mytv.music.data.native.AudioQuality
 import com.github.mytv.music.data.native.HttpStreamMeter
@@ -20,6 +22,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -170,19 +173,45 @@ object LxSources : LxPlayback {
             .apply()
     }
 
-    /** 拉 Lxapi.json（时间戳 + no-cache 绕过缓存，每次启动拿最新）；键名兼容 Lxurl / LxUurl。 */
-    private suspend fun fetchBuiltinList(): List<Pair<String, String>> = withContext(Dispatchers.IO) {
-        val text = client.newCall(
-            Request.Builder()
-                .url("$BUILTIN_LIST_URL?t=${System.currentTimeMillis()}")
-                .header("Accept", "application/json,*/*")
-                .header("Cache-Control", "no-cache")
-                .build(),
-        ).execute().use { response ->
-            if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code}")
-            response.body.string()
+    /**
+     * 拉 Lxapi.json（时间戳 + no-cache 绕过缓存，每次启动拿最新）；键名兼容 Lxurl / LxUurl。
+     * 与检查更新同一套 GitHub 镜像路由：先刷新镜像清单，按用户在设置里选的镜像线路
+     * （[GithubMirrors.candidates]，钉住的排最前、其余按镜像→直连→慢镜像→raw 顺序兜底）
+     * 依次尝试，某条线路失败或返回的不是有效列表就换下一条，直连也在候选里作兜底。
+     */
+    private suspend fun fetchBuiltinList(): List<Pair<String, String>> {
+        val context = appContext ?: throw IllegalStateException("尚未 attach")
+        GithubMirrors.refreshListIfStale(context)
+        val selected = runCatching { SettingsStore(context).state.first().githubMirror }
+            .getOrNull() ?: com.github.mytv.music.data.GithubMirror.Auto
+        val target = "$BUILTIN_LIST_URL?t=${System.currentTimeMillis()}"
+        var lastError: Exception? = null
+        for (route in GithubMirrors.candidates(context, target, selected)) {
+            val url = route.urlFor(target) ?: continue
+            try {
+                val text = withContext(Dispatchers.IO) {
+                    client.newCall(
+                        Request.Builder()
+                            .url(url)
+                            .header("Accept", "application/json,*/*")
+                            .header("Cache-Control", "no-cache")
+                            .build(),
+                    ).execute().use { response ->
+                        if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code}")
+                        response.body.string()
+                    }
+                }
+                val entries = parseBuiltinList(text)
+                if (entries.isNotEmpty()) return entries
+                lastError = IllegalStateException("镜像 ${route.label} 返回的不是有效音源列表")
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                lastError = error
+                AppLog.w("LxSources", "内置音源列表经 ${route.label} 拉取失败，换下一条线路：${error.readableMessage()}")
+            }
         }
-        parseBuiltinList(text)
+        throw lastError ?: IllegalStateException("没有可用的镜像线路")
     }
 
     private fun parseBuiltinList(text: String): List<Pair<String, String>> {
