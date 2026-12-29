@@ -154,8 +154,7 @@ private val PillPadding = 8.dp
 private fun navItemColors(): NavigationItemColors = ShortNavigationBarItemDefaults.colors(
     selectedIconColor = NavSelectedContent,
     // 标签在药丸下方、压在容器色上，用 onSurface（加粗区分），米白会看不见；图标在深棕药丸上用米白
-    selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
-    selectedTextColorStartIconPosition = NavSelectedContent,
+    selectedTextColor = MaterialTheme.colorScheme.onSurface,
     selectedIndicatorColor = NavSelectedContainer,
     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
