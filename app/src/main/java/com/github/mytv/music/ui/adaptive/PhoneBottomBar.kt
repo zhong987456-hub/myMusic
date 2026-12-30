@@ -67,7 +67,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Offset
@@ -587,7 +586,7 @@ internal fun NavAnimatedIcon(
                             lineTo(cx + catRadius * 0.08f, cy - catRadius * 0.78f)
                             close()
                         }
-                        rotate(1.5f * hop, pivot = Offset(cx, cy)) {
+                        
                             drawPath(leftEar, glow)
                             drawPath(rightEar, glow)
                             drawCircle(glow, catRadius, Offset(cx, cy))
@@ -600,7 +599,7 @@ internal fun NavAnimatedIcon(
                             drawLine(glow, Offset(cx + catRadius * 0.75f, cy), Offset(cx + catRadius * 1.55f, cy - catRadius * 0.05f), strokeWidth = whiskerWidth)
                             drawLine(glow, Offset(cx - catRadius * 1.5f, cy + catRadius * 0.35f), Offset(cx - catRadius * 0.75f, cy + catRadius * 0.25f), strokeWidth = whiskerWidth)
                             drawLine(glow, Offset(cx + catRadius * 0.75f, cy + catRadius * 0.25f), Offset(cx + catRadius * 1.5f, cy + catRadius * 0.35f), strokeWidth = whiskerWidth)
-                        }
+                        
                     }
                     NavAnimStyle.Firefly -> {
                         // 闪猫原版 DockNavView.drawFirefly：双翼、柔光身体、渐变核心与两颗尾部光点。
@@ -616,13 +615,12 @@ internal fun NavAnimatedIcon(
                         )
                         drawCircle(outer, radius = dp(13f), center = Offset(cx, cy))
                         val wingColor = Color.White.copy(alpha = 0x70 / 255f)
-                        val wingAngle = 30f + 26f * hop
-                        rotate(wingAngle, pivot = Offset(cx, cy - dp(3f))) {
+                        
                             drawOval(wingColor, Offset(cx - dp(8f), cy - dp(11f)), Size(dp(10f), dp(10f)))
-                        }
-                        rotate(-wingAngle, pivot = Offset(cx, cy - dp(3f))) {
+                        
+                        
                             drawOval(wingColor, Offset(cx - dp(2f), cy - dp(11f)), Size(dp(10f), dp(10f)))
-                        }
+                        
                         val coreBrush = androidx.compose.ui.graphics.Brush.radialGradient(
                             colors = listOf(Color.White, glow, glow.copy(alpha = 0.78f)),
                             center = Offset(cx - dp(1.2f), cy - dp(1.4f)),
@@ -684,7 +682,7 @@ internal fun NavAnimatedIcon(
                     NavAnimStyle.Plane -> {
                         // 闪猫原版 DockNavView.drawPlane：三段尾迹、双翼分色机身和中轴描线。
                         val dp = { value: Float -> value.dp.toPx() }
-                        rotate(6f * 1.15f * hop, pivot = Offset(cx, cy)) {
+                        
                             val trailColor = glow.copy(alpha = 0x5A / 255f)
                             for (i in 1..3) {
                                 val left = -dp(10f) - i * dp(5.2f)
@@ -722,7 +720,7 @@ internal fun NavAnimatedIcon(
                                 Offset(cx - dp(4f), cy),
                                 strokeWidth = dp(0.8f),
                             )
-                        }
+                        
                     }
                     NavAnimStyle.Comet -> {
                         // 闪猫原版 DockNavView.drawComet：三层渐隐彗尾、白色彗核和高光。
@@ -751,20 +749,13 @@ internal fun NavAnimatedIcon(
                     NavAnimStyle.Note -> {
                         // 闪猫原版 DockNavView.drawNote：倾斜的椭圆音符头、长音杆与弧形旗帜。
                         val dp = { value: Float -> value.dp.toPx() }
-                        rotate(
-                            degrees = 6f * hop,
-                            pivot = Offset(cx, cy),
-                        ) {
-                            androidx.compose.ui.graphics.drawscope.rotate(
-                                degrees = -22f,
-                                pivot = Offset(cx + dp(3.6f), cy - dp(2.2f)),
-                            ) {
-                                drawOval(
+                        
+                            drawOval(
                                     glow,
                                     topLeft = Offset(cx - dp(6.2f), cy + dp(1.6f)),
                                     size = Size(dp(5.8f), dp(4.8f)),
                                 )
-                            }
+                            
                             val noteStroke = Stroke(width = dp(1.7f), cap = StrokeCap.Round)
                             drawLine(
                                 glow,
@@ -782,7 +773,7 @@ internal fun NavAnimatedIcon(
                                 )
                             }
                             drawPath(flag, glow, style = noteStroke)
-                        }
+                        
                     }
                     NavAnimStyle.None -> Unit
                 }
