@@ -343,7 +343,7 @@ class FivesingProvider : BaseNativeProvider(FIVESING_INFO) {
         return CollectionResult(playlist, parseSongsFromHtml(page))
     }
 
-    private fun parseSongsFromHtml(content: String): List<Song> {
+    internal fun parseSongsFromHtml(content: String): List<Song> {
         val blocks = Regex("""<li class="p_rel">([\s\S]*?)</li>""").findAll(content).toList()
         if (blocks.isEmpty()) return emptyList()
         val result = mutableListOf<Song>()
