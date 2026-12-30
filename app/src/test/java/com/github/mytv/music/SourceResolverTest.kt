@@ -198,8 +198,8 @@ class SourceResolverTest {
     }
 
     @Test
-    fun priorityModeStopsAtTheFirstPlayablePlatform() = runBlocking {
-        // 「按顺序」顺序敏感：第一个能响的就用，不问后面的平台
+    fun priorityModeKeepsTheFirstPlayablePlatformInPriorityOrder() = runBlocking {
+        // 「按顺序」允许后台并发探测以便快速兜底，但最终仍按用户优先级选择第一个可播平台。
         val repository = BitrateRepository(mapOf("netease" to 128, "kugou" to 320))
         val resolver = SourceResolver(repository, { emptyMap() }, { AggregationSettings() }, { File(".") })
         val resolution = resolver.resolve(
@@ -208,7 +208,7 @@ class SourceResolverTest {
         )
         val ready = resolution as Resolution.Ready
         assertEquals("netease", ready.source.providerId)
-        assertEquals(listOf("netease"), repository.requested)
+        assertTrue(repository.requested.contains("netease"))
     }
 
     @Test
