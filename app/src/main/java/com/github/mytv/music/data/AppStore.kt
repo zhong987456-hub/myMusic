@@ -46,6 +46,7 @@ import com.github.mytv.music.data.subsonic.SubsonicTrackEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -488,6 +489,7 @@ class SettingsStore(
     private val sodaSignerTokenKey = stringPreferencesKey("soda_signer_token")
     private val sodaSignerEnabledKey = booleanPreferencesKey("soda_signer_enabled")
     private val aggregationKey = stringPreferencesKey("aggregation")
+    private val sourceDefaultsV2Key = booleanPreferencesKey("source_defaults_v2_migrated")
     private val localMusicKey = stringPreferencesKey("local_music")
     private val dynamicColorKey = booleanPreferencesKey("dynamic_color")
     private val reduceMotionKey = booleanPreferencesKey("reduce_motion")
@@ -624,7 +626,25 @@ class SettingsStore(
         json.decodeFromString<Map<String, Long>>(values[libraryPlaylistLastPlayedKey] ?: "{}")
     }.getOrDefault(emptyMap()).filter { it.key.isNotBlank() && it.value > 0L }
 
-    val state: Flow<AppSettings> = context.dataStore.data.map { values ->
+    val state: Flow<AppSettings> = context.dataStore.data
+        .onStart {
+            // 一次性合并新增默认平台：保留用户已有启用项与排序，不覆盖其余设置。
+            context.dataStore.edit { values ->
+                if (values[sourceDefaultsV2Key] != true) {
+                    val current = runCatching {
+                        json.decodeFromString<AggregationSettings>(values[aggregationKey] ?: "")
+                    }.getOrDefault(AggregationSettings())
+                    val additions = listOf("soda", "qianqian", "bilibili", "fivesing")
+                    val migrated = current.copy(
+                        enabledProviders = (current.enabledProviders + additions).distinct(),
+                        providerPriority = (current.providerPriority + additions).distinct(),
+                    )
+                    values[aggregationKey] = json.encodeToString(migrated)
+                    values[sourceDefaultsV2Key] = true
+                }
+            }
+        }
+        .map { values ->
         AppSettings(
             provider = values[providerKey] ?: "netease",
             chartsSource = values[chartsSourceKey] ?: "",
