@@ -5767,8 +5767,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                             } else {
                                 resolvePlayable(canonicalForSong(song), forDownload = true).resolution as? Resolution.Ready
                             }
-                        }.getOrNull()
-                        val freshUrl = fresh?.url?.takeIf { it.isNotBlank() && it != streamUrl }
+                        }.getOrNull() ?: error("下载地址刷新失败")
+                        val freshUrl = fresh.url.takeIf { it.isNotBlank() && it != streamUrl }
                         if (freshUrl == null) {
                             error("下载失败：${rejected.code} ${rejected.message}，这首歌可能已下架或需要会员")
                         }
