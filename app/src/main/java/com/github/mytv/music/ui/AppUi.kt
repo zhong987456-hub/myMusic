@@ -115,6 +115,7 @@ import com.github.mytv.music.ui.adaptive.DialogAvoidsFold
 import com.github.mytv.music.aggregate.Availability
 import com.github.mytv.music.aggregate.CanonicalTrack
 import com.github.mytv.music.aggregate.PlaybackMode
+import com.github.mytv.music.aggregate.ResolvedStreamOption
 import com.github.mytv.music.aggregate.TrackSource
 import com.github.mytv.music.aggregate.availabilityOf
 import com.github.mytv.music.data.AudioOutputMode
@@ -279,6 +280,7 @@ class MusicActions(private val model: MusicViewModel) {
         model.saveAiSettings(settings)
     internal fun addRecommendation(target: PlaylistRecommendation) = model.addRecommendation(target)
     fun download(song: Song) = model.download(song)
+    fun downloadQuality(option: ResolvedStreamOption, source: TrackSource) = model.downloadQuality(option, source)
     fun saveCover(song: Song) = model.saveCover(song)
     /** 多选批量：把选中歌曲的封面都存进相册。 */
     fun saveCovers(songs: List<Song>) = model.saveCovers(songs)
