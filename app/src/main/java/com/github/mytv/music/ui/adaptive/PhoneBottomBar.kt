@@ -572,28 +572,32 @@ internal fun NavAnimatedIcon(
                         drawPath(tail, glow.copy(alpha = pulse), style = Stroke(width = 1.6f * unit, cap = StrokeCap.Round))
                     }
                     NavAnimStyle.Cat -> {
-                        // 小猫：填充耳朵与脸型，面部细节随待机相位轻微摆动。
-                        val cat = Path().apply {
-                            moveTo(cx - r * 0.78f, cy + r * 0.48f)
-                            lineTo(cx - r * 0.94f, cy - r * 0.88f)
-                            quadraticTo(cx - r * 0.88f, cy - r * 1.02f, cx - r * 0.70f, cy - r * 0.92f)
-                            lineTo(cx - r * 0.18f, cy - r * 0.56f)
-                            quadraticTo(cx, cy - r * 0.64f, cx + r * 0.18f, cy - r * 0.56f)
-                            lineTo(cx + r * 0.70f, cy - r * 0.92f)
-                            quadraticTo(cx + r * 0.92f, cy - r * 1.02f, cx + r * 0.94f, cy - r * 0.88f)
-                            lineTo(cx + r * 0.78f, cy + r * 0.48f)
-                            quadraticTo(cx, cy + r * 1.05f, cx - r * 0.78f, cy + r * 0.48f)
+                        // 闪猫原版 DockNavView.drawCatNav：双三角耳、圆脸、深色双眼和四根胡须。
+                        val catRadius = 6.4.dp.toPx()
+                        val leftEar = Path().apply {
+                            moveTo(cx - catRadius * 0.85f, cy - catRadius * 0.35f)
+                            lineTo(cx - catRadius * 0.62f, cy - catRadius * 1.25f)
+                            lineTo(cx - catRadius * 0.08f, cy - catRadius * 0.78f)
                             close()
                         }
-                        drawPath(cat, glow.copy(alpha = 0.22f), style = Stroke(width = 2.5f * unit))
-                        drawPath(cat, glow, style = Stroke(width = 2.2f * unit, cap = StrokeCap.Round))
-                        drawCircle(glow, r * 0.10f, Offset(cx - r * 0.30f, cy + r * 0.10f))
-                        drawCircle(glow, r * 0.10f, Offset(cx + r * 0.30f, cy + r * 0.10f))
-                        drawCircle(glow, r * 0.07f, Offset(cx, cy + r * 0.34f))
-                        drawLine(glow, Offset(cx, cy + r * 0.38f), Offset(cx - r * 0.15f, cy + r * 0.50f), strokeWidth = unit)
-                        drawLine(glow, Offset(cx, cy + r * 0.38f), Offset(cx + r * 0.15f, cy + r * 0.50f), strokeWidth = unit)
-                        drawCircle(glow.copy(alpha = 0.8f), r * 0.055f, Offset(cx - r * 0.86f, cy + r * 0.25f))
-                        drawCircle(glow.copy(alpha = 0.8f), r * 0.055f, Offset(cx + r * 0.86f, cy + r * 0.25f))
+                        val rightEar = Path().apply {
+                            moveTo(cx + catRadius * 0.85f, cy - catRadius * 0.35f)
+                            lineTo(cx + catRadius * 0.62f, cy - catRadius * 1.25f)
+                            lineTo(cx + catRadius * 0.08f, cy - catRadius * 0.78f)
+                            close()
+                        }
+                        drawPath(leftEar, glow)
+                        drawPath(rightEar, glow)
+                        drawCircle(glow, catRadius, Offset(cx, cy))
+                        val eyeColor = Color(0xFF171A12)
+                        val eyeRadius = 0.85.dp.toPx()
+                        drawCircle(eyeColor, eyeRadius, Offset(cx - catRadius * 0.34f, cy - catRadius * 0.08f))
+                        drawCircle(eyeColor, eyeRadius, Offset(cx + catRadius * 0.34f, cy - catRadius * 0.08f))
+                        val whiskerWidth = 0.9.dp.toPx()
+                        drawLine(glow, Offset(cx - catRadius * 1.55f, cy - catRadius * 0.05f), Offset(cx, cy - catRadius * 0.75f), strokeWidth = whiskerWidth)
+                        drawLine(glow, Offset(cx + catRadius * 0.75f, cy), Offset(cx + catRadius * 1.55f, cy - catRadius * 0.05f), strokeWidth = whiskerWidth)
+                        drawLine(glow, Offset(cx - catRadius * 1.5f, cy + catRadius * 0.35f), Offset(cx - catRadius * 0.75f, cy - catRadius * 0.75f), strokeWidth = whiskerWidth)
+                        drawLine(glow, Offset(cx + catRadius * 0.75f, cy - catRadius * 0.25f), Offset(cx + catRadius * 1.5f, cy + catRadius * 0.35f), strokeWidth = whiskerWidth)
                     }
                     NavAnimStyle.Firefly -> {
                         drawCircle(glow.copy(alpha = 0.18f * pulse), r * 1.30f, Offset(cx, cy))
