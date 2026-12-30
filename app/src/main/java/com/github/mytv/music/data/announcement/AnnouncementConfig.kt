@@ -77,7 +77,8 @@ data class AnnouncementConfig(
                 try {
                     if (connection.responseCode !in 200..299) continue
                     val json = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    return@withContext runCatching { parse(json) }.getOrNull()
+                    val parsed = runCatching { parse(json) }.getOrNull()
+                    if (parsed != null) return@withContext parsed
                 } catch (_: Exception) {
                     // 当前镜像失败或内容无效，继续尝试下一条线路。
                 } finally {
