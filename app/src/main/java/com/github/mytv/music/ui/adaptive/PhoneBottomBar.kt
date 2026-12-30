@@ -860,11 +860,14 @@ internal fun NavAnimatedIcon(
                         // 闪猫原版 DockNavView.drawNote：倾斜的椭圆音符头、长音杆与弧形旗帜。
                         val dp = { value: Float -> value.dp.toPx() }
                         
-                            drawOval(
+                            // 原版音符头单独绕 (-2.2dp, 3.6dp) 旋转 -22°。
+                            rotate(-22f, pivot = Offset(cx - dp(2.2f), cy + dp(3.6f))) {
+                                drawOval(
                                     glow,
                                     topLeft = Offset(cx - dp(6.2f), cy + dp(1.6f)),
                                     size = Size(dp(5.8f), dp(4.8f)),
                                 )
+                            }
                             
                             val noteStroke = Stroke(width = dp(1.7f), cap = StrokeCap.Round)
                             drawLine(
