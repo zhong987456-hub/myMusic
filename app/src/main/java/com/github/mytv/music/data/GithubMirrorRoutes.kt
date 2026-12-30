@@ -199,14 +199,17 @@ object GithubMirrors {
      * 非 GitHub Raw 地址原样返回，调用方可据此决定是否需要镜像路由。
      */
     fun canonicalRawUrl(url: String): String? {
-        val marker = "raw.githubusercontent.com/"
-        val index = url.indexOf(marker)
-        if (index < 0) return null
-        val prefix = url.substring(0, index)
-        if (!prefix.startsWith("https://")) return null
-        val suffix = url.substring(index + marker.length)
-        if (suffix.isBlank()) return null
-        return "https://$marker$suffix"
+        val value = url.trim()
+        val rawPrefix = "https://raw.githubusercontent.com/"
+        if (value.startsWith(rawPrefix)) return value.takeIf { it.length > rawPrefix.length }
+
+        // 只识别明确以 raw.githubusercontent.com 为目标的常见代理形式：
+        // https://proxy.example/raw.githubusercontent.com/...
+        // https://proxy.example/https://raw.githubusercontent.com/...
+        val match = Regex("^https://[^/]+/(?:https://)?raw\\.githubusercontent\\.com/(.+)$")
+            .matchEntire(value) ?: return null
+        val path = match.groupValues[1]
+        return path.takeIf { it.isNotBlank() }?.let { rawPrefix + it }
     }
 
     /**
