@@ -572,18 +572,33 @@ internal fun NavAnimatedIcon(
                         val dp = { value: Float -> value.dp.toPx() }
                         val fishRadius = dp(9.2f)
                         val outline = Path().apply {
+                            // 按 DockNavView.drawFish 的原始 tailPath 逐段还原。
                             moveTo(cx - fishRadius * 0.78f, cy - fishRadius * 0.34f)
                             lineTo(cx - fishRadius * 0.54f, cy - fishRadius * 1.14f)
                             lineTo(cx - fishRadius * 0.10f, cy - fishRadius * 0.78f)
                             cubicTo(
                                 cx - fishRadius * 0.04f, cy - fishRadius * 0.84f,
-                                cx - fishRadius * 0.04f, cy + fishRadius * 0.04f,
+                                cx + fishRadius * 0.04f, cy - fishRadius * 0.84f,
                                 cx + fishRadius * 0.10f, cy - fishRadius * 0.78f,
                             )
                             lineTo(cx + fishRadius * 0.54f, cy - fishRadius * 1.14f)
                             lineTo(cx + fishRadius * 0.78f, cy - fishRadius * 0.34f)
-                            cubicTo(cx + fishRadius, cy - fishRadius * 0.02f, cx + fishRadius * 0.90f, cy + fishRadius * 0.70f, cx, cy + fishRadius * 0.84f)
-                            cubicTo(cx - fishRadius * 0.90f, cy + fishRadius * 0.70f, cx - fishRadius, cy - fishRadius * 0.02f, cx - fishRadius * 0.78f, cy - fishRadius * 0.34f)
+                            cubicTo(
+                                cx + fishRadius,
+                                cy - fishRadius * 0.02f,
+                                cx + fishRadius * 0.90f,
+                                cy + fishRadius * 0.70f,
+                                cx,
+                                cy + fishRadius * 0.84f,
+                            )
+                            cubicTo(
+                                cx - fishRadius * 0.90f,
+                                cy + fishRadius * 0.70f,
+                                cx - fishRadius,
+                                cy - fishRadius * 0.02f,
+                                cx - fishRadius * 0.78f,
+                                cy - fishRadius * 0.34f,
+                            )
                             close()
                         }
                         drawPath(outline, glow.copy(alpha = 0x22 / 255f), style = Stroke(width = dp(4.4f), cap = StrokeCap.Round))
