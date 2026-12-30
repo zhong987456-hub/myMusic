@@ -537,6 +537,10 @@ internal fun NavAnimatedIcon(
     } else {
         3f * sin(phase.value * 2f * PI).toFloat()
     }
+    // 原版 onDraw 传给萤火/音符的 p5：飞行取 flight，停稳取 idlePhase，
+    // 再统一计算 sin(phase * 2π * 3.4)，不是水母专用的 0.34 振幅。
+    val dockDynamicPhase = if (dockFlight < 1f) dockFlight else phase.value
+    val dockDynamic = sin(dockDynamicPhase * 2f * PI * 3.4f).toFloat()
     val iconTint = when {
         selected && night -> NightTokens.lime
         selected -> NavSelectedContent
@@ -554,7 +558,7 @@ internal fun NavAnimatedIcon(
                             NavAnimStyle.StringLight -> 4.5f * hop
                             NavAnimStyle.Cat -> dockRotation * 0.25f * directionOverride
                             NavAnimStyle.Plane -> dockRotation * 1.15f
-                            NavAnimStyle.Note -> 6f * hop
+                            NavAnimStyle.Note -> 0.3f * dockRotation * dockDynamic
                             else -> 0f
                         }
                         scaleX = when (style) {
@@ -692,7 +696,7 @@ internal fun NavAnimatedIcon(
                         val wingColor = Color(0x70FFFFFF)
                         // 原版 drawFirefly：两片翅膀分别绕 (0,-3dp) 反向摆动，
                         // 摆角为 30 + 26 * p5；整只萤火虫再按 faceDir 水平镜像。
-                        val wingAngle = 30f + 26f * jellyWobble
+                        val wingAngle = 30f + 26f * dockDynamic
                         val wingPivot = Offset(cx, cy - dp(3f))
                         rotate(wingAngle, pivot = wingPivot) {
                             drawOval(
@@ -811,7 +815,7 @@ internal fun NavAnimatedIcon(
                     }
                     NavAnimStyle.Comet -> {
                         // 闪猫原版 DockNavView.drawComet：三层渐隐彗尾、白色彗核和高光。
-                        val direction = 1f
+                        val direction = directionOverride.toFloat()
                         val dp = { value: Float -> value.dp.toPx() }
                         for (i in 3 downTo 1) {
                             val alpha = (0x22 + (3 - i) * 0x1A) / 255f
