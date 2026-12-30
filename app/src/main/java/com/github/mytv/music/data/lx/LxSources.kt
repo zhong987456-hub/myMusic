@@ -324,10 +324,9 @@ object LxSources : LxPlayback {
     }
 
     /**
-     * 脚本之间并发抢跑：第一个脚本先起跑，超过 [HEDGE_DELAY_MS] 还没结果就把下一个也放出去，
-     * 谁先给出地址用谁。之前的串行写法是一个脚本失败/超时之后才轮到下一个，几个卡住的脚本
-     * 就能把一首歌拖到 30 秒。脚本顺序只作优先级：正常情况下第一个脚本快，行为不变。
-     * 同一个脚本内的多首平台变体仍按顺序试——一个脚本只有一份 JS 运行时。
+     * 不同脚本使用独立运行时，直接同时检测，谁先返回有效播放地址就先采用谁。
+     * 之前按 1.5 秒逐个放行，音源数量多时会白白增加等待；同一脚本的多个平台变体
+     * 仍保持顺序尝试，避免并发调用同一个 JS 运行时。
      */
     private suspend fun resolveScripts(
         attempts: List<Pair<LxSourceRecord, Song>>,
@@ -336,13 +335,9 @@ object LxSources : LxPlayback {
         val groups = attempts.groupBy { it.first.id }.values.toList()
         val winner = CompletableDeferred<LxPlaybackResult?>()
         val remaining = AtomicInteger(groups.size)
-        val jobs = groups.mapIndexed { index, pairs ->
+        val jobs = groups.map { pairs ->
             async {
                 try {
-                    if (index > 0) {
-                        withTimeoutOrNull(index.toLong() * HEDGE_DELAY_MS) { winner.await() }
-                        if (winner.isCompleted) return@async
-                    }
                     firstPlayable(pairs, quality)?.let { winner.complete(it) }
                 } finally {
                     if (remaining.decrementAndGet() == 0) winner.complete(null)
@@ -377,7 +372,7 @@ object LxSources : LxPlayback {
     }
 
     /** 整轮脚本尝试的总时限：超时让 SourceResolver 继续下一个候选，而不是整首卡住。 */
-    private const val RESOLVE_TIMEOUT_MS = 30_000L
+    private const val RESOLVE_TIMEOUT_MS = 20_000L
 
     private val LOSSLESS_CLAIMS = setOf(AudioQuality.Lossless, AudioQuality.HiRes, AudioQuality.Master)
 
@@ -392,10 +387,8 @@ object LxSources : LxPlayback {
      * 单个脚本尝试的时限：卡住的脚本不能一直占着这一轮，换下一个并发起跑的。
      * 脚本自己发网络请求，正常一首要几秒；给到 15 秒再判超时，太短会把本来能成功的脚本也掐掉。
      */
-    private const val SCRIPT_ATTEMPT_TIMEOUT_MS = 15_000L
+    private const val SCRIPT_ATTEMPT_TIMEOUT_MS = 10_000L
 
-    /** 前一个脚本超过这么久还没结果，就并发起跑下一个。 */
-    private const val HEDGE_DELAY_MS = 1_500L
 
     /** 刚失败的（歌曲, 脚本）组合在这段时间内跳过，预解析重试不用每次重新等超时。 */
     private const val RESOLVE_FAILURE_TTL_MS = 60_000L

@@ -445,8 +445,8 @@ class SourceResolver(
         const val MAX_PARALLEL_PROBES = 5
         const val PRIORITY_PROBE_TIMEOUT_MS = 5_000L
         const val QUALITY_PROBE_TIMEOUT_MS = 5_000L
-        const val CUSTOM_PRIORITY_PROBE_TIMEOUT_MS = 30_000L
-        const val CUSTOM_QUALITY_PROBE_TIMEOUT_MS = 30_000L
+        const val CUSTOM_PRIORITY_PROBE_TIMEOUT_MS = 20_000L
+        const val CUSTOM_QUALITY_PROBE_TIMEOUT_MS = 20_000L
         const val URL_TTL_MS = 3 * 60_000L
         const val NEGATIVE_TTL_MS = 10 * 60_000L
         const val CUSTOM_NEGATIVE_TTL_MS = 60_000L
