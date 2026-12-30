@@ -11,6 +11,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.zIndex
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -29,6 +31,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -209,21 +212,35 @@ private fun FloatingNavBar(
                 .then(if (blur) Modifier.frosted(container.copy(alpha = 0.78f), shape) else Modifier.background(container.copy(alpha = 0.82f), shape))
                 .then(if (light) Modifier.border(1.dp, outline, shape) else Modifier),
         )
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = NavBarHeight)
-                .padding(horizontal = PillPadding)
-                .selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().heightIn(min = NavBarHeight).padding(horizontal = PillPadding),
         ) {
-            tabs.forEach { tab ->
-                NavCapsuleItem(
-                    tab = tab,
-                    selected = selected == tab.route,
-                    onClick = { onSelect(tab.route) },
-                    modifier = Modifier.weight(1f),
-                )
+            val slotWidth = maxWidth / tabs.size.coerceAtLeast(1)
+            val selectedIndex = tabs.indexOfFirst { it.route == selected }.coerceAtLeast(0)
+            val iconX by animateDpAsState(
+                targetValue = slotWidth * selectedIndex + (slotWidth - 64.dp) / 2,
+                animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
+                label = "dockIconTravel",
+            )
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = NavBarHeight).selectableGroup(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                tabs.forEach { tab ->
+                    NavCapsuleItem(
+                        tab = tab,
+                        selected = selected == tab.route,
+                        onClick = { onSelect(tab.route) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            // 单一共享动画图标：切换入口时从上次停留位置滑到新位置，图形和光晕一起移动。
+            Box(
+                Modifier.offset(x = iconX, y = 0.dp).size(64.dp, 44.dp).zIndex(2f),
+                contentAlignment = Alignment.Center,
+            ) {
+                NavAnimatedIcon(tabs[selectedIndex], selected = true, clickPulse = selectedIndex)
             }
         }
     }
@@ -260,11 +277,8 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        // 参考 DockNavView：整条导航胶囊统一承载背景，选中项不再铺同色药丸；
-        // 动画图形和脚下光环在独立画布中浮起，避免与选中底色融为一块。
-        Box(Modifier.size(64.dp, 44.dp), contentAlignment = Alignment.Center) {
-            NavAnimatedIcon(tab, selected, clickPulse)
-        }
+        // 图标由 FloatingNavBar 中的共享动画层统一绘制，此处保留等高占位。
+        Box(Modifier.size(64.dp, 44.dp), contentAlignment = Alignment.Center) { }
         Text(
             tab.label,
             maxLines = 1,
@@ -477,11 +491,16 @@ internal fun NavAnimatedIcon(
                 val r = 10f * unit
                 val pulse = 0.55f + 0.45f * sin(phase.value * PI).toFloat()
 
-                // 参考包中选中图形脚下的椭圆光影。
-                drawOval(
-                    glow.copy(alpha = 0.16f * pulse),
-                    topLeft = Offset(cx - r * 1.25f, cy + r * 1.05f),
-                    size = Size(r * 2.5f, r * 0.48f),
+                // 整个图标外沿的柔和光晕（不是脚下椭圆）；随共享图标一起移动、呼吸和变色。
+                val haloRadius = r * 1.85f
+                drawCircle(
+                    brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                        colors = listOf(glow.copy(alpha = 0.34f * pulse), glow.copy(alpha = 0.13f * pulse), Color.Transparent),
+                        center = Offset(cx, cy),
+                        radius = haloRadius,
+                    ),
+                    radius = haloRadius,
+                    center = Offset(cx, cy),
                 )
 
                 val stroke = Stroke(width = 2.0f * unit, cap = StrokeCap.Round)
