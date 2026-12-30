@@ -59,4 +59,20 @@ class MiguCopyrightTest {
         assertEquals("ZHU", song.artist)
         assertEquals(223, song.duration)
     }
+    @Test
+    fun h5ListenResponseSupportsPlainAndEncryptedJson() {
+        val json = """{"code":"000000","data":{"url":"https://cdn.example/song.mp3","audioFormatType":"HQ"}}"""
+        assertEquals(json, decodeMiguListenBody(json.toByteArray(Charsets.UTF_8)))
+
+        val key = "Jk8qzuePiJ1qE3mDYhLQ3T73DtDoAhLP".toByteArray(Charsets.UTF_8)
+        val seed = 37
+        val plain = json.toByteArray(Charsets.UTF_8)
+        val encrypted = byteArrayOf(0xab.toByte(), 0xcd.toByte(), 0x01, seed.toByte()) +
+            ByteArray(plain.size) { index ->
+                ((plain[index].toInt() and 0xff) - seed + (key[index % key.size].toInt() and 0xff)).toByte()
+            }
+
+        assertEquals(json, decodeMiguListenBody(encrypted))
+    }
+
 }
