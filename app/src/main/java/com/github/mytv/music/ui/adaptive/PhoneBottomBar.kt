@@ -650,8 +650,8 @@ internal fun NavAnimatedIcon(
                         val fin = Path().apply {
                             moveTo(cx + fishRadius * 0.75f, cy + fishRadius * 0.52f)
                             cubicTo(
-                                cx + fishRadius * 1.34f, cy + fishRadius * 0.46f + dp(1.2f) * hop,
-                                cx + fishRadius * 1.30f, cy + fishRadius * 0.12f + dp(1.2f) * hop,
+                                cx + fishRadius * 1.34f, cy + fishRadius * 0.46f + dp(1.2f) * dockDynamic,
+                                cx + fishRadius * 1.30f, cy + fishRadius * 0.12f + dp(1.2f) * dockDynamic,
                                 cx + fishRadius * 0.96f, cy + fishRadius * 0.48f,
                             )
                         }
