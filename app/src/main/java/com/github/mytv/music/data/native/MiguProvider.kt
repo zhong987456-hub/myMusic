@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.JsonArray
@@ -1085,19 +1086,21 @@ class MiguProvider : BaseNativeProvider(MIGU_INFO) {
         }
         val url = "$MIGU_H5_LISTEN_URL?${encodeParams(query)}"
         val response = try {
-            NativeHttp.getResponse(
-                url,
-                headers = mapOf(
-                    "Content-Type" to "application/json;charset=UTF-8",
-                    "birth" to "h5page",
-                    "signature" to "1",
-                    "Referer" to "https://h5.nf.migu.cn/",
-                    "Origin" to "https://h5.nf.migu.cn",
-                ),
-                cookie = cookie,
-                userAgent = ANDROID_UA,
-                binary = true,
-            )
+            withTimeoutOrNull(MIGU_H5_TIMEOUT_MS) {
+                NativeHttp.getResponse(
+                    url,
+                    headers = mapOf(
+                        "Content-Type" to "application/json;charset=UTF-8",
+                        "birth" to "h5page",
+                        "signature" to "1",
+                        "Referer" to "https://h5.nf.migu.cn/",
+                        "Origin" to "https://h5.nf.migu.cn",
+                    ),
+                    cookie = cookie,
+                    userAgent = ANDROID_UA,
+                    binary = true,
+                )
+            } ?: return null
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -1287,6 +1290,7 @@ class MiguProvider : BaseNativeProvider(MIGU_INFO) {
         const val ALBUM_SONGS_URL = "https://app.c.nf.migu.cn/MIGUM2.0/v1.0/content/queryAlbumSong"
         const val LISTEN_URL = "https://app.c.nf.migu.cn/MIGUM2.0/v2.0/content/listen-url"
         const val MIGU_H5_LISTEN_URL = "https://c.musicapp.migu.cn/strategy/listen-url/h5/v2.4"
+        const val MIGU_H5_TIMEOUT_MS = 3_000L
         const val LISTEN_FREELY_TAB_URL = "https://app.c.nf.migu.cn/bmw/page/view/listen-freely/v1.0"
         const val LISTEN_FREELY_SONG_URL = "https://app.c.nf.migu.cn/resource-dataloader/recommend/listen-freely/v2.0"
         const val TOP_LIST_SONGS_API = "https://app.c.nf.migu.cn/bmw/rank/rank-info/v1.0"
