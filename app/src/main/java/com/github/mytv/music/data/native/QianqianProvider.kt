@@ -54,9 +54,9 @@ class QianqianProvider : BaseNativeProvider(QIANQIAN_INFO) {
             sendCookie = false,
         )
         val root = json.decodeFromString<QianqianSearchResponse>(body)
-        return root.data.typeTrack.mapNotNull { item ->
-            if (item.isVip != 0) null else searchSongOf(item)
-        }
+        // VIP 标记不能在搜索阶段过滤：已登录会员需要能看见并播放这些歌曲；
+        // 免费账号则由 tracklink 返回试听地址，再由统一的整曲策略决定是否允许播放/下载。
+        return root.data.typeTrack.map(::searchSongOf)
     }
 
     override suspend fun parseSong(cookie: String, link: String): Song {
@@ -403,6 +403,7 @@ class QianqianProvider : BaseNativeProvider(QIANQIAN_INFO) {
             album = item.albumTitle,
             albumId = albumId,
             duration = item.duration,
+            isVip = item.isVip != 0,
             size = size,
             bitrate = bitrate,
             source = SOURCE,
