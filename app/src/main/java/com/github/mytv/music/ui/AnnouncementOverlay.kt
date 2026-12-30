@@ -69,6 +69,8 @@ fun AnnouncementOverlay(
         if (config.forceExit) onExitApp() else visible = false
     }
 
+    val imageDialogHeight = (config.imageHeightDp + 112).coerceAtLeast(232)
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -85,7 +87,7 @@ fun AnnouncementOverlay(
             modifier = Modifier
                 .widthIn(max = 340.dp)
                 .fillMaxWidth(0.92f)
-                .height(if (config.imageMode) (config.imageSizeDp + 112).coerceAtLeast(232).dp else 460.dp)
+                .height(if (config.imageMode) imageDialogHeight.dp else 460.dp)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -105,7 +107,7 @@ fun AnnouncementOverlay(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     if (!config.forceExit) {
-                        IconButton(onClick = { if (!config.forceExit) visible = false }) {
+                        IconButton(onClick = { visible = false }) {
                             Icon(Icons.Filled.Close, contentDescription = "关闭公告")
                         }
                     }
@@ -120,7 +122,10 @@ fun AnnouncementOverlay(
                             model = config.imageUrl,
                             contentDescription = "公告图片",
                             modifier = Modifier
-                                .size(config.imageSizeDp.dp)
+                                .size(
+                                    width = config.imageWidthDp.dp,
+                                    height = config.imageHeightDp.dp,
+                                )
                                 .clip(RoundedCornerShape(12.dp)),
                             contentScale = ContentScale.Fit,
                         )
