@@ -664,13 +664,40 @@ internal fun NavAnimatedIcon(
                         )
                     }
                     NavAnimStyle.Note -> {
-                        val x = cx + r * 0.28f
-                        val y = cy - r * 0.82f
-                        drawLine(glow, Offset(x, y), Offset(x, y + r * 1.20f), strokeWidth = 2.2f * unit, cap = StrokeCap.Round)
-                        drawLine(glow, Offset(x, y), Offset(x + r * 0.68f, y - r * 0.18f), strokeWidth = 2.2f * unit, cap = StrokeCap.Round)
-                        drawOval(glow, Offset(x - r * 0.60f, y + r * 0.88f), Size(r * 0.75f, r * 0.42f))
-                        drawOval(glow, Offset(x + r * 0.02f, y + r * 0.70f), Size(r * 0.75f, r * 0.42f))
-                        drawCircle(glow.copy(alpha = 0.45f), r * 0.18f, Offset(cx - r * 0.70f, cy - r * 0.70f))
+                        // 闪猫原版 DockNavView.drawNote：倾斜的椭圆音符头、长音杆与弧形旗帜。
+                        val dp = { value: Float -> value.dp.toPx() }
+                        androidx.compose.ui.graphics.drawscope.rotate(
+                            degrees = 6f * hop,
+                            pivot = Offset(cx, cy),
+                        ) {
+                            androidx.compose.ui.graphics.drawscope.rotate(
+                                degrees = -22f,
+                                pivot = Offset(cx + dp(3.6f), cy - dp(2.2f)),
+                            ) {
+                                drawOval(
+                                    glow,
+                                    topLeft = Offset(cx - dp(6.2f), cy + dp(1.6f)),
+                                    size = Size(dp(5.8f), dp(4.8f)),
+                                )
+                            }
+                            val noteStroke = Stroke(width = dp(1.7f), cap = StrokeCap.Round)
+                            drawLine(
+                                glow,
+                                Offset(cx - dp(1.1f), cy + dp(3.6f)),
+                                Offset(cx - dp(1.1f), cy - dp(7.4f)),
+                                strokeWidth = noteStroke.width,
+                                cap = StrokeCap.Round,
+                            )
+                            val flag = Path().apply {
+                                moveTo(cx - dp(1.1f), cy - dp(7.4f))
+                                cubicTo(
+                                    cx + dp(3.4f), cy - dp(7.8f),
+                                    cx + dp(5.4f), cy - dp(4.6f),
+                                    cx + dp(3.2f), cy - dp(1.6f),
+                                )
+                            }
+                            drawPath(flag, glow, style = noteStroke)
+                        }
                     }
                     NavAnimStyle.None -> Unit
                 }
