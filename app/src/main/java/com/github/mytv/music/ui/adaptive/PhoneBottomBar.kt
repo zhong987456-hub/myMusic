@@ -627,18 +627,47 @@ internal fun NavAnimatedIcon(
                         drawLine(Color.White.copy(alpha = 0.85f), Offset(cx - r * 0.16f, cy + r * 0.36f), Offset(cx + r * 0.16f, cy + r * 0.36f), strokeWidth = unit)
                     }
                     NavAnimStyle.Plane -> {
-                        val plane = Path().apply {
-                            moveTo(cx + r * 1.15f, cy - r * 0.82f)
-                            lineTo(cx - r * 1.12f, cy - r * 0.08f)
-                            lineTo(cx - r * 0.18f, cy + r * 0.30f)
-                            lineTo(cx + r * 1.15f, cy - r * 0.82f)
-                            lineTo(cx + r * 0.15f, cy + r * 0.88f)
-                            lineTo(cx - r * 0.18f, cy + r * 0.30f)
-                            close()
+                        // 闪猫原版 DockNavView.drawPlane：三段尾迹、双翼分色机身和中轴描线。
+                        val dp = { value: Float -> value.dp.toPx() }
+                        rotate(6f * 1.15f * hop, pivot = Offset(cx, cy)) {
+                            val trailColor = glow.copy(alpha = 0x5A / 255f)
+                            for (i in 1..3) {
+                                val left = -dp(10f) - i * dp(5.2f)
+                                drawRoundRect(
+                                    trailColor,
+                                    topLeft = Offset(cx + left, cy + dp(1.4f)),
+                                    size = Size(dp(2.6f), dp(0.7f)),
+                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(dp(1f)),
+                                )
+                            }
+                            val upperWing = Path().apply {
+                                moveTo(cx + dp(13f), cy)
+                                lineTo(cx - dp(10f), cy - dp(7.4f))
+                                lineTo(cx - dp(4f), cy)
+                                close()
+                            }
+                            drawPath(upperWing, Color(0xFFF3F6EE))
+                            val lowerWing = Path().apply {
+                                moveTo(cx + dp(13f), cy)
+                                lineTo(cx - dp(4f), cy)
+                                lineTo(cx - dp(9f), cy + dp(6.6f))
+                                close()
+                            }
+                            drawPath(lowerWing, Color(0xFFD3DBCF))
+                            val centerWing = Path().apply {
+                                moveTo(cx + dp(13f), cy)
+                                lineTo(cx - dp(4f), cy)
+                                lineTo(cx + dp(1.2f), cy - dp(1.5f))
+                                close()
+                            }
+                            drawPath(centerWing, glow)
+                            drawLine(
+                                Color(0x4D000000),
+                                Offset(cx + dp(13f), cy),
+                                Offset(cx - dp(4f), cy),
+                                strokeWidth = dp(0.8f),
+                            )
                         }
-                        drawPath(plane, glow.copy(alpha = 0.18f), style = Stroke(width = 3.2f * unit, cap = StrokeCap.Round))
-                        drawPath(plane, glow, style = Stroke(width = 2.1f * unit, cap = StrokeCap.Round))
-                        drawLine(glow.copy(alpha = 0.65f), Offset(cx - r * 1.35f, cy + r * 0.82f), Offset(cx - r * 0.30f, cy + r * 0.42f), strokeWidth = 1.2f * unit)
                     }
                     NavAnimStyle.Comet -> {
                         // 闪猫原版 DockNavView.drawComet：三层渐隐彗尾、白色彗核和高光。
