@@ -10,6 +10,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.LinkedHashMap
@@ -155,21 +157,41 @@ class SourceResolver(
         // Lazy：串行路径一个候选都不走洛雪时不该白算一遍
         val customSongs = lazy { lxCandidates(track).map { it.song } }
 
-        // 「按音质」要的是所有平台里码率最高的那个：串行会把第一个能响的当结果，
-        // 哪怕后面的平台能给更高音质，所以并发问遍所有候选再挑
+        // 「按音质」需要比较实际码率；使用受限并发，避免十个平台同时打上游。
         if (policy.mode == PlaybackMode.Auto) {
             return resolveByQuality(track, ordered, policy, explicitProvider, cookieMap, customGeneration, customSongs)
         }
-        // 「按顺序」「首选平台」顺序敏感：第一个能响的就用，提前返回也最快
-        for (source in ordered) {
-            when (val probe = probeSource(track, source, policy, explicitProvider, cookieMap, customGeneration, customSongs)) {
-                is Probe.Ready -> return Resolution.Ready(probe.source, probe.url, probe.preview, probe.resolvedAt)
-                is Probe.Skipped -> attempts += Attempt(source, probe.reason)
+        // 「按顺序」仍严格按用户优先级选源，但最多并发探测三个平台。
+        // 每个候选有独立短超时：首选平台卡住时，后面的已完成结果可立即接棒。
+        return coroutineScope {
+            val semaphore = Semaphore(MAX_PARALLEL_PROBES)
+            val probes = ordered.map { source ->
+                source to async {
+                    semaphore.withPermit {
+                        withTimeoutOrNull(PRIORITY_PROBE_TIMEOUT_MS) {
+                            probeSource(track, source, policy, explicitProvider, cookieMap, customGeneration, customSongs)
+                        } ?: Probe.Skipped("取流超时")
+                    }
+                }
+            }
+            try {
+                for ((source, deferred) in probes) {
+                    when (val probe = deferred.await()) {
+                        is Probe.Ready -> {
+                            probes.forEach { (other, pending) ->
+                                if (other != source) pending.cancel()
+                            }
+                            return@coroutineScope Resolution.Ready(probe.source, probe.url, probe.preview, probe.resolvedAt)
+                        }
+                        is Probe.Skipped -> attempts += Attempt(source, probe.reason)
+                    }
+                }
+                val deepLink = track.sources.firstOrNull { it.song.link.isNotBlank() }?.song?.link.orEmpty()
+                Resolution.None(attempts, deepLink)
+            } finally {
+                probes.forEach { (_, pending) -> if (!pending.isCompleted) pending.cancel() }
             }
         }
-
-        val deepLink = track.sources.firstOrNull { it.song.link.isNotBlank() }?.song?.link.orEmpty()
-        return Resolution.None(attempts, deepLink)
     }
 
     /**
@@ -188,8 +210,15 @@ class SourceResolver(
         customSongs: Lazy<List<Song>>,
     ): Resolution = coroutineScope {
         val startedAt = System.currentTimeMillis()
+        val semaphore = Semaphore(MAX_PARALLEL_PROBES)
         val probes = ordered.map { source ->
-            source to async { probeSource(track, source, policy, explicitProvider, cookieMap, customGeneration, customSongs) }
+            source to async {
+                semaphore.withPermit {
+                    withTimeoutOrNull(QUALITY_PROBE_TIMEOUT_MS) {
+                        probeSource(track, source, policy, explicitProvider, cookieMap, customGeneration, customSongs)
+                    } ?: Probe.Skipped("取流超时")
+                }
+            }
         }
         // 洛雪伪源跑的是脚本，单个脚本 15 秒、整轮 30 秒才判超时。原生候选已经有能放的地址时，
         // 不能让每首歌都陪着慢脚本干等（#138：开着洛雪「播放全部」半天不响）——脚本从起跑算最多
@@ -407,6 +436,9 @@ class SourceResolver(
     }
 
     private companion object {
+        const val MAX_PARALLEL_PROBES = 3
+        const val PRIORITY_PROBE_TIMEOUT_MS = 3_500L
+        const val QUALITY_PROBE_TIMEOUT_MS = 5_000L
         const val URL_TTL_MS = 3 * 60_000L
         const val NEGATIVE_TTL_MS = 10 * 60_000L
         const val CUSTOM_NEGATIVE_TTL_MS = 60_000L
