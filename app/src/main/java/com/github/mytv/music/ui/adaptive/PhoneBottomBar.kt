@@ -603,16 +603,34 @@ internal fun NavAnimatedIcon(
                         }
                     }
                     NavAnimStyle.Firefly -> {
-                        drawCircle(glow.copy(alpha = 0.18f * pulse), r * 1.30f, Offset(cx, cy))
-                        drawOval(glow.copy(alpha = 0.55f), Offset(cx - r * 0.88f, cy - r * 0.34f), Size(r * 0.82f, r * 0.72f))
-                        drawOval(glow.copy(alpha = 0.55f), Offset(cx + r * 0.06f, cy - r * 0.34f), Size(r * 0.82f, r * 0.72f))
-                        drawCircle(glow, r * 0.42f, Offset(cx, cy + r * 0.10f))
-                        drawCircle(Color.White.copy(alpha = 0.85f), r * 0.10f, Offset(cx - r * 0.13f, cy))
-                        drawCircle(Color.White.copy(alpha = 0.85f), r * 0.10f, Offset(cx + r * 0.13f, cy))
-                        for (i in 0..3) {
-                            val a = phase.value * 6.283f + i * 1.5707f
-                            drawCircle(glow.copy(alpha = 0.9f * pulse), 1.2f * unit, Offset(cx + cos(a) * r * 1.35f, cy + sin(a) * r * 0.9f))
+                        // 闪猫原版 DockNavView.drawFirefly：双翼、柔光身体、渐变核心与两颗尾部光点。
+                        val dp = { value: Float -> value.dp.toPx() }
+                        val outer = androidx.compose.ui.graphics.Brush.radialGradient(
+                            colorStops = arrayOf(
+                                0f to glow.copy(alpha = 0x96 / 255f),
+                                0.55f to glow.copy(alpha = 0x28 / 255f),
+                                1f to Color.Transparent,
+                            ),
+                            center = Offset(cx, cy),
+                            radius = dp(13f),
+                        )
+                        drawCircle(outer, radius = dp(13f), center = Offset(cx, cy))
+                        val wingColor = Color.White.copy(alpha = 0x70 / 255f)
+                        val wingAngle = 30f + 26f * hop
+                        rotate(wingAngle, pivot = Offset(cx, cy - dp(3f))) {
+                            drawOval(wingColor, Offset(cx - dp(8f), cy - dp(11f)), Size(dp(10f), dp(10f)))
                         }
+                        rotate(-wingAngle, pivot = Offset(cx, cy - dp(3f))) {
+                            drawOval(wingColor, Offset(cx - dp(2f), cy - dp(11f)), Size(dp(10f), dp(10f)))
+                        }
+                        val coreBrush = androidx.compose.ui.graphics.Brush.radialGradient(
+                            colors = listOf(Color.White, glow, glow.copy(alpha = 0.78f)),
+                            center = Offset(cx - dp(1.2f), cy - dp(1.4f)),
+                            radius = dp(6.5f),
+                        )
+                        drawCircle(coreBrush, radius = dp(5.2f), center = Offset(cx, cy))
+                        drawCircle(glow.copy(alpha = 0x78 / 255f), dp(1.1f), Offset(cx - dp(10f), cy + dp(4f)))
+                        drawCircle(glow.copy(alpha = 0x78 / 255f), dp(0.8f), Offset(cx - dp(13f), cy - dp(2f)))
                     }
                     NavAnimStyle.Jelly -> {
                         val squash = 1f + 0.12f * sin(phase.value * PI * 2).toFloat()
