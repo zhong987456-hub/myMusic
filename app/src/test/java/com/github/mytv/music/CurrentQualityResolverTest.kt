@@ -272,4 +272,25 @@ class CurrentQualityResolverTest {
         assertFalse(picker.matches(3, "song-b", "netease:a"))
         assertFalse(picker.matches(3, "song-a", "netease:b"))
     }
+    @Test
+    fun perTrackQualityProbeFallsBackWhenPlatformCapabilityLookupIsEmpty() = runBlocking {
+        val repository = FakeRepository(
+            options = emptyList(),
+            streams = mapOf(
+                AudioQuality.High to PlayableStream("high-url", ext = "mp3", bitrate = 320, level = "high"),
+                AudioQuality.Standard to PlayableStream("standard-url", ext = "mp3", bitrate = 128, level = "standard"),
+            ),
+        )
+        val source = source(song(bitrate = 128))
+        val resolver = resolver(repository)
+        val default = resolver.defaultOption(source, source.song, AudioQuality.Auto, preview = false)
+
+        val options = resolver.resolve(track(source), source, default, allowPreview = false)
+
+        assertTrue(options.any { it.actual == AudioQuality.High && !it.isDefault })
+        assertTrue(options.any { it.actual == AudioQuality.Standard && it.isDefault })
+        assertTrue(repository.probed.contains(AudioQuality.High))
+        assertTrue(repository.probed.contains(AudioQuality.Standard))
+    }
+
 }
