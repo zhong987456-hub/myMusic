@@ -370,7 +370,7 @@ class FivesingProvider : BaseNativeProvider(FIVESING_INFO) {
     }
 
     private suspend fun apiGet(url: String, cookie: String): String =
-        NativeHttp.get(url, headers = mapOf("Referer" to "http://5sing.kugou.com/"), cookie = "", userAgent = USER_AGENT)
+        NativeHttp.get(url, headers = mapOf("Referer" to "http://5sing.kugou.com/"), cookie = cookie, userAgent = USER_AGENT)
 
     private fun songParts(song: Song): Pair<String, String> {
         val extraId = song.extra["songid"].orEmpty()
@@ -418,7 +418,7 @@ class FivesingProvider : BaseNativeProvider(FIVESING_INFO) {
         const val SONG_LIST_API = "http://mobileapi.5sing.kugou.com/song/getsonglist"
         val SONG_LINK = Regex("""5sing\.kugou\.com/(\w+)/(\d+)\.html""")
         val PLAYLIST_LINK = Regex("""5sing\.kugou\.com/(?:(\d+)/)?dj/([a-zA-Z0-9]+)\.html""")
-        val SONG_IN_HTML = Regex("""href="http://5sing\.kugou\.com/(yc|fc|bz)/(\d+)\.html"[^>]*>([^<]+)</a>""")
+        val SONG_IN_HTML = Regex("""href="https?://5sing\.kugou\.com/(yc|fc|bz)/(\d+)\.html"[^>]*>([^<]+)</a>""")
         val ARTIST_IN_HTML = Regex("""class="s_soner[^"]*".*?>([^<]+)</a>""")
     }
 }
