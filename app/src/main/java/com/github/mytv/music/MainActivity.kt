@@ -126,7 +126,7 @@ class MainActivity : ComponentActivity() {
             val fold by fold.collectAsState()
             val announcement by announcementConfig.collectAsState()
             var startupAdFinished by remember(announcement) {
-                mutableStateOf(announcement?.startupAdUrl.isNullOrBlank())
+                mutableStateOf(announcement?.startupAdEnabled != true || announcement.startupAdUrl.isBlank())
             }
             // 电视固定深色；播放页、海报墙、详情页的海报视图固定深色，打开时系统栏图标跟着变浅
             val tvDevice = remember { isTelevision() }
@@ -190,7 +190,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     Box(Modifier.fillMaxSize()) {
                         MyMusicApp(model)
-                        if (announcement != null && !startupAdFinished) {
+                        if (announcement != null && announcement.startupAdEnabled && announcement.startupAdUrl.isNotBlank() && !startupAdFinished) {
                             StartupAdOverlay(config = announcement!!, onFinished = { startupAdFinished = true })
                         } else {
                             AnnouncementOverlay(config = announcement, onExitApp = { finishAffinity() })
