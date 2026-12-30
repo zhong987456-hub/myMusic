@@ -727,8 +727,17 @@ internal fun NavAnimatedIcon(
                                 size = Size(dp(10f), dp(10f)),
                             )
                         }
+                        val shadedGlow = glow.copy(
+                            red = glow.red * 0.78f,
+                            green = glow.green * 0.78f,
+                            blue = glow.blue * 0.78f,
+                        )
                         val coreBrush = androidx.compose.ui.graphics.Brush.radialGradient(
-                            colors = listOf(Color.White, glow, glow.copy(alpha = 0.78f)),
+                            colorStops = arrayOf(
+                                0f to Color.White,
+                                0.6f to glow,
+                                1f to shadedGlow,
+                            ),
                             center = Offset(cx - dp(1.2f), cy - dp(1.4f)),
                             radius = dp(6.5f),
                         )
