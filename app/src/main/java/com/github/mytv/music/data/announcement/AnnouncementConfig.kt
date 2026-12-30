@@ -13,7 +13,8 @@ data class AnnouncementConfig(
     val countdownSeconds: Int,
     val imageMode: Boolean,
     val imageUrl: String,
-    val imageSizeDp: Int,
+    val imageWidthDp: Int,
+    val imageHeightDp: Int,
     val forceExit: Boolean,
 ) {
     companion object {
@@ -29,13 +30,16 @@ data class AnnouncementConfig(
 
         fun parse(json: String): AnnouncementConfig {
             val obj = JSONObject(json)
+            // 兼容旧版“图片大小dp”：旧值同时作为宽度和高度的默认值。
+            val legacySize = obj.optInt("图片大小dp", 320).coerceIn(120, 800)
             return AnnouncementConfig(
                 enabled = obj.optBoolean("公告开关", false),
                 content = obj.optString("公告内容", "").trim(),
                 countdownSeconds = obj.optInt("倒计时秒数", 10).coerceIn(1, 3600),
                 imageMode = obj.optBoolean("单纯图片模式", false),
                 imageUrl = obj.optString("图片地址", "").trim(),
-                imageSizeDp = obj.optInt("图片大小dp", 320).coerceIn(120, 800),
+                imageWidthDp = obj.optInt("图片宽度dp", legacySize).coerceIn(100, 1000),
+                imageHeightDp = obj.optInt("图片高度dp", legacySize).coerceIn(100, 1200),
                 forceExit = obj.optBoolean("强制退出模式", false),
             )
         }
