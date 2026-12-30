@@ -124,6 +124,8 @@ class MiguProvider : BaseNativeProvider(MIGU_INFO) {
         for (tone in tones) {
             val info = fetchMiguAudioInfo(cookie, song, tone) ?: continue
             if (info.preview) continue
+            val requested = MIGU_QUALITY_CANDIDATES.firstOrNull { it.matchesTone(tone) }?.option?.value
+            if (requested != null && MIGU_QUALITY_LADDER.atLeast(info.quality, requested)) return info
             val current = best
             if (current == null || miguAudioInfoBetter(info, current)) best = info
         }
