@@ -572,14 +572,14 @@ internal fun NavAnimatedIcon(
                     .graphicsLayer {
                         rotationZ = when (style) {
                             NavAnimStyle.StringLight -> dockRotation * 0.7f
-                            NavAnimStyle.Cat -> dockRotation * 0.25f * directionOverride
+                            NavAnimStyle.Cat -> dockRotation * 0.25f * dockDynamic
                             NavAnimStyle.Plane -> dockRotation * 1.15f
-                            NavAnimStyle.Note -> 0.3f * dockRotation * directionOverride
+                            NavAnimStyle.Note -> 0.3f * dockRotation * dockDynamic
                             else -> 0f
                         }
                         scaleX = when (style) {
-                            NavAnimStyle.StringLight -> directionOverride.toFloat()
-                            NavAnimStyle.Plane -> directionOverride.toFloat()
+                            NavAnimStyle.StringLight -> dockDynamic
+                            NavAnimStyle.Plane -> dockDynamic
                             NavAnimStyle.Jelly -> directionOverride * (1f - 0.10f * jellySquash)
                             NavAnimStyle.Firefly -> directionOverride.toFloat()
                             else -> 1f
