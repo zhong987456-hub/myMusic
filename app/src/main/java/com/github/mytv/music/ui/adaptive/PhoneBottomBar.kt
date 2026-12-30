@@ -256,10 +256,12 @@ private fun FloatingNavBar(
                         tab = tab,
                         selected = selected == tab.route,
                         onClick = {
-                            // 记录跳转方向，供闪猫原版萤火双翼按 faceDir 镜像。
+                            // 原版 jumpTo 按“当前图标实际停留位置 → 目标位置”确定 faceDir。
+                            // 快速连续点击时，图标可能仍在两项之间，不能只比较选中项索引。
                             val targetIndex = tabs.indexOfFirst { it.route == tab.route }
-                            if (targetIndex < selectedIndex) jumpDirection = -1
-                            else if (targetIndex > selectedIndex) jumpDirection = 1
+                            val targetX = slotWidth * targetIndex + (slotWidth - 64.dp) / 2
+                            if (targetX < iconX) jumpDirection = -1
+                            else if (targetX > iconX) jumpDirection = 1
                             // 与 DockNavView.jumpTo 一致：由用户点击触发跳色和跳跃；
                             // 外部页面状态恢复/程序化切换不擅自改变动画颜色。
                             jumpColorIndex = (jumpColorIndex + 1) % jumpColors.size
