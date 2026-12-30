@@ -91,7 +91,6 @@ object LxSources : LxPlayback {
     }
     private const val BUILTIN_PREFS = "lx_builtin_sources"
     private const val KEY_BUILTIN_URLS = "builtin_urls"
-    private const val KEY_LAST_LIST = "last_list_json"
     private const val KEY_DISABLED_NAMES = "disabled_names"
 
     @Volatile
@@ -113,26 +112,22 @@ object LxSources : LxPlayback {
      * 新增自动导入并默认开启；改名同步到记录；改地址按名称认领、继承原开关状态后换新地址；
      * 后台删除的内置音源同步移除。用户自加音源不在内置集合里，永不受影响。
      * 用户手动关闭的状态按音源名称记在 SharedPreferences，同步不会强制打开；
-     * 只有从未出现过的新音源才默认开启。拉取失败用上次成功列表兜底，不清空、不影响启动。
+     * 只有从未出现过的新音源才默认开启。拉取失败时不使用旧清单，也不执行同步删除。
      */
     suspend fun ensureBuiltinSources() {
         val context = appContext ?: return
         val prefs = context.getSharedPreferences(BUILTIN_PREFS, Context.MODE_PRIVATE)
-        val fetched = runCatching { fetchBuiltinList() }
-            .onFailure { AppLog.w("LxSources", "内置音源列表拉取失败，用上次列表兜底：${it.readableMessage()}") }
-            .getOrNull()
-        val entries = fetched ?: parseBuiltinList(prefs.getString(KEY_LAST_LIST, null).orEmpty())
-        if (entries.isEmpty()) return
-        if (fetched != null) {
-            prefs.edit().putString(KEY_LAST_LIST, org.json.JSONObject().put(
-                "urls",
-                org.json.JSONArray().apply {
-                    entries.forEach { (url, name) ->
-                        put(org.json.JSONObject().put("Lxurl", url).put("Lxname", name))
-                    }
-                },
-            ).toString()).apply()
+        // Lxapi.json 不落地缓存：每次启动只采用本次从云端成功取得的最新清单。
+        // 请求失败或清单无效时直接跳过本轮同步，保留现有音源记录。
+        val entries = try {
+            fetchBuiltinList()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            AppLog.w("LxSources", "内置音源列表拉取失败，本轮不执行同步：${error.readableMessage()}")
+            return
         }
+        if (entries.isEmpty()) return
         val previousBuiltin = prefs.getStringSet(KEY_BUILTIN_URLS, emptySet()).orEmpty()
         val disabledNames = prefs.getStringSet(KEY_DISABLED_NAMES, emptySet()).orEmpty().toMutableSet()
         // 同步前先记下当前被用户关掉的内置音源名称，改地址/重装回来也不强制打开
