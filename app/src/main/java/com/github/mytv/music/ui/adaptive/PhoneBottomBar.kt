@@ -648,7 +648,7 @@ internal fun NavAnimatedIcon(
                         drawPath(outline, glow.copy(alpha = 0x22 / 255f), style = Stroke(width = dp(4.4f), cap = StrokeCap.Round))
                         drawPath(outline, glow, style = Stroke(width = dp(1.7f), cap = StrokeCap.Round))
                         val fin = Path().apply {
-                            moveTo(cx + fishRadius * 0.75f, cy + fishRadius * 0.52f)
+                            moveTo(cx + fishRadius * 0.70f, cy + fishRadius * 0.52f)
                             cubicTo(
                                 cx + fishRadius * 1.34f, cy + fishRadius * 0.46f + fishRadius * 1.7f * dockDynamic,
                                 cx + fishRadius * 1.30f, cy - fishRadius * 0.12f + fishRadius * 1.7f * dockDynamic,
@@ -657,9 +657,9 @@ internal fun NavAnimatedIcon(
                         }
                         drawPath(fin, glow.copy(alpha = 0x22 / 255f), style = Stroke(width = dp(4f), cap = StrokeCap.Round))
                         drawPath(fin, glow, style = Stroke(width = dp(1.7f), cap = StrokeCap.Round))
-                        drawCircle(glow, dp(2f), Offset(cx - fishRadius * 0.30f, cy - fishRadius * 0.04f))
-                        drawCircle(glow, dp(2f), Offset(cx + fishRadius * 0.30f, cy - fishRadius * 0.04f))
-                        val detail = Stroke(width = dp(0.92f), cap = StrokeCap.Round)
+                        drawCircle(glow, dp(1f), Offset(cx - fishRadius * 0.30f, cy - fishRadius * 0.04f))
+                        drawCircle(glow, dp(1f), Offset(cx + fishRadius * 0.30f, cy - fishRadius * 0.04f))
+                        val detail = Stroke(width = dp(0.9f), cap = StrokeCap.Round)
                         drawLine(glow, Offset(cx - fishRadius * 0.92f, cy + fishRadius * 0.30f), Offset(cx - fishRadius * 0.42f, cy + fishRadius * 0.17f), strokeWidth = detail.width)
                         drawLine(glow, Offset(cx - fishRadius * 0.94f, cy + fishRadius * 0.32f), Offset(cx - fishRadius * 0.44f, cy + fishRadius * 0.30f), strokeWidth = detail.width)
                         drawLine(glow, Offset(cx + fishRadius * 0.42f, cy + fishRadius * 0.17f), Offset(cx + fishRadius * 0.92f, cy + fishRadius * 0.30f), strokeWidth = detail.width)
