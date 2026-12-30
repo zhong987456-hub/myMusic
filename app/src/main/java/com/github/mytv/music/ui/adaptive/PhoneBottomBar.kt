@@ -617,31 +617,31 @@ internal fun NavAnimatedIcon(
                         val fishRadius = dp(9.2f)
                         val outline = Path().apply {
                             // 按 DockNavView.drawFish 的原始 tailPath 逐段还原。
-                            moveTo(cx - fishRadius * 0.78f, cy - fishRadius * 0.34f)
-                            lineTo(cx - fishRadius * 0.54f, cy - fishRadius * 1.14f)
-                            lineTo(cx - fishRadius * 0.10f, cy - fishRadius * 0.78f)
+                            moveTo(cx - fishRadius * 0.78f, cy + fishRadius * 0.34f)
+                            lineTo(cx - fishRadius * 0.54f, cy + fishRadius * 1.14f)
+                            lineTo(cx - fishRadius * 0.10f, cy + fishRadius * 0.78f)
                             cubicTo(
-                                cx - fishRadius * 0.04f, cy - fishRadius * 0.84f,
-                                cx + fishRadius * 0.04f, cy - fishRadius * 0.84f,
-                                cx + fishRadius * 0.10f, cy - fishRadius * 0.78f,
+                                cx - fishRadius * 0.04f, cy + fishRadius * 0.84f,
+                                cx + fishRadius * 0.04f, cy + fishRadius * 0.84f,
+                                cx + fishRadius * 0.10f, cy + fishRadius * 0.78f,
                             )
-                            lineTo(cx + fishRadius * 0.54f, cy - fishRadius * 1.14f)
-                            lineTo(cx + fishRadius * 0.78f, cy - fishRadius * 0.34f)
+                            lineTo(cx + fishRadius * 0.54f, cy + fishRadius * 1.14f)
+                            lineTo(cx + fishRadius * 0.78f, cy + fishRadius * 0.34f)
                             cubicTo(
                                 cx + fishRadius,
-                                cy - fishRadius * 0.02f,
+                                cy + fishRadius * 0.02f,
                                 cx + fishRadius * 0.90f,
-                                cy + fishRadius * 0.70f,
+                                cy - fishRadius * 0.70f,
                                 cx,
-                                cy + fishRadius * 0.84f,
+                                cy - fishRadius * 0.84f,
                             )
                             cubicTo(
                                 cx - fishRadius * 0.90f,
-                                cy + fishRadius * 0.70f,
+                                cy - fishRadius * 0.70f,
                                 cx - fishRadius,
-                                cy - fishRadius * 0.02f,
+                                cy + fishRadius * 0.02f,
                                 cx - fishRadius * 0.78f,
-                                cy - fishRadius * 0.34f,
+                                cy + fishRadius * 0.34f,
                             )
                             close()
                         }
@@ -650,8 +650,8 @@ internal fun NavAnimatedIcon(
                         val fin = Path().apply {
                             moveTo(cx + fishRadius * 0.75f, cy + fishRadius * 0.52f)
                             cubicTo(
-                                cx + fishRadius * 1.34f, cy + fishRadius * 0.46f + dp(1.2f) * dockDynamic,
-                                cx + fishRadius * 1.30f, cy + fishRadius * 0.12f + dp(1.2f) * dockDynamic,
+                                cx + fishRadius * 1.34f, cy + fishRadius * 0.46f + fishRadius * 1.7f * dockDynamic,
+                                cx + fishRadius * 1.30f, cy + fishRadius * 0.12f + fishRadius * 1.7f * dockDynamic,
                                 cx + fishRadius * 0.96f, cy + fishRadius * 0.48f,
                             )
                         }
