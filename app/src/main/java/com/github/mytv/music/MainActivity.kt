@@ -126,7 +126,7 @@ class MainActivity : ComponentActivity() {
             val fold by fold.collectAsState()
             val announcement by announcementConfig.collectAsState()
             var startupAdFinished by remember(announcement) {
-                mutableStateOf(announcement?.startupAdEnabled != true || announcement.startupAdUrl.isBlank())
+                mutableStateOf(announcement?.let { !it.startupAdEnabled || it.startupAdUrl.isBlank() } ?: true)
             }
             // 电视固定深色；播放页、海报墙、详情页的海报视图固定深色，打开时系统栏图标跟着变浅
             val tvDevice = remember { isTelevision() }
