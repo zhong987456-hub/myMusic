@@ -520,7 +520,26 @@ internal fun NavAnimatedIcon(
 
     Box(contentAlignment = Alignment.Center, modifier = Modifier.zIndex(1f)) {
         if (animate) {
-            Canvas(Modifier.size(64.dp, 44.dp)) {
+            Canvas(
+                Modifier
+                    .size(64.dp, 44.dp)
+                    .graphicsLayer {
+                        rotationZ = when (style) {
+                            NavAnimStyle.StringLight -> 4.5f * hop
+                            NavAnimStyle.Cat -> 1.5f * hop
+                            NavAnimStyle.Plane -> 6.9f * hop
+                            NavAnimStyle.Note -> 6f * hop
+                            else -> 0f
+                        }
+                        scaleX = when (style) {
+                            NavAnimStyle.StringLight -> 1f - 0.08f * hop
+                            NavAnimStyle.Plane -> 1f - 0.10f * hop
+                            NavAnimStyle.Jelly -> 1f - 0.10f * hop
+                            else -> 1f
+                        }
+                        scaleY = if (style == NavAnimStyle.Jelly) 1f + 0.14f * hop else 1f
+                    },
+            ) {
                 val unit = size.minDimension / 40f
                 val cx = size.width / 2f
                 val cy = size.height * 0.43f - 5.5f * unit * hop
