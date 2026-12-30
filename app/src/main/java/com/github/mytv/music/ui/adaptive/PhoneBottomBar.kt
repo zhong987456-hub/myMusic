@@ -210,6 +210,7 @@ private fun FloatingNavBar(
     var jumpColorIndex by remember { mutableIntStateOf(initialColorIndex) }
     var hasJumped by remember { mutableStateOf(false) }
     var jumpPulse by remember { mutableIntStateOf(0) }
+    var jumpDirection by remember { mutableIntStateOf(1) }
     val jumpColor = if (hasJumped) jumpColors[jumpColorIndex] else initialAccent
     // 跟着外壳配色走（详情页海报视图会换成深色），不看系统深浅色
     val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
@@ -255,6 +256,10 @@ private fun FloatingNavBar(
                         tab = tab,
                         selected = selected == tab.route,
                         onClick = {
+                            // 记录跳转方向，供闪猫原版萤火双翼按 faceDir 镜像。
+                            val targetIndex = tabs.indexOfFirst { it.route == tab.route }
+                            if (targetIndex < selectedIndex) jumpDirection = -1
+                            else if (targetIndex > selectedIndex) jumpDirection = 1
                             // 与 DockNavView.jumpTo 一致：由用户点击触发跳色和跳跃；
                             // 外部页面状态恢复/程序化切换不擅自改变动画颜色。
                             jumpColorIndex = (jumpColorIndex + 1) % jumpColors.size
@@ -276,6 +281,7 @@ private fun FloatingNavBar(
                     selected = true,
                     clickPulse = jumpPulse,
                     colorOverride = jumpColor,
+                    directionOverride = jumpDirection,
                 )
             }
         }
@@ -485,6 +491,7 @@ internal fun NavAnimatedIcon(
     clickPulse: Int = 0,
     styleOverride: NavAnimStyle? = null,
     colorOverride: Color? = null,
+    directionOverride: Int = 1,
 ) {
     val appearance = LocalAppearance.current
     val style = styleOverride ?: appearance.navAnim
@@ -546,6 +553,7 @@ internal fun NavAnimatedIcon(
                             NavAnimStyle.StringLight -> 1f - 0.08f * hop
                             NavAnimStyle.Plane -> 1f - 0.10f * hop
                             NavAnimStyle.Jelly -> 1f - 0.10f * jellySquash
+                            NavAnimStyle.Firefly -> directionOverride.toFloat()
                             else -> 1f
                         }
                         scaleY = if (style == NavAnimStyle.Jelly) 1f + 0.14f * jellySquash else 1f
@@ -673,13 +681,25 @@ internal fun NavAnimatedIcon(
                             radius = dp(13f),
                         )
                         drawCircle(outer, radius = dp(13f), center = Offset(cx, cy))
-                        val wingColor = Color.White.copy(alpha = 0x70 / 255f)
-                        
-                            drawOval(wingColor, Offset(cx - dp(8f), cy - dp(11f)), Size(dp(10f), dp(10f)))
-                        
-                        
-                            drawOval(wingColor, Offset(cx - dp(2f), cy - dp(11f)), Size(dp(10f), dp(10f)))
-                        
+                        val wingColor = Color(0x70FFFFFF)
+                        // 原版 drawFirefly：两片翅膀分别绕 (0,-3dp) 反向摆动，
+                        // 摆角为 30 + 26 * p5；整只萤火虫再按 faceDir 水平镜像。
+                        val wingAngle = 30f + 26f * sin(phase.value * 2f * PI * 3.4f).toFloat()
+                        val wingPivot = Offset(cx, cy - dp(3f))
+                        rotate(wingAngle, pivot = wingPivot) {
+                            drawOval(
+                                wingColor,
+                                topLeft = Offset(cx - dp(8f), cy - dp(11f)),
+                                size = Size(dp(10f), dp(10f)),
+                            )
+                        }
+                        rotate(-wingAngle, pivot = wingPivot) {
+                            drawOval(
+                                wingColor,
+                                topLeft = Offset(cx - dp(2f), cy - dp(11f)),
+                                size = Size(dp(10f), dp(10f)),
+                            )
+                        }
                         val coreBrush = androidx.compose.ui.graphics.Brush.radialGradient(
                             colors = listOf(Color.White, glow, glow.copy(alpha = 0.78f)),
                             center = Offset(cx - dp(1.2f), cy - dp(1.4f)),
