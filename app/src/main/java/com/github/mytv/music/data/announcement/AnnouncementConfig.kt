@@ -62,8 +62,15 @@ data class AnnouncementConfig(
             val selected = runCatching { SettingsStore(context).state.first().githubMirror }
                 .getOrNull() ?: GithubMirror.Auto
             val target = configUrl()
-            for (route in GithubMirrors.candidates(context, target, selected)) {
-                val url = route.urlFor(target) ?: continue
+            // 仅 GitHub Raw 地址走 mirrors.json；其他域名一律保持原始请求地址。
+            val rawTarget = GithubMirrors.canonicalRawUrl(target)
+            val attempts = if (rawTarget != null) {
+                GithubMirrors.candidates(context, rawTarget, selected)
+                    .mapNotNull { route -> route.urlFor(rawTarget) }
+            } else {
+                listOf(target)
+            }
+            for (url in attempts) {
                 val connection = runCatching {
                     (URL(url).openConnection() as HttpURLConnection).apply {
                         requestMethod = "GET"
