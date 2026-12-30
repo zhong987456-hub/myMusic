@@ -496,13 +496,16 @@ internal fun NavAnimatedIcon(
     val appearance = LocalAppearance.current
     val style = styleOverride ?: appearance.navAnim
     val animate = selected && !appearance.reduceMotion && style != NavAnimStyle.None
+    // 共享导航图标首次显示时只进入待机态；只有真实点击才触发跳跃。
+    // 设置页预览通过 styleOverride 保留首次自动演示。
+    val jumpAnimationActive = animate && (clickPulse > 0 || styleOverride != null)
     val night = LocalNightStyle.current
     val glow = colorOverride ?: if (night) NightTokens.lime else BrandAmber
 
     // 选中/重复点按时做一次较大的弹跳；平时保留轻柔的待机起伏。
     val progress = remember(tab.route, style) { Animatable(0f) }
-    LaunchedEffect(selected, style, appearance.reduceMotion, clickPulse) {
-        if (animate) {
+    LaunchedEffect(selected, style, appearance.reduceMotion, clickPulse, styleOverride) {
+        if (jumpAnimationActive) {
             progress.snapTo(0f)
             progress.animateTo(
                 1f,
@@ -516,7 +519,7 @@ internal fun NavAnimatedIcon(
                 ),
             )
         } else {
-            progress.snapTo(0f)
+            progress.snapTo(1f)
         }
     }
     val transition = rememberInfiniteTransition(label = "dockNavIdle")
@@ -526,13 +529,9 @@ internal fun NavAnimatedIcon(
         animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart),
         label = "dockNavPhase",
     )
-    val hop = if (animate) maxOf(
-        sin(phase.value * PI).toFloat(),
-        sin(progress.value * PI).toFloat(),
-    ) else 0f
     // DockNavView.onDraw 的水母参数：飞行时按 sin(30*flight) 摆动，
     // 停稳后按 sin(idlePhase*2π*2.4) 轻摆；体型挤压只跟随飞行弧线。
-    val jellyFlight = if (animate) progress.value.coerceIn(0f, 1f) else 1f
+    val jellyFlight = if (jumpAnimationActive) progress.value.coerceIn(0f, 1f) else 1f
     val jellySquash = sin(jellyFlight * PI).toFloat()
     val jellyWobble = if (jellyFlight < 1f) {
         sin(30f * jellyFlight) * 0.34f
@@ -541,7 +540,7 @@ internal fun NavAnimatedIcon(
     }
     // DockNavView.onDraw：飞行时旋转=-faceDir*18*sin(2π*flight)，
     // 停稳后旋转=3*sin(2π*idlePhase)；纸飞机和猫分别再乘原版系数。
-    val dockFlight = if (clickPulse > 0) progress.value.coerceIn(0f, 1f) else 1f
+    val dockFlight = if (jumpAnimationActive) progress.value.coerceIn(0f, 1f) else 1f
     val dockRotation = if (dockFlight < 1f) {
         -directionOverride * 18f * sin(dockFlight * 2f * PI).toFloat()
     } else {
@@ -584,17 +583,21 @@ internal fun NavAnimatedIcon(
                 // 画布放大仅用于完整显示光晕，图标仍保持原来的约 1.1dp 绘制比例。
                 val unit = 1.1.dp.toPx()
                 val cx = size.width / 2f
-                val cy = size.height / 2f - 3.08f.dp.toPx() - 5.5f * unit * hop
-                val r = 10f * unit
-                val pulse = 0.55f + 0.45f * sin(phase.value * PI).toFloat()
+                // 原版 onDraw：飞行弧线 17dp；停稳后以 ±1.4dp 做轻微待机起伏。
+                val hopY = if (dockFlight < 1f) {
+                    sin(dockFlight * PI).toFloat() * 17f.dp.toPx()
+                } else {
+                    sin(phase.value * 2f * PI).toFloat() * 1.4f.dp.toPx()
+                }
+                val cy = size.height / 2f - 3.08f.dp.toPx() - hopY
 
-                // 整个图标外沿的柔和光晕（不是脚下椭圆）；随共享图标一起移动、呼吸和变色。
+                // 原版 buildGlow 是固定径向渐变，不随待机呼吸改变亮度。
                 val haloRadius = 38.dp.toPx()
                 drawCircle(
                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                         colorStops = arrayOf(
-                            0f to glow.copy(alpha = 0.47f * pulse),
-                            0.55f to glow.copy(alpha = 0.14f * pulse),
+                            0f to glow.copy(alpha = 0x78 / 255f),
+                            0.55f to glow.copy(alpha = 0x24 / 255f),
                             1f to Color.Transparent,
                         ),
                         center = Offset(cx, cy),
