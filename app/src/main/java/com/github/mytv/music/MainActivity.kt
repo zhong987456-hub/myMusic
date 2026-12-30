@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
     }
     private val fold = MutableStateFlow<Fold?>(null)
     private val announcementConfig = MutableStateFlow<AnnouncementConfig?>(null)
+    private val announcementLoaded = MutableStateFlow(false)
 
     /**
      * 系统栏图标该不该用浅色（页面是深色的），界面每次组合时更新。系统栏样式不把它抄成定值，每次现读：
@@ -80,10 +81,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // 公告配置独立于版本更新信息；从仓库根目录公告 JSON 静默读取，不阻塞启动。
         lifecycleScope.launch(Dispatchers.IO) {
-            announcementConfig.value = AnnouncementConfig.fetch()
+            val remoteConfig = AnnouncementConfig.fetch()
+            if (remoteConfig == null) {
+                // 公告配置地址失效、文件缺失或无法读取时不进入主界面，直接退出。
+                withContext(Dispatchers.Main) { finishAffinity() }
+            } else {
+                announcementConfig.value = remoteConfig
+                announcementLoaded.value = true
+            }
         }
         // 设置加载完成前不收起启动屏，避免先按默认外观画一帧再跳走
-        splashScreen.setKeepOnScreenCondition { !model.settingsReady.value }
+        splashScreen.setKeepOnScreenCondition { !model.settingsReady.value || !announcementLoaded.value }
         // 启动主题换成 Theme.MyMusic 后窗口底色回到系统默认，先垫成启动屏同色；设置就绪后按真实主题刷新（见 setContent）
         window.setBackgroundDrawable(ColorDrawable(getColor(R.color.splash_surface)))
         // ViewModel 是进程级的，activity 退出后它还在：全新启动时收起上次留下的播放页。

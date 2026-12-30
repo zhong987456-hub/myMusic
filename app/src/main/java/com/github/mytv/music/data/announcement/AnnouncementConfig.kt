@@ -17,8 +17,15 @@ data class AnnouncementConfig(
     val forceExit: Boolean,
 ) {
     companion object {
-        private const val CONFIG_URL =
-            "https://raw.githubusercontent.com/zhong987456-hub/myMusic/main/announcement.json"
+        private fun configUrl(): String {
+            // 分段异或混淆，避免在 DEX 字符串表中直接暴露公告配置地址。
+            val data = intArrayOf(33,46,31,12,254,164,128,239,163,131,132,42,114,79,67,32,44,8,14,255,248,220,220,191,143,134,102,122,81,24,36,55,4,85,241,244,194,208,168,217,201,53,39,17,3,107,63,29,27,165,246,213,240,187,172,153,98,61,78,85,44,56,72,25,231,244,196,201,163,189,138,109,116,76,71,106,63,21,24,230)
+            return buildString(data.size) {
+                data.forEachIndexed { index, value ->
+                    append((value xor ((73 + index * 17) and 0xff)).toChar())
+                }
+            }
+        }
 
         fun parse(json: String): AnnouncementConfig {
             val obj = JSONObject(json)
@@ -34,7 +41,7 @@ data class AnnouncementConfig(
         }
 
         fun fetch(): AnnouncementConfig? {
-            val connection = (URL(CONFIG_URL).openConnection() as HttpURLConnection).apply {
+            val connection = (URL(configUrl()).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 5_000
                 readTimeout = 5_000
@@ -45,7 +52,6 @@ data class AnnouncementConfig(
             return try {
                 if (connection.responseCode !in 200..299) return null
                 connection.inputStream.bufferedReader(Charsets.UTF_8).use { parse(it.readText()) }
-                    .takeIf { it.enabled && (it.imageMode.not() || it.imageUrl.isNotBlank()) }
             } catch (_: Exception) {
                 null
             } finally {
