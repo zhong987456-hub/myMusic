@@ -250,17 +250,17 @@ class LxSourceResolverTest {
     @Test
     fun customScriptIsAwaitedWhenNoNativeSourceIsPlayable() = runTest {
         val repository = CustomRepository().apply {
-            lxDelayMs = 20_000L
+            lxDelayMs = 12_000L
             nativeFails = true
         }
         val ready = resolver(repository).resolve(nativeTrack(), policy = policy("kugou", "lx")) as Resolution.Ready
         assertEquals("lx", ready.source.providerId)
-        assertEquals(20_000L, currentTime)
+        assertEquals(12_000L, currentTime)
     }
 
     @Test
     fun explicitlyChosenCustomScriptIsAwaited() = runTest {
-        val repository = CustomRepository().apply { lxDelayMs = 20_000L }
+        val repository = CustomRepository().apply { lxDelayMs = 12_000L }
         val chosen = SourcePolicy(priority = listOf("lx", "kugou"), pinnedProvider = "lx")
         val ready = resolver(repository).resolve(nativeTrack(), pinnedProvider = "lx", policy = chosen) as Resolution.Ready
         // 换源面板里点名要洛雪：原生早就好了也要等脚本
