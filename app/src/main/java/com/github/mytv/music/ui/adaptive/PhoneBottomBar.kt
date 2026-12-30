@@ -558,11 +558,11 @@ internal fun NavAnimatedIcon(
                             NavAnimStyle.StringLight -> 4.5f * hop
                             NavAnimStyle.Cat -> dockRotation * 0.25f * directionOverride
                             NavAnimStyle.Plane -> dockRotation * 1.15f
-                            NavAnimStyle.Note -> 0.3f * dockRotation * dockDynamic
+                            NavAnimStyle.Note -> 0.3f * dockRotation * directionOverride
                             else -> 0f
                         }
                         scaleX = when (style) {
-                            NavAnimStyle.StringLight -> 1f - 0.08f * hop
+                            NavAnimStyle.StringLight -> directionOverride.toFloat()
                             NavAnimStyle.Plane -> directionOverride.toFloat()
                             NavAnimStyle.Jelly -> 1f - 0.10f * jellySquash
                             NavAnimStyle.Firefly -> directionOverride.toFloat()
