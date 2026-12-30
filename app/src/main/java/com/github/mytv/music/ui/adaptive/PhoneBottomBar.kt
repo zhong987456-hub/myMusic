@@ -67,6 +67,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Offset
@@ -666,7 +667,7 @@ internal fun NavAnimatedIcon(
                     NavAnimStyle.Note -> {
                         // 闪猫原版 DockNavView.drawNote：倾斜的椭圆音符头、长音杆与弧形旗帜。
                         val dp = { value: Float -> value.dp.toPx() }
-                        androidx.compose.ui.graphics.drawscope.rotate(
+                        rotate(
                             degrees = 6f * hop,
                             pivot = Offset(cx, cy),
                         ) {
