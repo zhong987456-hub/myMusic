@@ -689,7 +689,7 @@ internal fun NavAnimatedIcon(
                             drawCircle(eyeColor, eyeRadius, Offset(cx - catRadius * 0.34f, cy - catRadius * 0.08f))
                             drawCircle(eyeColor, eyeRadius, Offset(cx + catRadius * 0.34f, cy - catRadius * 0.08f))
                             val whiskerWidth = 0.9.dp.toPx()
-                            drawLine(glow, Offset(cx - catRadius * 1.55f, cy - catRadius * 0.05f), Offset(cx, cy - catRadius * 0.75f), strokeWidth = whiskerWidth)
+                            drawLine(glow, Offset(cx - catRadius * 1.55f, cy - catRadius * 0.05f), Offset(cx - catRadius * 0.75f, cy), strokeWidth = whiskerWidth)
                             drawLine(glow, Offset(cx + catRadius * 0.75f, cy), Offset(cx + catRadius * 1.55f, cy - catRadius * 0.05f), strokeWidth = whiskerWidth)
                             drawLine(glow, Offset(cx - catRadius * 1.5f, cy + catRadius * 0.35f), Offset(cx - catRadius * 0.75f, cy + catRadius * 0.25f), strokeWidth = whiskerWidth)
                             drawLine(glow, Offset(cx + catRadius * 0.75f, cy + catRadius * 0.25f), Offset(cx + catRadius * 1.5f, cy + catRadius * 0.35f), strokeWidth = whiskerWidth)
