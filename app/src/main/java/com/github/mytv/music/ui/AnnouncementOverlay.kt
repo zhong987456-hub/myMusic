@@ -331,27 +331,27 @@ fun StartupAdOverlay(config: AnnouncementConfig, onFinished: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (isVideo) {
             val context = LocalContext.current
-            val player = remember(context, url) {
+            val exoPlayer = remember(context, url) {
                 ExoPlayer.Builder(context).build().apply {
                     volume = 0f
                     repeatMode = Player.REPEAT_MODE_ONE
                 }
             }
-            DisposableEffect(player) { onDispose { player.release() } }
-            LaunchedEffect(player, url) {
-                player.setMediaItem(MediaItem.fromUri(url))
-                player.prepare()
-                player.playWhenReady = true
+            DisposableEffect(exoPlayer) { onDispose { exoPlayer.release() } }
+            LaunchedEffect(exoPlayer, url) {
+                exoPlayer.setMediaItem(MediaItem.fromUri(url))
+                exoPlayer.prepare()
+                exoPlayer.playWhenReady = true
             }
             AndroidView(
                 factory = { viewContext ->
                     PlayerView(viewContext).apply {
                         useController = false
                         resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                        player = player
+                        player = exoPlayer
                     }
                 },
-                update = { it.player = player },
+                update = { it.player = exoPlayer },
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
