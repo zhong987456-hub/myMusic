@@ -15,6 +15,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -37,9 +40,12 @@ import com.github.mytv.music.ui.isLauncherEntry
 import com.github.mytv.music.ui.components.Fold
 import com.github.mytv.music.ui.components.LocalWindowFold
 import com.github.mytv.music.ui.components.toFold
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import com.github.mytv.music.ui.MyMusicApp
+import com.github.mytv.music.ui.AnnouncementOverlay
+import com.github.mytv.music.data.announcement.AnnouncementConfig
 import com.github.mytv.music.widget.ChartWidgetWorker
 import com.github.mytv.music.widget.WidgetLinks
 import com.github.mytv.music.ui.components.LocalDarkBarsRequests
@@ -59,6 +65,7 @@ class MainActivity : ComponentActivity() {
         if (action == RemoteShortcutAction.Exit) finish() else model.runRemoteShortcut(action)
     }
     private val fold = MutableStateFlow<Fold?>(null)
+    private val announcementConfig = MutableStateFlow<AnnouncementConfig?>(null)
 
     /**
      * 系统栏图标该不该用浅色（页面是深色的），界面每次组合时更新。系统栏样式不把它抄成定值，每次现读：
@@ -71,6 +78,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        // 公告配置独立于版本更新信息；从仓库根目录公告 JSON 静默读取，不阻塞启动。
+        lifecycleScope.launch(Dispatchers.IO) {
+            announcementConfig.value = AnnouncementConfig.fetch()
+        }
         // 设置加载完成前不收起启动屏，避免先按默认外观画一帧再跳走
         splashScreen.setKeepOnScreenCondition { !model.settingsReady.value }
         // 启动主题换成 Theme.MyMusic 后窗口底色回到系统默认，先垫成启动屏同色；设置就绪后按真实主题刷新（见 setContent）
@@ -102,6 +113,7 @@ class MainActivity : ComponentActivity() {
             val model = remember { model }
             val state by model.state.collectAsState()
             val fold by fold.collectAsState()
+            val announcement by announcementConfig.collectAsState()
             // 电视固定深色；播放页、海报墙、详情页的海报视图固定深色，打开时系统栏图标跟着变浅
             val tvDevice = remember { isTelevision() }
             // 启动屏收起后窗口底色要和界面首帧的 surface 一致；换主题、封面种子、深浅后跟着刷新
@@ -161,7 +173,12 @@ class MainActivity : ComponentActivity() {
                     LocalDarkBarsRequests provides darkBars,
                     LocalKeepScreenOnRequests provides keepOnRequests,
                     LocalWindowFold provides fold,
-                ) { MyMusicApp(model) }
+                ) {
+                    Box(Modifier.fillMaxSize()) {
+                        MyMusicApp(model)
+                        AnnouncementOverlay(config = announcement, onExitApp = { finishAffinity() })
+                    }
+                }
             }
         }
     }
