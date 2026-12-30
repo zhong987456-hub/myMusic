@@ -640,12 +640,28 @@ internal fun NavAnimatedIcon(
                         drawLine(glow.copy(alpha = 0.65f), Offset(cx - r * 1.35f, cy + r * 0.82f), Offset(cx - r * 0.30f, cy + r * 0.42f), strokeWidth = 1.2f * unit)
                     }
                     NavAnimStyle.Comet -> {
+                        // 闪猫原版 DockNavView.drawComet：三层渐隐彗尾、白色彗核和高光。
+                        val direction = 1f
+                        val dp = { value: Float -> value.dp.toPx() }
                         for (i in 3 downTo 1) {
-                            drawLine(glow.copy(alpha = 0.18f * i), Offset(cx - r * (0.45f + i * 0.24f), cy + r * (0.25f + i * 0.12f)), Offset(cx + r * 0.42f, cy - r * 0.35f), strokeWidth = (1.5f + i) * unit, cap = StrokeCap.Round)
+                            val alpha = (0x22 + (3 - i) * 0x1A) / 255f
+                            val tailX = cx - direction * i * dp(4.4f)
+                            val tailY = cy - i * dp(0.7f)
+                            val tailRadius = dp(5.4f) - i * dp(0.9f)
+                            drawCircle(glow.copy(alpha = alpha), tailRadius, Offset(tailX, tailY))
                         }
-                        drawCircle(glow.copy(alpha = 0.22f), r * 0.95f, Offset(cx + r * 0.40f, cy - r * 0.35f))
-                        drawCircle(Color.White, r * 0.30f, Offset(cx + r * 0.40f, cy - r * 0.35f))
-                        drawCircle(glow, r * 0.22f, Offset(cx + r * 0.40f, cy - r * 0.35f))
+                        drawCircle(
+                            Color.White.copy(alpha = 190f / 255f),
+                            dp(0.9f),
+                            Offset(cx - direction * dp(11.5f), cy - dp(2.2f)),
+                        )
+                        drawCircle(glow, dp(5.6f), Offset(cx, cy))
+                        drawCircle(Color.White, dp(2.1f), Offset(cx, cy))
+                        drawCircle(
+                            glow.copy(alpha = 0x78 / 255f),
+                            dp(1.1f),
+                            Offset(cx + direction * dp(1.4f), cy - dp(1.4f)),
+                        )
                     }
                     NavAnimStyle.Note -> {
                         val x = cx + r * 0.28f
