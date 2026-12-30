@@ -85,7 +85,7 @@ fun AnnouncementOverlay(
             modifier = Modifier
                 .widthIn(max = 340.dp)
                 .fillMaxWidth(0.92f)
-                .height(if (config.imageMode) (config.imageSizeDp + 76).coerceAtLeast(196).dp else 460.dp)
+                .height(if (config.imageMode) (config.imageSizeDp + 112).coerceAtLeast(232).dp else 460.dp)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -104,7 +104,7 @@ fun AnnouncementOverlay(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    if (config.imageMode || !config.forceExit) {
+                    if (!config.forceExit) {
                         IconButton(onClick = { if (!config.forceExit) visible = false }) {
                             Icon(Icons.Filled.Close, contentDescription = "关闭公告")
                         }
