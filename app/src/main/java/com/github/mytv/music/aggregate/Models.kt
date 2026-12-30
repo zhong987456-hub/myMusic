@@ -140,9 +140,9 @@ data class SongMatchResult(
 
 @Serializable
 data class AggregationSettings(
-    val enabledProviders: List<String> = listOf("netease", "qq", "kugou", "kuwo", "migu", "lx"),
+    val enabledProviders: List<String> = listOf("netease", "qq", "kugou", "kuwo", "migu", "lx", "soda", "qianqian", "bilibili", "fivesing"),
     val playbackMode: PlaybackMode = PlaybackMode.Priority,
-    val providerPriority: List<String> = listOf("netease", "qq", "kugou", "kuwo", "migu", "lx", "apple"),
+    val providerPriority: List<String> = listOf("netease", "qq", "kugou", "kuwo", "migu", "lx", "apple", "soda", "qianqian", "bilibili", "fivesing"),
     val pinnedProvider: String? = null,
     val allowPreview: Boolean = false,
     val matchStrictness: MatchStrictness = MatchStrictness.Strict,
