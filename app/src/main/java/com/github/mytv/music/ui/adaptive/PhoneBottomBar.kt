@@ -12,7 +12,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.zIndex
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -196,6 +196,22 @@ private fun FloatingNavBar(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(percent = 50)
+    // 对齐闪猫 DockNavView.JUMP_COLORS / nextColor：每次真正切换入口时按固定序列循环。
+    val jumpColors = listOf(
+        Color(0xFFD8FF4F), Color(0xFF6FC3FF), Color(0xFFFF8FB1),
+        Color(0xFFB39DFF), Color(0xFFFFC46B),
+    )
+    var jumpColorIndex by remember { mutableIntStateOf(-1) }
+    var lastRoute by remember { androidx.compose.runtime.mutableStateOf(selected) }
+    androidx.compose.runtime.LaunchedEffect(selected) {
+        if (selected != lastRoute) {
+            jumpColorIndex = (jumpColorIndex + 1) % jumpColors.size
+            lastRoute = selected
+        }
+    }
+    val jumpColor = if (jumpColorIndex < 0) {
+        if (LocalNightStyle.current) NightTokens.lime else BrandAmber
+    } else jumpColors[jumpColorIndex]
     // 跟着外壳配色走（详情页海报视图会换成深色），不看系统深浅色
     val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val outline = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
@@ -219,7 +235,8 @@ private fun FloatingNavBar(
             val selectedIndex = tabs.indexOfFirst { it.route == selected }.coerceAtLeast(0)
             val iconX by animateDpAsState(
                 targetValue = slotWidth * selectedIndex + (slotWidth - 64.dp) / 2,
-                animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
+                // DockNavView.jumpTo：520ms，p²(3−2p) 平滑插值。
+                animationSpec = tween(durationMillis = 520, easing = Easing { it * it * (3f - 2f * it) }),
                 label = "dockIconTravel",
             )
             Row(
@@ -240,14 +257,11 @@ private fun FloatingNavBar(
                 Modifier.offset(x = iconX, y = 0.dp).size(64.dp, 44.dp).zIndex(2f),
                 contentAlignment = Alignment.Center,
             ) {
-                val travelColors = listOf(
-                    Color(0xFFFFB74D), Color(0xFF64B5F6), Color(0xFF81C784), Color(0xFFBA68C8),
-                )
                 NavAnimatedIcon(
                     tabs[selectedIndex],
                     selected = true,
                     clickPulse = selectedIndex,
-                    colorOverride = travelColors[selectedIndex % travelColors.size],
+                    colorOverride = jumpColor,
                 )
             }
         }
@@ -501,10 +515,14 @@ internal fun NavAnimatedIcon(
                 val pulse = 0.55f + 0.45f * sin(phase.value * PI).toFloat()
 
                 // 整个图标外沿的柔和光晕（不是脚下椭圆）；随共享图标一起移动、呼吸和变色。
-                val haloRadius = r * 1.85f
+                val haloRadius = 38.dp.toPx()
                 drawCircle(
                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
-                        colors = listOf(glow.copy(alpha = 0.34f * pulse), glow.copy(alpha = 0.13f * pulse), Color.Transparent),
+                        colorStops = arrayOf(
+                            0f to glow.copy(alpha = 0.47f * pulse),
+                            0.55f to glow.copy(alpha = 0.14f * pulse),
+                            1f to Color.Transparent,
+                        ),
                         center = Offset(cx, cy),
                         radius = haloRadius,
                     ),
