@@ -5502,7 +5502,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun downloadQuality(option: ResolvedStreamOption, source: TrackSource) = viewModelScope.launch {
         val picker = base.value.qualityPicker
         val track = picker.track
-        if (track == null || !qualitySnapshotValid(picker) || picker.mediaId != option.song.key) {
+        if (track == null || !qualitySnapshotValid(picker)) {
             message("当前歌曲已改变，请重新打开音质面板")
             return@launch
         }
