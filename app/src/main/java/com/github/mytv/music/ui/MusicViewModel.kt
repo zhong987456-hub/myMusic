@@ -8535,6 +8535,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                         effectiveReason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT,
                 )
             }
+            // 用户/播放器已经切到下一曲：立刻让出网络与 CPU，避免旧曲的后台预解析拖慢当前切歌。
+            prefetchJob?.cancel()
+            prefetchJob = null
+            prefetchRevision.invalidate()
             val index = controller?.currentMediaItemIndex ?: return
             val song = base.value.queue.getOrNull(index) ?: return
             val track = base.value.canonicalQueue.getOrNull(index)
