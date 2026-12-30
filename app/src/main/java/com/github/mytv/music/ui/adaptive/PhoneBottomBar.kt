@@ -273,6 +273,31 @@ private fun FloatingNavBar(
                     )
                 }
             }
+            // 闪猫原版 onDraw：投影固定绘制在当前 selected tab 中心，不跟随飞行中的图标。
+            val rippleTransition = rememberInfiniteTransition(label = "dockNavRipple")
+            val ripplePhase = rippleTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart),
+                label = "dockNavRipplePhase",
+            )
+            Canvas(Modifier.fillMaxWidth().height(NavBarHeight).zIndex(1f)) {
+                val pulse = 0.55f + 0.45f * sin(ripplePhase.value * 2f * PI * 2.4f).toFloat()
+                val rippleX = PillPadding.toPx() + slotWidth.toPx() * (selectedIndex + 0.5f)
+                val rippleTop = 41f.dp.toPx()
+                val rippleSize = Size(30f.dp.toPx(), 8f.dp.toPx())
+                drawOval(
+                    jumpColor.copy(alpha = (40f + 40f * pulse) / 255f),
+                    Offset(rippleX - 15f.dp.toPx(), rippleTop),
+                    rippleSize,
+                    style = Stroke(width = 1.2f.dp.toPx()),
+                )
+                drawOval(
+                    jumpColor.copy(alpha = (14f + 12f * pulse) / 255f),
+                    Offset(rippleX - 15f.dp.toPx(), rippleTop),
+                    rippleSize,
+                )
+            }
             // 单一共享动画图标：切换入口时从上次停留位置滑到新位置，图形和光晕一起移动。
             Box(
                 Modifier.offset(x = iconX, y = 0.dp).size(64.dp, 44.dp).zIndex(2f),
@@ -606,24 +631,6 @@ internal fun NavAnimatedIcon(
                     sin(phase.value * 2f * PI).toFloat() * 1.4f.dp.toPx()
                 }
                 val cy = size.height / 2f - 3.08f.dp.toPx() - hopY
-
-                // 闪猫原版 onDraw：选中动画下方的椭圆投影，描边与填充透明度随待机相位变化。
-                val idleRipple = if (dockFlight >= 1f) {
-                    0.55f + 0.45f * sin(phase.value * 2f * PI * 2.4f).toFloat()
-                } else 1f
-                val rippleTop = size.height / 2f + 23f.dp.toPx()
-                val rippleSize = Size(30f.dp.toPx(), 8f.dp.toPx())
-                drawOval(
-                    color = glow.copy(alpha = (40f + 40f * idleRipple) / 255f),
-                    topLeft = Offset(cx - 15f.dp.toPx(), rippleTop),
-                    size = rippleSize,
-                    style = Stroke(width = 1.2f.dp.toPx()),
-                )
-                drawOval(
-                    color = glow.copy(alpha = (14f + 12f * idleRipple) / 255f),
-                    topLeft = Offset(cx - 15f.dp.toPx(), rippleTop),
-                    size = rippleSize,
-                )
 
                 // 原版 buildGlow 是固定径向渐变，不随待机呼吸改变亮度。
                 val haloRadius = 38.dp.toPx()
