@@ -1780,3 +1780,19 @@ private data class MiguRankInfoItem(
     val score: String = "",
     val songData: String = "",
 )
+
+/** Decode the H5 listen-url v2.4 response envelope; plain JSON responses remain supported. */
+internal fun decodeMiguListenBody(raw: ByteArray): String {
+    val encrypted = raw.size >= 4 &&
+        (raw[0].toInt() and 0xff) == 0xab &&
+        (raw[1].toInt() and 0xff) == 0xcd &&
+        (raw[2].toInt() and 0xff) == 0x01
+    if (!encrypted) return raw.toString(Charsets.UTF_8)
+    val seed = raw[3].toInt() and 0xff
+    val key = "Jk8qzuePiJ1qE3mDYhLQ3T73DtDoAhLP".toByteArray(Charsets.UTF_8)
+    val plain = ByteArray(raw.size - 4) { index ->
+        val value = (raw[index + 4].toInt() and 0xff) + seed - (key[index % key.size].toInt() and 0xff)
+        value.toByte()
+    }
+    return plain.toString(Charsets.UTF_8)
+}
