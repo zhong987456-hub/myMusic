@@ -523,7 +523,8 @@ internal fun NavAnimatedIcon(
         if (animate) {
             Canvas(
                 Modifier
-                    .size(64.dp, 44.dp)
+                    // 扩大绘制画布，避免 38dp 径向光晕被图标槽位裁切。
+                .size(88.dp)
                     .graphicsLayer {
                         rotationZ = when (style) {
                             NavAnimStyle.StringLight -> 4.5f * hop
@@ -541,9 +542,10 @@ internal fun NavAnimatedIcon(
                         scaleY = if (style == NavAnimStyle.Jelly) 1f + 0.14f * hop else 1f
                     },
             ) {
-                val unit = size.minDimension / 40f
+                // 画布放大仅用于完整显示光晕，图标仍保持原来的约 1.1dp 绘制比例。
+                val unit = 1.1.dp.toPx()
                 val cx = size.width / 2f
-                val cy = size.height * 0.43f - 5.5f * unit * hop
+                val cy = size.height / 2f - 3.08f.dp.toPx() - 5.5f * unit * hop
                 val r = 10f * unit
                 val pulse = 0.55f + 0.45f * sin(phase.value * PI).toFloat()
 
