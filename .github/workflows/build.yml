@@ -3,7 +3,13 @@ name: Build
 on:
   push:
     branches: [main, dev]
+    paths-ignore:
+      - "announcement.json"
+      - "Lxapi.json"
   pull_request:
+    paths-ignore:
+      - "announcement.json"
+      - "Lxapi.json"
   workflow_dispatch:
 
 permissions:
