@@ -74,6 +74,7 @@ fun QualityPickerSheet(state: MusicUiState, actions: MusicActions) {
     val focus = remember { FocusRequester() }
     val focusId = picker.options.firstOrNull { it.id != picker.currentId }?.id
         ?: picker.options.firstOrNull()?.id
+    val currentOption = picker.currentOption
 
     AdaptiveSheet(
         onDismiss = actions::closeQuality,
@@ -155,6 +156,12 @@ fun QualityPickerSheet(state: MusicUiState, actions: MusicActions) {
                         modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
                     ) { Text("恢复本次默认") }
                 }
+                TextButton(
+                    onClick = { currentOption?.let { actions.downloadQuality(it, source) } },
+                    enabled = !busy && !picker.loading && currentOption != null &&
+                        currentOption.stream.url.isNotBlank() && !currentOption.stream.preview,
+                    modifier = Modifier.heightIn(min = 48.dp).tvFocusRing(RoundedCornerShape(20.dp)),
+                ) { Text("下载此音质") }
                 Spacer(Modifier.weight(1f))
                 TextButton(
                     onClick = actions::refreshQuality,
