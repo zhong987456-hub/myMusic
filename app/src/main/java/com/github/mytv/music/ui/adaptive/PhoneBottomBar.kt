@@ -535,11 +535,6 @@ internal fun NavAnimatedIcon(
     // 停稳后按 sin(idlePhase*2π*2.4) 轻摆；体型挤压只跟随飞行弧线。
     val jellyFlight = if (jumpAnimationActive) progress.value.coerceIn(0f, 1f) else 1f
     val jellySquash = sin(jellyFlight * PI).toFloat()
-    val jellyWobble = if (jellyFlight < 1f) {
-        sin(30f * jellyFlight) * 0.34f
-    } else {
-        sin(phase.value * 2.4f * 2f * PI).toFloat() * 0.16f
-    }
     // DockNavView.onDraw：飞行时旋转=-faceDir*18*sin(2π*flight)，
     // 停稳后旋转=3*sin(2π*idlePhase)；纸飞机和猫分别再乘原版系数。
     val dockFlight = if (jumpAnimationActive) progress.value.coerceIn(0f, 1f) else 1f
@@ -773,7 +768,7 @@ internal fun NavAnimatedIcon(
                         )
                         for (i in -1..1) {
                             val x = i * width * 0.24f
-                            val wave = sin(2.2f * jellyWobble + i) * dp(2.4f)
+                            val wave = sin(2.2f * dockDynamicPhase + i) * dp(2.4f)
                             val tentacle = Path().apply {
                                 moveTo(cx + x, cy + height * 0.06f)
                                 cubicTo(
