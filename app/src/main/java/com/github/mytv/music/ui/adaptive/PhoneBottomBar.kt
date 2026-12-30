@@ -283,7 +283,7 @@ private fun FloatingNavBar(
             )
             Canvas(Modifier.fillMaxWidth().height(NavBarHeight).zIndex(1f)) {
                 val pulse = 0.55f + 0.45f * sin(ripplePhase.value * 2f * PI * 2.4f).toFloat()
-                val rippleX = PillPadding.toPx() + slotWidth.toPx() * (selectedIndex + 0.5f)
+                val rippleX = slotWidth.toPx() * (selectedIndex + 0.5f)
                 val rippleTop = 41f.dp.toPx()
                 val rippleSize = Size(30f.dp.toPx(), 8f.dp.toPx())
                 drawOval(
