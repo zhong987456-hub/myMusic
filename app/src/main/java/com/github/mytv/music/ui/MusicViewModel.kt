@@ -633,11 +633,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             scheduleQualityNetworkCheck()
     }
 
-    /** 交叉淡化：已经提前解析过的下一首（下标 + 曲目 id），同一首不重复解析。 */
-    private var prefetchIndex = -1
-    private var prefetchKey = ""
-    /** 上一次解析的时间：失败后隔几秒再试，别每轮进度都重来一遍。 */
-    private var prefetchAt = 0L
+    /** 两首待播曲的后台预解析重试时间；按歌曲 key 去重，失败后短暂冷却。 */
+    private val prefetchAttemptAt = mutableMapOf<String, Long>()
     /** 正在跑的预解析任务：洛雪慢的时候解析要十几秒，别每 4 秒再叠一个并发请求上去。 */
     private var prefetchJob: Job? = null
     /** 在途预取的代次；网络/音质/队列尾部变化时作废，晚到的旧结果不能写回。 */
@@ -1869,7 +1866,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             // 旧的异步预解析不能写进换过的尾部；再用原下标倒序删，手动入队的歌原样保留。
             prefetchJob?.cancel()
             prefetchRevision.invalidate()
-            prefetchIndex = -1
+            prefetchAttemptAt.clear()
             removals.forEach { index ->
                 val id = state.canonicalQueue[index].id
                 resolvedSources.remove(id)
@@ -8944,103 +8941,136 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * 打开「切歌过渡」就提前把下一首的地址解析出来：队列里除当前这首以外通常还是空地址，
-     * 等切过去才解析就来不及了，播放器也没法把下一首预载进缓冲。
-     * 选了「不过渡」也照样解析、预载，只是不叠——整首放完由播放器直接切。
-     * 只补地址、不动播放器状态；解析失败就这一首放弃，下一首再试。
+     * 后台预解析当前曲之后的两首：只取播放地址/解密准备，不提前下载整首音频。
+     * 不依赖交叉淡化开关；按顺序逐首解析，避免两个大文件解密或多个上游请求抢当前曲缓冲。
+     * 每 100ms 进度回调只会维持一个任务；失败曲目短暂冷却，继续尝试后面一首。
      */
     private fun maybePrefetchNextForCrossfade(player: Player, position: Long, duration: Long) {
-        if (!settingsState.value.crossfadeEnabled || player.repeatMode == Player.REPEAT_MODE_ONE) return
-        if (duration == C.TIME_UNSET || duration <= 0) return
-        if (duration - position <= 0) return
+        if (player.repeatMode == Player.REPEAT_MODE_ONE) return
+        if (duration == C.TIME_UNSET || duration <= 0 || duration - position <= 0) return
+        if (prefetchJob?.isActive == true) return
+
         val queue = base.value.queue
-        // 「不过渡」不用挑接法，节拍分析省掉；地址和歌词照样提前准备
-        val analyzing = settingsState.value.crossfadeMode != com.github.mytv.music.data.CrossfadeMode.None.name
+        val currentIndex = player.currentMediaItemIndex
+        val nextIndex = player.nextMediaItemIndex
+        if (nextIndex == C.INDEX_UNSET || nextIndex == currentIndex) return
+
+        val secondIndex = runCatching {
+            player.currentTimeline.getNextWindowIndex(nextIndex, player.repeatMode, player.shuffleModeEnabled)
+        }.getOrDefault(C.INDEX_UNSET)
+        val targetIndices = listOf(nextIndex, secondIndex)
+            .filter { it != C.INDEX_UNSET && it != currentIndex && it in queue.indices }
+            .distinct()
+        if (targetIndices.isEmpty()) return
+
+        // 节拍分析仍只在开启切歌过渡时执行；音源地址和歌词预取始终开启。
+        val analyzing = settingsState.value.crossfadeEnabled &&
+            settingsState.value.crossfadeMode != com.github.mytv.music.data.CrossfadeMode.None.name
         val analyzeNow = analyzing && shouldAnalyzeForAutomix(position, duration)
-        // 当前和下一首都到接歌前再分析，避免起播时两首同时整曲下载、解码抢缓冲资源。
-        val current = queue.getOrNull(player.currentMediaItemIndex)
+        val current = queue.getOrNull(currentIndex)
         if (analyzeNow && current != null && current.url.isNotBlank() && current.key != analysisCurrentRequested) {
             analysisCurrentRequested = current.key
             app.automixAnalyzer.request(current)
         }
-        val nextIndex = player.nextMediaItemIndex
-        if (nextIndex == C.INDEX_UNSET || nextIndex == player.currentMediaItemIndex) return
-        val song = queue.getOrNull(nextIndex) ?: return
-        if (song.url.isNotBlank()) {
-            // 地址已就绪时，进入分析窗口就直接请求；歌词仍提前缓存。
-            if (analyzeNow && analysisRequested != song.key) {
-                analysisRequested = song.key
-                app.automixAnalyzer.request(song)
+
+        targetIndices.forEach { index ->
+            queue.getOrNull(index)?.takeIf { it.url.isNotBlank() }?.let { song ->
+                if (analyzeNow && index == nextIndex && analysisRequested != song.key) {
+                    analysisRequested = song.key
+                    app.automixAnalyzer.request(song)
+                }
+                prefetchLyrics(song)
             }
-            // 换页点比淡完早：下一首的歌词得先在缓存里
-            prefetchLyrics(song)
-            return
         }
-        val track = base.value.canonicalQueue.getOrNull(nextIndex) ?: return
+
         val now = android.os.SystemClock.elapsedRealtime()
-        if (prefetchIndex == nextIndex && prefetchKey == track.id) {
-            // 同一首还在解析：洛雪慢的时候要十几秒，别每 4 秒再叠一个并发请求；失败后再隔几秒重试
-            if (prefetchJob?.isActive == true) return
-            if (now - prefetchAt < PREFETCH_RETRY_MS) return
+        val pendingIndices = targetIndices.filter { index ->
+            val song = queue.getOrNull(index) ?: return@filter false
+            song.url.isBlank() && now - (prefetchAttemptAt[song.key] ?: 0L) >= PREFETCH_RETRY_MS
         }
-        prefetchIndex = nextIndex
-        prefetchKey = track.id
-        prefetchAt = now
-        // 聚合队列扩充会改写尾部，预解析结果要按队列代次和修订号失效。
+        if (pendingIndices.isEmpty()) return
+
         val queueId = base.value.queueId
         val revision = prefetchRevision.snapshot()
-        AppLog.i("Crossfade", "提前解析下一首 index=$nextIndex ${track.title}")
+        val expectedNextKey = queue.getOrNull(nextIndex)?.key.orEmpty()
+        pendingIndices.forEach { index ->
+            queue.getOrNull(index)?.let { prefetchAttemptAt[it.key] = now }
+        }
+        AppLog.i(
+            "Player",
+            "后台预解析 ${pendingIndices.size} 首：" +
+                pendingIndices.mapNotNull { queue.getOrNull(it)?.title }.joinToString("、"),
+        )
         prefetchJob = viewModelScope.launch {
-            val local = localFileFor(track)
-            val playable: Song
-            val resolvedSource: TrackSource
-            var notice = ""
-            var resolvedTrack = track
-            if (local != null) {
-                playable = local.first.song.copy(url = local.second)
-                resolvedSource = local.first
-            } else {
-                val pinned = pinnedProviders[track.id]
-                val result = resolvePlayable(track, pinned)
-                val ready = result.resolution as? Resolution.Ready ?: return@launch
-                playable = ready.source.song.copy(url = ready.url)
-                resolvedSource = ready.source
-                resolvedTrack = result.track
-                // 预解析阶段只保留必要提示；自动匹配成功在切歌时不再弹浮层。
-                notice = resolvedPlaybackNotice(
-                    isPreview = ready.isPreview,
-                    selectedSourceFallback = if (pinned != null && ready.source.providerId != pinned) {
-                        "所选平台不可用，已切换到${ready.source.providerName}"
-                    } else {
-                        null
+            for (targetIndex in pendingIndices) {
+                currentCoroutineContext().ensureActive()
+                if (base.value.queueId != queueId || !prefetchRevision.isCurrent(revision)) return@launch
+                val playerNow = controller ?: return@launch
+                if (playerNow.currentMediaItemIndex != currentIndex ||
+                    playerNow.nextMediaItemIndex != nextIndex ||
+                    base.value.queue.getOrNull(nextIndex)?.key != expectedNextKey
+                ) return@launch
+
+                val song = base.value.queue.getOrNull(targetIndex) ?: continue
+                if (song.url.isNotBlank()) continue
+                val track = base.value.canonicalQueue.getOrNull(targetIndex) ?: continue
+                val local = localFileFor(track)
+                val playable: Song
+                val resolvedSource: TrackSource
+                var notice = ""
+                var resolvedTrack = track
+                if (local != null) {
+                    playable = local.first.song.copy(url = local.second)
+                    resolvedSource = local.first
+                } else {
+                    val pinned = pinnedProviders[track.id]
+                    val result = resolvePlayable(track, pinned)
+                    val ready = result.resolution as? Resolution.Ready
+                    if (ready == null) {
+                        AppLog.d("Player", "后台预解析暂不可用 index=$targetIndex《${track.title}》")
+                        continue
+                    }
+                    playable = ready.source.song.copy(url = ready.url)
+                    resolvedSource = ready.source
+                    resolvedTrack = result.track
+                    notice = resolvedPlaybackNotice(
+                        isPreview = ready.isPreview,
+                        selectedSourceFallback = if (pinned != null && ready.source.providerId != pinned) {
+                            "所选平台不可用，已切换到${ready.source.providerName}"
+                        } else {
+                            null
+                        },
+                    )
+                }
+
+                currentCoroutineContext().ensureActive()
+                val latestPlayer = controller ?: return@launch
+                if (base.value.queueId != queueId || !prefetchRevision.isCurrent(revision) ||
+                    latestPlayer.currentMediaItemIndex != currentIndex ||
+                    latestPlayer.nextMediaItemIndex != nextIndex ||
+                    base.value.queue.getOrNull(nextIndex)?.key != expectedNextKey ||
+                    base.value.queue.getOrNull(targetIndex)?.key != song.key ||
+                    base.value.queue.getOrNull(targetIndex)?.url?.isNotBlank() == true
+                ) return@launch
+
+                val resolved = AggregateFeedMetadata.preserve(song, playable)
+                resolvedSources[resolvedTrack.id] = resolvedSource
+                prefetchedNotices[resolvedTrack.id] = notice
+                latestPlayer.replaceMediaItem(targetIndex, mediaItem(resolved))
+                base.value = base.value.copy(
+                    queue = base.value.queue.mapIndexed { i, queued -> if (i == targetIndex) resolved else queued },
+                    canonicalQueue = base.value.canonicalQueue.mapIndexed { i, queued ->
+                        if (i == targetIndex) resolvedTrack else queued
                     },
                 )
+                prefetchAttemptAt.remove(song.key)
+                AppLog.d("Player", "后台预解析完成 index=$targetIndex《${resolved.title}》${resolvedSource.providerName}")
+                if (analyzeNow && targetIndex == nextIndex) {
+                    analysisRequested = resolved.key
+                    app.automixAnalyzer.request(resolved)
+                }
+                prefetchLyrics(resolved)
             }
-            currentCoroutineContext().ensureActive()
-            val playerNow = controller ?: return@launch
-            // 解析期间队列变了或已经切走：别把别的歌覆盖掉
-            if (base.value.queueId != queueId || !prefetchRevision.isCurrent(revision)) return@launch
-            if (playerNow.nextMediaItemIndex != nextIndex) return@launch
-            if (base.value.queue.getOrNull(nextIndex)?.key != song.key) return@launch
-            // 前台已经先解析出来了（手动切过去走的 resolveQueueItem）：别用这份旧结果覆盖
-            if (base.value.queue.getOrNull(nextIndex)?.url?.isNotBlank() == true) return@launch
-            val resolved = AggregateFeedMetadata.preserve(song, playable)
-            resolvedSources[resolvedTrack.id] = resolvedSource
-            prefetchedNotices[resolvedTrack.id] = notice
-            playerNow.replaceMediaItem(nextIndex, mediaItem(resolved))
-            AppLog.d("Crossfade", "预解析换入 index=$nextIndex 《${resolved.title}》${resolvedSource.providerName}")
-            // 记下实际来源：后面播放 302 换源时要排除/上报的是真正在播的那个源（比如洛雪脚本），
-            // 不是歌曲的原始平台；界面上的来源标签也靠它
-            resolvedSources[resolvedTrack.id] = resolvedSource
-            base.value = base.value.copy(
-                queue = base.value.queue.mapIndexed { i, queued -> if (i == nextIndex) resolved else queued },
-                canonicalQueue = base.value.canonicalQueue.mapIndexed { i, queued -> if (i == nextIndex) resolvedTrack else queued },
-            )
-            if (analyzeNow) {
-                analysisRequested = resolved.key
-                app.automixAnalyzer.request(resolved)
-            }
-            prefetchLyrics(resolved)
         }
     }
 
@@ -10061,9 +10091,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         prefetchRevision.invalidate()
         prefetchJob?.cancel()
         prefetchJob = null
-        prefetchIndex = -1
-        prefetchKey = ""
-        prefetchAt = 0L
+        prefetchAttemptAt.clear()
         resolver.clearCache()
         val currentIndex = controller?.currentMediaItemIndex
             ?: base.value.queue.indexOfFirst { it.key == base.value.current?.key }
