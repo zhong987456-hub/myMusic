@@ -45,6 +45,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.DisposableEffect
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import com.github.mytv.music.data.announcement.AnnouncementConfig
 import kotlinx.coroutines.delay
@@ -275,7 +283,7 @@ fun AnnouncementOverlay(
                         text = if (config.forceExit) {
                             "应用将在 $remaining 秒后自动退出"
                         } else {
-                            "$remaining 秒后自动关闭",
+                            "$remaining 秒后自动关闭"
                         },
                         modifier = Modifier.padding(start = 8.dp),
                         color = Color(0xFF42645A),
@@ -292,6 +300,81 @@ fun AnnouncementOverlay(
                     )
                 }
             }
+        }
+    }
+}
+
+
+/**
+ * 开屏广告：图片由 Coil 加载（支持静态图与 GIF），MP4 使用 Media3 静音自动播放。
+ * 倒计时结束或用户点击跳过后进入公告/主界面。
+ */
+@Composable
+fun StartupAdOverlay(config: AnnouncementConfig, onFinished: () -> Unit) {
+    val url = config.startupAdUrl
+    if (url.isBlank()) {
+        LaunchedEffect(Unit) { onFinished() }
+        return
+    }
+    var remaining by remember(config) { mutableIntStateOf(config.startupAdCountdownSeconds) }
+    val isVideo = remember(url) {
+        url.substringBefore('?').substringBefore('#').endsWith(".mp4", ignoreCase = true)
+    }
+    BackHandler(enabled = true) { }
+    LaunchedEffect(config) {
+        repeat(config.startupAdCountdownSeconds) { elapsed ->
+            delay(1_000L)
+            remaining = (config.startupAdCountdownSeconds - elapsed - 1).coerceAtLeast(0)
+        }
+        onFinished()
+    }
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        if (isVideo) {
+            val context = LocalContext.current
+            val player = remember(context, url) {
+                ExoPlayer.Builder(context).build().apply {
+                    volume = 0f
+                    repeatMode = Player.REPEAT_MODE_ONE
+                }
+            }
+            DisposableEffect(player) { onDispose { player.release() } }
+            LaunchedEffect(player, url) {
+                player.setMediaItem(MediaItem.fromUri(url))
+                player.prepare()
+                player.playWhenReady = true
+            }
+            AndroidView(
+                factory = { viewContext ->
+                    PlayerView(viewContext).apply {
+                        useController = false
+                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        player = player
+                    }
+                },
+                update = { it.player = player },
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            AsyncImage(
+                model = url,
+                contentDescription = "开屏广告",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit,
+            )
+        }
+        Surface(
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 18.dp)
+                .clickable { onFinished() },
+            shape = RoundedCornerShape(50),
+            color = Color(0x99000000),
+            contentColor = Color.White,
+        ) {
+            Text(
+                text = "跳过 ${remaining}s",
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 }

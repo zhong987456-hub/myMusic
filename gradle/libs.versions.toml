@@ -83,6 +83,7 @@ lyricon-provider = { module = "io.github.proify.lyricon:provider", version.ref =
 lyricon-subscriber = { module = "io.github.proify.lyricon:subscriber", version.ref = "lyricon" }
 superlyric-api = { module = "com.github.HChenX:SuperLyricApi", version.ref = "superlyricapi" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver3", version.ref = "okhttp" }

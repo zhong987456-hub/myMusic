@@ -16,6 +16,8 @@ data class AnnouncementConfig(
     val imageWidthDp: Int,
     val imageHeightDp: Int,
     val forceExit: Boolean,
+    val startupAdUrl: String,
+    val startupAdCountdownSeconds: Int,
 ) {
     companion object {
         private fun configUrl(): String {
@@ -41,6 +43,8 @@ data class AnnouncementConfig(
                 imageWidthDp = obj.optInt("图片宽度dp", legacySize).coerceIn(100, 1000),
                 imageHeightDp = obj.optInt("图片高度dp", legacySize).coerceIn(100, 1200),
                 forceExit = obj.optBoolean("强制退出模式", false),
+                startupAdUrl = obj.optString("开屏广告图片地址", "").trim(),
+                startupAdCountdownSeconds = obj.optInt("开屏广告倒计时秒数", 5).coerceIn(1, 120),
             )
         }
 

@@ -24,6 +24,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
@@ -46,6 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.github.mytv.music.ui.MyMusicApp
 import com.github.mytv.music.ui.AnnouncementOverlay
+import com.github.mytv.music.ui.StartupAdOverlay
 import com.github.mytv.music.data.announcement.AnnouncementConfig
 import com.github.mytv.music.widget.ChartWidgetWorker
 import com.github.mytv.music.widget.WidgetLinks
@@ -123,6 +125,9 @@ class MainActivity : ComponentActivity() {
             val state by model.state.collectAsState()
             val fold by fold.collectAsState()
             val announcement by announcementConfig.collectAsState()
+            var startupAdFinished by remember(announcement) {
+                mutableStateOf(announcement?.startupAdUrl.isNullOrBlank())
+            }
             // 电视固定深色；播放页、海报墙、详情页的海报视图固定深色，打开时系统栏图标跟着变浅
             val tvDevice = remember { isTelevision() }
             // 启动屏收起后窗口底色要和界面首帧的 surface 一致；换主题、封面种子、深浅后跟着刷新
@@ -185,7 +190,11 @@ class MainActivity : ComponentActivity() {
                 ) {
                     Box(Modifier.fillMaxSize()) {
                         MyMusicApp(model)
-                        AnnouncementOverlay(config = announcement, onExitApp = { finishAffinity() })
+                        if (announcement != null && !startupAdFinished) {
+                            StartupAdOverlay(config = announcement!!, onFinished = { startupAdFinished = true })
+                        } else {
+                            AnnouncementOverlay(config = announcement, onExitApp = { finishAffinity() })
+                        }
                     }
                 }
             }

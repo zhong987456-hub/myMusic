@@ -223,6 +223,8 @@ dependencies {
     // FFmpeg 音频软解兜底：DTS/TrueHD/ALAC 等平台不保证支持的编码
     implementation(project(":lib-decoder-ffmpeg"))
     implementation(libs.coil.compose)
+    implementation(libs.coil.gif)
+    implementation(libs.androidx.media3.ui)
     implementation(libs.coil.network.okhttp)
     implementation(libs.okhttp)
     implementation(libs.nanohttpd)
