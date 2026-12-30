@@ -513,6 +513,15 @@ internal fun NavAnimatedIcon(
         sin(phase.value * PI).toFloat(),
         sin(progress.value * PI).toFloat(),
     ) else 0f
+    // DockNavView.onDraw 的水母参数：飞行时按 sin(30*flight) 摆动，
+    // 停稳后按 sin(idlePhase*2π*2.4) 轻摆；体型挤压只跟随飞行弧线。
+    val jellyFlight = if (animate) progress.value.coerceIn(0f, 1f) else 1f
+    val jellySquash = sin(jellyFlight * PI).toFloat()
+    val jellyWobble = if (jellyFlight < 1f) {
+        sin(30f * jellyFlight) * 0.34f
+    } else {
+        sin(phase.value * 2.4f * 2f * PI).toFloat() * 0.16f
+    }
     val iconTint = when {
         selected && night -> NightTokens.lime
         selected -> NavSelectedContent
@@ -536,10 +545,10 @@ internal fun NavAnimatedIcon(
                         scaleX = when (style) {
                             NavAnimStyle.StringLight -> 1f - 0.08f * hop
                             NavAnimStyle.Plane -> 1f - 0.10f * hop
-                            NavAnimStyle.Jelly -> 1f - 0.10f * hop
+                            NavAnimStyle.Jelly -> 1f - 0.10f * jellySquash
                             else -> 1f
                         }
-                        scaleY = if (style == NavAnimStyle.Jelly) 1f + 0.14f * hop else 1f
+                        scaleY = if (style == NavAnimStyle.Jelly) 1f + 0.14f * jellySquash else 1f
                     },
             ) {
                 // 画布放大仅用于完整显示光晕，图标仍保持原来的约 1.1dp 绘制比例。
@@ -708,7 +717,7 @@ internal fun NavAnimatedIcon(
                         )
                         for (i in -1..1) {
                             val x = i * width * 0.24f
-                            val wave = sin(2.2f * phase.value * 6.283f + i) * dp(2.4f)
+                            val wave = sin(2.2f * jellyWobble + i) * dp(2.4f)
                             val tentacle = Path().apply {
                                 moveTo(cx + x, cy + height * 0.06f)
                                 cubicTo(
