@@ -201,17 +201,21 @@ private fun FloatingNavBar(
         Color(0xFFD8FF4F), Color(0xFF6FC3FF), Color(0xFFFF8FB1),
         Color(0xFFB39DFF), Color(0xFFFFC46B),
     )
-    var jumpColorIndex by remember { mutableIntStateOf(-1) }
+    // DockNavView.applyColors：初始 colorIdx=0；若强调色命中跳色表则定位到对应项。
+    // BrandAmber 不在跳色表中时仍从 0 起步；第一次切换先 nextColor()，因此落到浅蓝。
+    val initialAccent = if (LocalNightStyle.current) NightTokens.lime else BrandAmber
+    val initialColorIndex = jumpColors.indexOfFirst { it == initialAccent }.let { if (it < 0) 0 else it }
+    var jumpColorIndex by remember { mutableIntStateOf(initialColorIndex) }
+    var hasJumped by remember { mutableStateOf(false) }
     var lastRoute by remember { androidx.compose.runtime.mutableStateOf(selected) }
     androidx.compose.runtime.LaunchedEffect(selected) {
         if (selected != lastRoute) {
             jumpColorIndex = (jumpColorIndex + 1) % jumpColors.size
+            hasJumped = true
             lastRoute = selected
         }
     }
-    val jumpColor = if (jumpColorIndex < 0) {
-        if (LocalNightStyle.current) NightTokens.lime else BrandAmber
-    } else jumpColors[jumpColorIndex]
+    val jumpColor = if (hasJumped) jumpColors[jumpColorIndex] else initialAccent
     // 跟着外壳配色走（详情页海报视图会换成深色），不看系统深浅色
     val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val outline = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
@@ -236,7 +240,15 @@ private fun FloatingNavBar(
             val iconX by animateDpAsState(
                 targetValue = slotWidth * selectedIndex + (slotWidth - 64.dp) / 2,
                 // DockNavView.jumpTo：520ms，p²(3−2p) 平滑插值。
-                animationSpec = tween(durationMillis = 520, easing = Easing { it * it * (3f - 2f * it) }),
+                animationSpec = tween(
+                    durationMillis = 520,
+                    // 原版 ValueAnimator 先过 AccelerateDecelerateInterpolator，
+                    // 再由更新回调执行 p²(3−2p)；这里按相同顺序复合两层插值。
+                    easing = Easing {
+                        val accelerated = (cos((it + 1f) * PI).toFloat() + 1f) / 2f
+                        accelerated * accelerated * (3f - 2f * accelerated)
+                    },
+                ),
                 label = "dockIconTravel",
             )
             Row(
