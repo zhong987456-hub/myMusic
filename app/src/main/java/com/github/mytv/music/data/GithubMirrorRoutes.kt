@@ -194,26 +194,54 @@ object GithubMirrors {
         return listOf(pinned) + applicable.filterNot { it == pinned }
     }
 
-    /** 拉取 gitee 上的最新清单并写进缓存；成功返回 true，任何失败都只当没这回事。 */
+    /**
+     * 把 raw.githubusercontent.com 直链或 gh-proxy.* 包装的 raw 地址统一还原为原始 Raw URL。
+     * 非 GitHub Raw 地址原样返回，调用方可据此决定是否需要镜像路由。
+     */
+    fun canonicalRawUrl(url: String): String? {
+        val marker = "raw.githubusercontent.com/"
+        val index = url.indexOf(marker)
+        if (index < 0) return null
+        val prefix = url.substring(0, index)
+        if (!prefix.startsWith("https://")) return null
+        val suffix = url.substring(index + marker.length)
+        if (suffix.isBlank()) return null
+        return "https://$marker$suffix"
+    }
+
+    /**
+     * 拉取本仓库 mirrors.json。此请求不能依赖刚要下载的远程清单本身：
+     * 优先使用本地缓存的动态线路，首次启动则退回 APK 内置线路，直连始终保留。
+     */
     suspend fun refreshList(context: Context): Boolean = withContext(Dispatchers.IO) {
-        try {
-            val body = listClient.newCall(
-                Request.Builder().url(REMOTE_LIST_URL).header("User-Agent", USER_AGENT).build()
-            ).execute().use { response ->
-                if (!response.isSuccessful) return@withContext false
-                response.body?.string().orEmpty()
+        val target = "$REMOTE_LIST_URL?t=${System.currentTimeMillis()}"
+        var body: String? = null
+        for (route in routes(context).filter { it.urlFor(target) != null }) {
+            val url = route.urlFor(target) ?: continue
+            try {
+                val candidate = listClient.newCall(
+                    Request.Builder().url(url).header("User-Agent", USER_AGENT)
+                        .header("Cache-Control", "no-cache").build()
+                ).execute().use { response ->
+                    if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code}")
+                    response.body?.string().orEmpty()
+                }
+                if (parseRemote(candidate) != null) {
+                    body = candidate
+                    break
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // 当前线路不可用，继续下一条；不能让镜像清单刷新影响 App 启动。
             }
-            if (parseRemote(body) == null) return@withContext false
-            prefs(context).edit()
-                .putString(SP_LIST, body)
-                .putLong(SP_LIST_AT, System.currentTimeMillis())
-                .apply()
-            true
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            false
         }
+        val valid = body ?: return@withContext false
+        prefs(context).edit()
+            .putString(SP_LIST, valid)
+            .putLong(SP_LIST_AT, System.currentTimeMillis())
+            .apply()
+        true
     }
 
     /** 缓存没过期就不拉；关键路径上可以无条件调它。 */
