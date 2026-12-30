@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -114,7 +115,7 @@ fun AnnouncementOverlay(
                 }
 
                 if (config.imageMode) {
-                    Box(
+                    BoxWithConstraints(
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -123,7 +124,7 @@ fun AnnouncementOverlay(
                             contentDescription = "公告图片",
                             modifier = Modifier
                                 .size(
-                                    width = config.imageWidthDp.dp,
+                                    width = minOf(config.imageWidthDp.dp, maxWidth),
                                     height = config.imageHeightDp.dp,
                                 )
                                 .clip(RoundedCornerShape(12.dp)),
