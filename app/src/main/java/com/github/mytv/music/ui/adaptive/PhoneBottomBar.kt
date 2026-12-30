@@ -756,11 +756,11 @@ internal fun NavAnimatedIcon(
                             close()
                         }
                         drawPath(jelly, glow.copy(alpha = 0xE1 / 255f))
-                        drawPath(jelly, Color.White.copy(alpha = 0x40 / 255f), style = Stroke(width = dp(0.9f)))
+                        drawPath(jelly, Color.White.copy(alpha = 0x08 / 255f), style = Stroke(width = dp(0.9f)))
                         drawOval(
                             Color.White.copy(alpha = 0x55 / 255f),
                             Offset(cx - width * 0.30f, cy - height * 0.36f),
-                            Size(width * 0.36f, height * 0.46f),
+                            Size(width * 0.36f, height * 0.26f),
                         )
                         for (i in -1..1) {
                             val x = i * width * 0.24f
