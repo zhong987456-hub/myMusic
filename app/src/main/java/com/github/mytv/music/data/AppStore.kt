@@ -229,7 +229,7 @@ internal fun migrateFloatingLyricsStyle(style: FloatingLyricsStyle): FloatingLyr
  */
 data class LyricStagePrefs(
     val visualizer: String = "classic",
-    val auto: LyricAutoSwitch = LyricAutoSwitch.Fixed,
+    val auto: LyricAutoSwitch = LyricAutoSwitch.Random,
     val tempoRules: List<TempoRule> = DefaultTempoRules,
     val spectrum: Boolean = false,
     val spectrumStyle: StageSpectrumStyle = StageSpectrumStyle.Flow,
