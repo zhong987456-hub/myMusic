@@ -321,8 +321,17 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        // 图标由 FloatingNavBar 中的共享动画层统一绘制，此处保留等高占位。
-        Box(Modifier.size(64.dp, 44.dp), contentAlignment = Alignment.Center) { }
+        // 闪猫原版 drawTab：未选中入口仍显示各自的常规图标；共享动画只替代当前选中图标。
+        Box(Modifier.size(64.dp, 44.dp), contentAlignment = Alignment.Center) {
+            if (!selected) {
+                Icon(
+                    tab.icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
         Text(
             tab.label,
             maxLines = 1,
@@ -597,6 +606,24 @@ internal fun NavAnimatedIcon(
                     sin(phase.value * 2f * PI).toFloat() * 1.4f.dp.toPx()
                 }
                 val cy = size.height / 2f - 3.08f.dp.toPx() - hopY
+
+                // 闪猫原版 onDraw：选中动画下方的椭圆投影，描边与填充透明度随待机相位变化。
+                val idleRipple = if (dockFlight >= 1f) {
+                    0.55f + 0.45f * sin(phase.value * 2f * PI * 2.4f).toFloat()
+                } else 1f
+                val rippleTop = size.height / 2f + 23f.dp.toPx()
+                val rippleSize = Size(30f.dp.toPx(), 8f.dp.toPx())
+                drawOval(
+                    color = glow.copy(alpha = (40f + 40f * idleRipple) / 255f),
+                    topLeft = Offset(cx - 15f.dp.toPx(), rippleTop),
+                    size = rippleSize,
+                    style = Stroke(width = 1.2f.dp.toPx()),
+                )
+                drawOval(
+                    color = glow.copy(alpha = (14f + 12f * idleRipple) / 255f),
+                    topLeft = Offset(cx - 15f.dp.toPx(), rippleTop),
+                    size = rippleSize,
+                )
 
                 // 原版 buildGlow 是固定径向渐变，不随待机呼吸改变亮度。
                 val haloRadius = 38.dp.toPx()
