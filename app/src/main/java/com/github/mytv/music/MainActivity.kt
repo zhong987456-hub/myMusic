@@ -84,7 +84,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // 公告配置独立于版本更新信息；从仓库根目录公告 JSON 静默读取，不阻塞启动。
         lifecycleScope.launch(Dispatchers.IO) {
-            val remoteConfig = AnnouncementConfig.fetch()
+            val remoteConfig = AnnouncementConfig.fetch(this@MainActivity)
             if (remoteConfig != null) {
                 announcementConfig.value = remoteConfig
             }
