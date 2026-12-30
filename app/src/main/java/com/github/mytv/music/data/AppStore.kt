@@ -634,11 +634,7 @@ class SettingsStore(
                     val current = runCatching {
                         json.decodeFromString<AggregationSettings>(values[aggregationKey] ?: "")
                     }.getOrDefault(AggregationSettings())
-                    val additions = listOf("soda", "qianqian", "bilibili", "fivesing")
-                    val migrated = current.copy(
-                        enabledProviders = (current.enabledProviders + additions).distinct(),
-                        providerPriority = (current.providerPriority + additions).distinct(),
-                    )
+                    val migrated = current.withAdditionalDefaultProviders()
                     values[aggregationKey] = json.encodeToString(migrated)
                     values[sourceDefaultsV2Key] = true
                 }
