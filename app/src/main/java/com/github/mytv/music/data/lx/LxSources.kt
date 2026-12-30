@@ -80,9 +80,15 @@ object LxSources : LxPlayback {
         }
     }
 
-    /** 内置音源列表地址：仓库根目录 Lxapi.json，urls 里每项是一个 LX 脚本地址。 */
-    private const val BUILTIN_LIST_URL =
-        "https://raw.githubusercontent.com/zhong987456-hub/myMusic/main/Lxapi.json"
+    /** 内置音源列表地址：运行时由混淆数组还原，保留原有 GitHub 镜像轮询逻辑。 */
+    private fun builtinListUrl(): String {
+        val data = intArrayOf(51,6,253,208,196,244,202,211,97,75,54,118,8,239,233,220,190,128,140,99,66,76,54,3,237,238,212,166,171,216,110,75,86,125,19,232,248,192,162,229,203,61,21,13,121,75,21,225,201,237,180,137,74,107,70,37,0,85,252,201,214,184,194,72,99,83,57,9,89,228,214,211,189)
+        return buildString(data.size) {
+            data.forEachIndexed { index, value ->
+                append((value xor ((91 + index * 23) and 0xff)).toChar())
+            }
+        }
+    }
     private const val BUILTIN_PREFS = "lx_builtin_sources"
     private const val KEY_BUILTIN_URLS = "builtin_urls"
     private const val KEY_LAST_LIST = "last_list_json"
@@ -184,7 +190,7 @@ object LxSources : LxPlayback {
         GithubMirrors.refreshListIfStale(context)
         val selected = runCatching { SettingsStore(context).state.first().githubMirror }
             .getOrNull() ?: com.github.mytv.music.data.GithubMirror.Auto
-        val target = "$BUILTIN_LIST_URL?t=${System.currentTimeMillis()}"
+        val target = "${builtinListUrl()}?t=${System.currentTimeMillis()}"
         var lastError: Exception? = null
         for (route in GithubMirrors.candidates(context, target, selected)) {
             val url = route.urlFor(target) ?: continue
