@@ -161,7 +161,7 @@ class SourceResolver(
         if (policy.mode == PlaybackMode.Auto) {
             return resolveByQuality(track, ordered, policy, explicitProvider, cookieMap, customGeneration, customSongs)
         }
-        // 「按顺序」仍严格按用户优先级选源，但最多并发探测三个平台。
+        // 「按顺序」仍严格按用户优先级选源，但最多并发探测五个平台。
         // 每个候选有独立短超时：首选平台卡住时，后面的已完成结果可立即接棒。
         return coroutineScope {
             val semaphore = Semaphore(MAX_PARALLEL_PROBES)
