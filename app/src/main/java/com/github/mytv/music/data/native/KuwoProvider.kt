@@ -1243,27 +1243,25 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
 
     /** 按 br 单档取流；接口不给 data.url 视为这一档不可用，返回 null。 */
     private suspend fun fetchKuwoAudioInfo(cookie: String, rid: String, br: String): KuwoAudioInfo? {
-        val format = if (br.contains("flac", ignoreCase = true)) "flac" else "mp3"
+        // Match the current mobile stream protocol: a fresh official-format user id, account Cookie, and random IP.
+        val randomId = "C_APK_guanwang_${System.currentTimeMillis() * 1_000_000L + Random.nextLong(1_000_000L)}"
         val url = "$MOBI_API?" + query(
-            "user" to KUWO_MOBILE_USER,
-            "source" to KUWO_MOBILE_SOURCE,
-            "type" to "convert_url_with_sign",
-            "sig" to "0",
-            "network" to "WIFI",
             "f" to "web",
-            "rid" to rid,
+            "source" to KUWO_MOBILE_SOURCE,
+            "from" to "PC",
+            "type" to "convert_url_with_sign",
             "br" to br,
-            "format" to format,
+            "rid" to rid,
+            "user" to randomId,
         )
         val body = runCatching {
-            NativeHttp.get(url, userAgent = KUWO_MOBILE_USER_AGENT)
+            NativeHttp.get(url, cookie = cookie, randomIp = true, userAgent = KUWO_USER_AGENT)
         }.getOrNull() ?: return null
         val data = runCatching { json.decodeFromString<KuwoMobiResponse>(body).data }.getOrNull()
             ?: return null
         if (data.url.isBlank()) return null
         return KuwoAudioInfo(data.url, data.bitrate, data.format)
     }
-
     /**
      * Auto 从高档往低档试，但每一档都必须用返回的 bitrate/format 复核。
      * 高档接口回 128k 时不能因为 URL 非空就停，要继续请求下一档。
@@ -1286,8 +1284,19 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
 
     private suspend fun fetchKuwoFallbackAudioInfo(cookie: String, rid: String): KuwoAudioInfo? {
         val fallbackUrl = "$PLAY_URL_FALLBACK_API?mid=$rid&type=music&httpsStatus=1"
+        var secretCookie = cookie
+        if (!secretCookie.contains("kw_token")) {
+            secretCookie = if (secretCookie.isBlank()) "kw_token=secret_token"
+            else "$secretCookie; kw_token=secret_token"
+        }
         val fallbackBody = runCatching {
-            kuwoSignedGet(fallbackUrl, KUWO_HOME)
+            NativeHttp.get(
+                fallbackUrl,
+                headers = mapOf("Secret" to "kuwo_web_secret"),
+                cookie = secretCookie,
+                randomIp = true,
+                userAgent = KUWO_USER_AGENT,
+            )
         }.getOrNull() ?: return null
         val data = runCatching {
             json.decodeFromString<KuwoPlayUrlResponse>(fallbackBody).data
@@ -2226,15 +2235,13 @@ class KuwoProvider : BaseNativeProvider(KUWO_INFO) {
         const val KUWO_HOME = "https://www.kuwo.cn/"
         const val KUWO_SESSION_COOKIE = "Hm_Iuvt_cdb524f42f23cer9b268564v7y735ewrq2324"
         const val KUWO_SESSION_TTL_MS = 30 * 60 * 1000L
-        const val KUWO_MOBILE_USER = "359307055300426"
-        const val KUWO_MOBILE_SOURCE = "kwplayer_ar_5.1.0.0_B_jiakong_vh.apk"
-        const val KUWO_MOBILE_USER_AGENT = "okhttp/3.10.0"
+        const val KUWO_MOBILE_SOURCE = "kwplayercar_ar_6.0.0.9_B_jiakong_vh.apk"
         const val SEARCH_MUSIC_API = "https://www.kuwo.cn/search/searchMusicBykeyWord"
         const val SEARCH_LEGACY_API = "http://search.kuwo.cn/r.s"
         const val PLAYLIST_DETAIL_API = "http://nplserver.kuwo.cn/pl.svc"
         const val SONG_INFO_API = "https://m.kuwo.cn/newh5/singles/songinfoandlrc"
         const val MOBI_API = "https://mobi.kuwo.cn/mobi.s"
-        const val PLAY_URL_FALLBACK_API = "https://www.kuwo.cn/api/v1/www/music/playUrl"
+        const val PLAY_URL_FALLBACK_API = "http://www.kuwo.cn/api/v1/www/music/playUrl"
         const val NEW_LYRIC_API = "http://newlyric.kuwo.cn/newlyric.lrc"
         const val RECOMMEND_API = "http://wapi.kuwo.cn/api/pc/classify/playlist/getRcmPlayList"
         const val CATEGORY_TAG_API = "http://wapi.kuwo.cn/api/pc/classify/playlist/getTagList"
