@@ -134,7 +134,7 @@ class CurrentQualityResolver(
         val ladder = runCatching { com.github.mytv.music.data.native.AudioQualityLadder.of(candidates) }.getOrNull()
         val found = Collections.synchronizedList(mutableListOf<ResolvedStreamOption>())
         val remaining = (timeoutMs - (clock() - startedAt)).coerceAtLeast(1L)
-        val semaphore = Semaphore(2)
+        val semaphore = Semaphore(3)
         withTimeoutOrNull(remaining) {
             coroutineScope {
                 candidates.map { candidate ->
