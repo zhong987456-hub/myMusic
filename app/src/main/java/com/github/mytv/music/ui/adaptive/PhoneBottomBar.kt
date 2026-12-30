@@ -240,7 +240,15 @@ private fun FloatingNavBar(
                 Modifier.offset(x = iconX, y = 0.dp).size(64.dp, 44.dp).zIndex(2f),
                 contentAlignment = Alignment.Center,
             ) {
-                NavAnimatedIcon(tabs[selectedIndex], selected = true, clickPulse = selectedIndex)
+                val travelColors = listOf(
+                    Color(0xFFFFB74D), Color(0xFF64B5F6), Color(0xFF81C784), Color(0xFFBA68C8),
+                )
+                NavAnimatedIcon(
+                    tabs[selectedIndex],
+                    selected = true,
+                    clickPulse = selectedIndex,
+                    colorOverride = travelColors[selectedIndex % travelColors.size],
+                )
             }
         }
     }
@@ -448,12 +456,13 @@ internal fun NavAnimatedIcon(
     selected: Boolean,
     clickPulse: Int = 0,
     styleOverride: NavAnimStyle? = null,
+    colorOverride: Color? = null,
 ) {
     val appearance = LocalAppearance.current
     val style = styleOverride ?: appearance.navAnim
     val animate = selected && !appearance.reduceMotion && style != NavAnimStyle.None
     val night = LocalNightStyle.current
-    val glow = if (night) NightTokens.lime else BrandAmber
+    val glow = colorOverride ?: if (night) NightTokens.lime else BrandAmber
 
     // 选中/重复点按时做一次较大的弹跳；平时保留轻柔的待机起伏。
     val progress = remember(tab.route, style) { Animatable(0f) }
