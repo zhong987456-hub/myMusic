@@ -504,7 +504,17 @@ internal fun NavAnimatedIcon(
     LaunchedEffect(selected, style, appearance.reduceMotion, clickPulse) {
         if (animate) {
             progress.snapTo(0f)
-            progress.animateTo(1f, tween(durationMillis = 520))
+            progress.animateTo(
+                1f,
+                tween(
+                    durationMillis = 520,
+                    // 与共享图标位置完全一致：先 AccelerateDecelerate，再执行原版 smoothstep。
+                    easing = Easing {
+                        val accelerated = (cos((it + 1f) * PI).toFloat() + 1f) / 2f
+                        accelerated * accelerated * (3f - 2f * accelerated)
+                    },
+                ),
+            )
         } else {
             progress.snapTo(0f)
         }
