@@ -555,7 +555,7 @@ internal fun NavAnimatedIcon(
                 .size(88.dp)
                     .graphicsLayer {
                         rotationZ = when (style) {
-                            NavAnimStyle.StringLight -> 4.5f * hop
+                            NavAnimStyle.StringLight -> dockRotation * 0.7f
                             NavAnimStyle.Cat -> dockRotation * 0.25f * directionOverride
                             NavAnimStyle.Plane -> dockRotation * 1.15f
                             NavAnimStyle.Note -> 0.3f * dockRotation * directionOverride
@@ -564,7 +564,7 @@ internal fun NavAnimatedIcon(
                         scaleX = when (style) {
                             NavAnimStyle.StringLight -> directionOverride.toFloat()
                             NavAnimStyle.Plane -> directionOverride.toFloat()
-                            NavAnimStyle.Jelly -> 1f - 0.10f * jellySquash
+                            NavAnimStyle.Jelly -> directionOverride * (1f - 0.10f * jellySquash)
                             NavAnimStyle.Firefly -> directionOverride.toFloat()
                             else -> 1f
                         }
