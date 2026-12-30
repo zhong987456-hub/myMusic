@@ -546,30 +546,43 @@ internal fun NavAnimatedIcon(
                 val stroke = Stroke(width = 2.0f * unit, cap = StrokeCap.Round)
                 when (style) {
                     NavAnimStyle.StringLight -> {
-                        // 线条猫：猫耳、脸部轮廓、胡须与摆动尾线。
-                        val head = Path().apply {
-                            moveTo(cx - r * 0.82f, cy - r * 0.08f)
-                            lineTo(cx - r * 0.92f, cy - r * 0.92f)
-                            lineTo(cx - r * 0.20f, cy - r * 0.62f)
-                            quadraticTo(cx, cy - r * 0.76f, cx + r * 0.20f, cy - r * 0.62f)
-                            lineTo(cx + r * 0.92f, cy - r * 0.92f)
-                            lineTo(cx + r * 0.82f, cy - r * 0.08f)
-                            cubicTo(cx + r * 0.70f, cy + r * 0.82f, cx - r * 0.70f, cy + r * 0.82f, cx - r * 0.82f, cy - r * 0.08f)
+                        // 闪猫原版 DockNavView.drawFish：尖耳轮廓、弧形脸线、侧鳍与眼睛。
+                        val dp = { value: Float -> value.dp.toPx() }
+                        val fishRadius = dp(9.2f)
+                        val outline = Path().apply {
+                            moveTo(cx - fishRadius * 0.78f, cy - fishRadius * 0.34f)
+                            lineTo(cx - fishRadius * 0.54f, cy - fishRadius * 1.14f)
+                            lineTo(cx - fishRadius * 0.10f, cy - fishRadius * 0.78f)
+                            cubicTo(
+                                cx - fishRadius * 0.04f, cy - fishRadius * 0.84f,
+                                cx - fishRadius * 0.04f, cy + fishRadius * 0.04f,
+                                cx + fishRadius * 0.10f, cy - fishRadius * 0.78f,
+                            )
+                            lineTo(cx + fishRadius * 0.54f, cy - fishRadius * 1.14f)
+                            lineTo(cx + fishRadius * 0.78f, cy - fishRadius * 0.34f)
+                            cubicTo(cx + fishRadius, cy - fishRadius * 0.02f, cx + fishRadius * 0.90f, cy + fishRadius * 0.70f, cx, cy + fishRadius * 0.84f)
+                            cubicTo(cx - fishRadius * 0.90f, cy + fishRadius * 0.70f, cx - fishRadius, cy - fishRadius * 0.02f, cx - fishRadius * 0.78f, cy - fishRadius * 0.34f)
                             close()
                         }
-                        drawPath(head, glow, style = stroke)
-                        drawLine(glow, Offset(cx - r * 0.50f, cy + r * 0.12f), Offset(cx - r * 1.12f, cy - r * 0.02f), strokeWidth = unit)
-                        drawLine(glow, Offset(cx - r * 0.50f, cy + r * 0.32f), Offset(cx - r * 1.08f, cy + r * 0.42f), strokeWidth = unit)
-                        drawLine(glow, Offset(cx + r * 0.50f, cy + r * 0.12f), Offset(cx + r * 1.12f, cy - r * 0.02f), strokeWidth = unit)
-                        drawLine(glow, Offset(cx + r * 0.50f, cy + r * 0.32f), Offset(cx + r * 1.08f, cy + r * 0.42f), strokeWidth = unit)
-                        drawCircle(glow, r * 0.075f, Offset(cx - r * 0.30f, cy + r * 0.10f))
-                        drawCircle(glow, r * 0.075f, Offset(cx + r * 0.30f, cy + r * 0.10f))
-                        drawArc(glow, 15f, 150f, false, Offset(cx - r * 0.22f, cy + r * 0.12f), Size(r * 0.44f, r * 0.34f), style = Stroke(width = unit))
-                        val tail = Path().apply {
-                            moveTo(cx + r * 0.70f, cy + r * 0.62f)
-                            cubicTo(cx + r * 1.25f, cy + r * 0.95f, cx + r * 1.35f, cy + r * 0.30f, cx + r * 1.05f, cy + r * 0.12f)
+                        drawPath(outline, glow.copy(alpha = 0x22 / 255f), style = Stroke(width = dp(4.4f), cap = StrokeCap.Round))
+                        drawPath(outline, glow, style = Stroke(width = dp(1.7f), cap = StrokeCap.Round))
+                        val fin = Path().apply {
+                            moveTo(cx + fishRadius * 0.75f, cy + fishRadius * 0.52f)
+                            cubicTo(
+                                cx + fishRadius * 1.34f, cy + fishRadius * 0.46f + dp(1.2f) * hop,
+                                cx + fishRadius * 1.30f, cy + fishRadius * 0.12f + dp(1.2f) * hop,
+                                cx + fishRadius * 0.96f, cy + fishRadius * 0.48f,
+                            )
                         }
-                        drawPath(tail, glow.copy(alpha = pulse), style = Stroke(width = 1.6f * unit, cap = StrokeCap.Round))
+                        drawPath(fin, glow.copy(alpha = 0x22 / 255f), style = Stroke(width = dp(4f), cap = StrokeCap.Round))
+                        drawPath(fin, glow, style = Stroke(width = dp(1.7f), cap = StrokeCap.Round))
+                        drawCircle(glow, dp(2f), Offset(cx - fishRadius * 0.30f, cy - fishRadius * 0.04f))
+                        drawCircle(glow, dp(2f), Offset(cx + fishRadius * 0.30f, cy - fishRadius * 0.04f))
+                        val detail = Stroke(width = dp(0.92f), cap = StrokeCap.Round)
+                        drawLine(glow, Offset(cx - fishRadius * 0.92f, cy + fishRadius * 0.42f), Offset(cx - fishRadius * 0.42f, cy + fishRadius * 0.17f), strokeWidth = detail.width)
+                        drawLine(glow, Offset(cx - fishRadius * 0.94f, cy + fishRadius * 0.32f), Offset(cx - fishRadius * 0.44f, cy + fishRadius * 0.32f), strokeWidth = detail.width)
+                        drawLine(glow, Offset(cx + fishRadius * 0.42f, cy + fishRadius * 0.17f), Offset(cx + fishRadius * 0.92f, cy + fishRadius * 0.42f), strokeWidth = detail.width)
+                        drawLine(glow, Offset(cx + fishRadius * 0.44f, cy + fishRadius * 0.32f), Offset(cx + fishRadius * 0.94f, cy + fishRadius * 0.32f), strokeWidth = detail.width)
                     }
                     NavAnimStyle.Cat -> {
                         // 闪猫原版 DockNavView.drawCatNav：双三角耳、圆脸、深色双眼和四根胡须。
