@@ -22,7 +22,7 @@ class AggregateSearchEngine(
     private val splitOverrides: () -> Set<String> = { emptySet() },
     private val mergeOverrides: () -> Map<String, String> = { emptyMap() },
     private val limitPerProvider: Int = 20,
-    private val timeoutMs: Long = 6_000,
+    private val timeoutMs: Long = 5_000,
     /** 某些源在一次搜索里要串起多个上游（music.op.wiki），给它们单独放宽。 */
     private val timeoutOverridesMs: Map<String, Long> = emptyMap(),
 ) {
@@ -62,7 +62,7 @@ class AggregateSearchEngine(
         results.putAll(existing)
         val states = ConcurrentHashMap<String, ProviderSearchState>()
         val moreAvailable = ConcurrentHashMap<String, Boolean>()
-        val semaphore = Semaphore(3)
+        val semaphore = Semaphore(5)
 
         supervisorScope {
             enabled.forEach { provider ->
