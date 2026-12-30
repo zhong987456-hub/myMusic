@@ -633,18 +633,53 @@ internal fun NavAnimatedIcon(
                         drawCircle(glow.copy(alpha = 0x78 / 255f), dp(0.8f), Offset(cx - dp(13f), cy - dp(2f)))
                     }
                     NavAnimStyle.Jelly -> {
-                        val squash = 1f + 0.12f * sin(phase.value * PI * 2).toFloat()
+                        // 闪猫原版 DockNavView.drawJelly：宽扁水母主体、半透明描边、三根摆动触须和双眼。
+                        val dp = { value: Float -> value.dp.toPx() }
+                        val width = dp(20f)
+                        val height = dp(15f)
+                        val halfWidth = width / 2f
+                        val halfHeight = height / 2f
                         val jelly = Path().apply {
-                            moveTo(cx - r, cy + r * 0.58f)
-                            cubicTo(cx - r * 1.12f, cy - r * 0.25f, cx - r * 0.72f, cy - r, cx, cy - r * 0.92f)
-                            cubicTo(cx + r * 0.78f, cy - r, cx + r * 1.12f, cy - r * 0.20f, cx + r, cy + r * 0.58f)
-                            quadraticTo(cx, cy + r * 1.18f * squash, cx - r, cy + r * 0.58f)
+                            moveTo(cx - halfWidth, cy + halfHeight * 0.12f)
+                            cubicTo(
+                                cx - halfWidth, cy - height * 0.78f,
+                                cx + halfWidth, cy - height * 0.78f,
+                                cx + halfWidth, cy + halfHeight * 0.12f,
+                            )
+                            quadraticTo(cx + width * 0.26f, cy + height * 0.38f, cx + width * 0.08f, cy + height * 0.10f)
+                            quadraticTo(cx, cy - height * 0.04f, cx - width * 0.08f, cy + height * 0.10f)
+                            quadraticTo(cx - width * 0.26f, cy + height * 0.38f, cx - halfWidth, cy + halfHeight * 0.12f)
                             close()
                         }
-                        drawPath(jelly, glow.copy(alpha = 0.88f))
-                        drawCircle(Color.White.copy(alpha = 0.9f), r * 0.08f, Offset(cx - r * 0.28f, cy + r * 0.05f))
-                        drawCircle(Color.White.copy(alpha = 0.9f), r * 0.08f, Offset(cx + r * 0.28f, cy + r * 0.05f))
-                        drawLine(Color.White.copy(alpha = 0.85f), Offset(cx - r * 0.16f, cy + r * 0.36f), Offset(cx + r * 0.16f, cy + r * 0.36f), strokeWidth = unit)
+                        drawPath(jelly, glow.copy(alpha = 0xE1 / 255f))
+                        drawPath(jelly, Color.White.copy(alpha = 0x40 / 255f), style = Stroke(width = dp(0.9f)))
+                        drawOval(
+                            Color.White.copy(alpha = 0x55 / 255f),
+                            Offset(cx - width * 0.30f, cy - height * 0.36f),
+                            Size(width * 0.36f, height * 0.46f),
+                        )
+                        for (i in -1..1) {
+                            val x = i * width * 0.24f
+                            val wave = sin(2.2f * phase.value * 6.283f + i) * dp(2.4f)
+                            val tentacle = Path().apply {
+                                moveTo(cx + x, cy + height * 0.06f)
+                                cubicTo(
+                                    cx + x + wave, cy + height * 0.24f,
+                                    cx + x - wave, cy + height * 0.34f,
+                                    cx + x + wave * 0.6f, cy + height * 0.46f,
+                                )
+                            }
+                            drawPath(
+                                tentacle,
+                                glow.copy(alpha = 0xBE / 255f),
+                                style = Stroke(width = dp(1.4f), cap = StrokeCap.Round),
+                            )
+                        }
+                        val darkEye = Color(0xFF0A0E14)
+                        drawCircle(darkEye, dp(1.6f), Offset(cx - dp(4.2f), cy - dp(1.2f)))
+                        drawCircle(darkEye, dp(1.6f), Offset(cx + dp(4.2f), cy - dp(1.2f)))
+                        drawCircle(Color.White.copy(alpha = 0x55 / 255f), dp(1.1f), Offset(cx - dp(2.9f), cy - dp(0.6f)))
+                        drawCircle(Color.White.copy(alpha = 0x55 / 255f), dp(1.1f), Offset(cx + dp(2.9f), cy - dp(0.6f)))
                     }
                     NavAnimStyle.Plane -> {
                         // 闪猫原版 DockNavView.drawPlane：三段尾迹、双翼分色机身和中轴描线。
