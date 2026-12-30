@@ -9,7 +9,7 @@
   "倒计时秒数": 10,
   "倒计时说明": "公告自动关闭时间，单位为秒",
   
-  "开屏广告开关": true,
+  "开屏广告开关": false,
   "开屏广告开关说明": "true=开启开屏广告；false=关闭开屏广告并跳过广告等待，快速进入App（公告仍由公告开关单独控制）",
   
   "开屏广告图片地址": "https://raw.githubusercontent.com/zhong987456-hub/kutv/main/YaoSuo20261230230057.jpg",
