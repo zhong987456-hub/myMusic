@@ -529,6 +529,14 @@ internal fun NavAnimatedIcon(
     } else {
         sin(phase.value * 2.4f * 2f * PI).toFloat() * 0.16f
     }
+    // DockNavView.onDraw：飞行时旋转=-faceDir*18*sin(2π*flight)，
+    // 停稳后旋转=3*sin(2π*idlePhase)；纸飞机和猫分别再乘原版系数。
+    val dockFlight = if (clickPulse > 0) progress.value.coerceIn(0f, 1f) else 1f
+    val dockRotation = if (dockFlight < 1f) {
+        -directionOverride * 18f * sin(dockFlight * 2f * PI).toFloat()
+    } else {
+        3f * sin(phase.value * 2f * PI).toFloat()
+    }
     val iconTint = when {
         selected && night -> NightTokens.lime
         selected -> NavSelectedContent
@@ -544,14 +552,14 @@ internal fun NavAnimatedIcon(
                     .graphicsLayer {
                         rotationZ = when (style) {
                             NavAnimStyle.StringLight -> 4.5f * hop
-                            NavAnimStyle.Cat -> 1.5f * hop
-                            NavAnimStyle.Plane -> 6.9f * hop
+                            NavAnimStyle.Cat -> dockRotation * 0.25f * directionOverride
+                            NavAnimStyle.Plane -> dockRotation * 1.15f
                             NavAnimStyle.Note -> 6f * hop
                             else -> 0f
                         }
                         scaleX = when (style) {
                             NavAnimStyle.StringLight -> 1f - 0.08f * hop
-                            NavAnimStyle.Plane -> 1f - 0.10f * hop
+                            NavAnimStyle.Plane -> directionOverride.toFloat()
                             NavAnimStyle.Jelly -> 1f - 0.10f * jellySquash
                             NavAnimStyle.Firefly -> directionOverride.toFloat()
                             else -> 1f
@@ -684,7 +692,7 @@ internal fun NavAnimatedIcon(
                         val wingColor = Color(0x70FFFFFF)
                         // 原版 drawFirefly：两片翅膀分别绕 (0,-3dp) 反向摆动，
                         // 摆角为 30 + 26 * p5；整只萤火虫再按 faceDir 水平镜像。
-                        val wingAngle = 30f + 26f * sin(phase.value * 2f * PI * 3.4f).toFloat()
+                        val wingAngle = 30f + 26f * jellyWobble
                         val wingPivot = Offset(cx, cy - dp(3f))
                         rotate(wingAngle, pivot = wingPivot) {
                             drawOval(
