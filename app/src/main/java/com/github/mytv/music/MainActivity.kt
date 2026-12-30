@@ -23,6 +23,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -190,7 +191,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     Box(Modifier.fillMaxSize()) {
                         MyMusicApp(model)
-                        if (announcement != null && announcement.startupAdEnabled && announcement.startupAdUrl.isNotBlank() && !startupAdFinished) {
+                        if (announcement?.startupAdEnabled == true && !announcement!!.startupAdUrl.isBlank() && !startupAdFinished) {
                             StartupAdOverlay(config = announcement!!, onFinished = { startupAdFinished = true })
                         } else {
                             AnnouncementOverlay(config = announcement, onExitApp = { finishAffinity() })
