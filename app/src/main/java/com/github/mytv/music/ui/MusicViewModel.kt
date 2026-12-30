@@ -8539,6 +8539,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             prefetchJob?.cancel()
             prefetchJob = null
             prefetchRevision.invalidate()
+            prefetchAttemptAt.clear()
             val index = controller?.currentMediaItemIndex ?: return
             val song = base.value.queue.getOrNull(index) ?: return
             val track = base.value.canonicalQueue.getOrNull(index)
