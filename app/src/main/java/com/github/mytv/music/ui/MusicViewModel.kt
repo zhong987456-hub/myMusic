@@ -5641,8 +5641,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 .getOrNull()
         }
-        var ready = resolved?.resolution as? Resolution.Ready
-        if (resolved == null || ready == null || ready.url.isBlank()) {
+        val initialReady = resolved?.resolution as? Resolution.Ready
+        if (resolved == null || initialReady == null || initialReady.url.isBlank()) {
             val text = resolved?.let { noSourceMessage(it.track, it.resolution) }
                 ?.takeIf { it.isNotBlank() }
                 ?: failure?.message?.takeIf { it.isNotBlank() }
@@ -5650,6 +5650,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             failDownload(text)
             return
         }
+        var ready: Resolution.Ready = initialReady
         // 试听片段不是整曲，不能落成「已下载」（正常流程里 forDownload 已经排除了它，这里兜底）
         if (ready.isPreview) {
             failDownload("「${song.title}」当前账号只能试听，无法下载整曲")
