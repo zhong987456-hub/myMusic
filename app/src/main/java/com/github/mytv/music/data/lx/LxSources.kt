@@ -766,26 +766,56 @@ object LxSources : LxPlayback {
     }
 
     private suspend fun download(url: String): String = withContext(Dispatchers.IO) {
-        client.newCall(Request.Builder().url(url).header("Accept", "text/javascript,text/plain,*/*").build())
-            .execute().use { response ->
-                if (!response.isSuccessful) throw IllegalStateException("下载失败：HTTP ${response.code}")
-                val body = response.body
-                if (body.contentLength() > MAX_SCRIPT_BYTES) throw IllegalStateException("脚本超过 2 MB，无法导入")
-                val bytes = body.byteStream().use { input ->
-                    val output = java.io.ByteArrayOutputStream()
-                    val buffer = ByteArray(16 * 1024)
-                    var total = 0
-                    while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        total += count
-                        if (total > MAX_SCRIPT_BYTES) throw IllegalStateException("脚本超过 2 MB，无法导入")
-                        output.write(buffer, 0, count)
+        val context = appContext
+        val rawTarget = GithubMirrors.canonicalRawUrl(url)
+        val routes = if (context != null && rawTarget != null) {
+            GithubMirrors.refreshListIfStale(context)
+            val selected = runCatching { SettingsStore(context).state.first().githubMirror }
+                .getOrNull() ?: com.github.mytv.music.data.GithubMirror.Auto
+            GithubMirrors.candidates(context, rawTarget, selected)
+        } else {
+            emptyList()
+        }
+        val attempts = if (rawTarget != null && routes.isNotEmpty()) {
+            routes.mapNotNull { route -> route.urlFor(rawTarget)?.let { route.label to it } }
+        } else {
+            listOf("原始地址" to url)
+        }
+        var lastError: Exception? = null
+        for ((label, candidateUrl) in attempts) {
+            try {
+                val script = client.newCall(
+                    Request.Builder().url(candidateUrl)
+                        .header("Accept", "text/javascript,text/plain,*/*")
+                        .header("Cache-Control", "no-cache").build(),
+                ).execute().use { response ->
+                    if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code}")
+                    val body = response.body
+                    if (body.contentLength() > MAX_SCRIPT_BYTES) throw IllegalStateException("脚本超过 2 MB，无法导入")
+                    val bytes = body.byteStream().use { input ->
+                        val output = java.io.ByteArrayOutputStream()
+                        val buffer = ByteArray(16 * 1024)
+                        var total = 0
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            if (total > MAX_SCRIPT_BYTES) throw IllegalStateException("脚本超过 2 MB，无法导入")
+                            output.write(buffer, 0, count)
+                        }
+                        output.toByteArray()
                     }
-                    output.toByteArray()
+                    decodeUtf8(bytes)
                 }
-                decodeUtf8(bytes)
+                return@withContext script
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                lastError = error
+                AppLog.w("LxSources", "音源脚本经 $label 下载失败，切换下一条线路：${error.readableMessage()}")
             }
+        }
+        throw lastError ?: IllegalStateException("没有可用的音源脚本下载线路")
     }
 
     private fun normalizeUrl(value: String): String {
