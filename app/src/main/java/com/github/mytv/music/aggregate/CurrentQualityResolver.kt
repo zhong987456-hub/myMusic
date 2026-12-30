@@ -120,12 +120,16 @@ class CurrentQualityResolver(
         allowPreview: Boolean,
     ): List<ResolvedStreamOption> {
         val startedAt = clock()
-        val candidates = withTimeoutOrNull(timeoutMs) {
+        // 部分平台的「账号音质能力」接口依赖固定探测曲，偶发空结果/慢响应不能让整张音质表消失。
+        // 先短时间取平台声明档位；没有结果时用通用候选对当前歌曲逐档实测，最终仍只显示成功的流。
+        val discoveryBudget = minOf(CAPABILITY_DISCOVERY_TIMEOUT_MS, (timeoutMs / 2).coerceAtLeast(1L))
+        val discovered = withTimeoutOrNull(discoveryBudget) {
             runCatching { candidateOptions(track, source) }.getOrElse { error ->
                 if (error is CancellationException) throw error
                 emptyList()
             }
         }.orEmpty()
+        val candidates = (discovered.ifEmpty { FALLBACK_QUALITY_CANDIDATES })
             .filter { it.value != AudioQuality.Auto }
             .filter { it.value != AudioQuality.Preview || allowPreview || default.actual == AudioQuality.Preview }
             .distinctBy { it.value }
@@ -285,6 +289,15 @@ class CurrentQualityResolver(
     }
 
     companion object {
+        private const val CAPABILITY_DISCOVERY_TIMEOUT_MS = 2_500L
+        private val FALLBACK_QUALITY_CANDIDATES = listOf(
+            AudioQualityOption(AudioQuality.HiRes, AudioQuality.HiRes.displayLabel),
+            AudioQualityOption(AudioQuality.Lossless, AudioQuality.Lossless.displayLabel),
+            AudioQualityOption(AudioQuality.High, AudioQuality.High.displayLabel),
+            AudioQualityOption(AudioQuality.Higher, AudioQuality.Higher.displayLabel),
+            AudioQualityOption(AudioQuality.Standard, AudioQuality.Standard.displayLabel),
+        )
+
         fun qualitySourceKey(source: TrackSource): String =
             source.providerId + ":" + source.resolutionKey.ifBlank { source.song.key }
 
