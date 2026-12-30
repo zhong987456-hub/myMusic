@@ -1,5 +1,12 @@
 package com.github.mytv.music.data.announcement
 
+import android.content.Context
+import com.github.mytv.music.data.GithubMirror
+import com.github.mytv.music.data.GithubMirrors
+import com.github.mytv.music.data.SettingsStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -50,23 +57,34 @@ data class AnnouncementConfig(
             )
         }
 
-        fun fetch(): AnnouncementConfig? {
-            val connection = (URL(configUrl()).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 5_000
-                readTimeout = 5_000
-                useCaches = false
-                setRequestProperty("Cache-Control", "no-cache")
-                setRequestProperty("User-Agent", "Guixian-Announcement")
+        suspend fun fetch(context: Context): AnnouncementConfig? = withContext(Dispatchers.IO) {
+            GithubMirrors.refreshListIfStale(context)
+            val selected = runCatching { SettingsStore(context).state.first().githubMirror }
+                .getOrNull() ?: GithubMirror.Auto
+            val target = configUrl()
+            for (route in GithubMirrors.candidates(context, target, selected)) {
+                val url = route.urlFor(target) ?: continue
+                val connection = runCatching {
+                    (URL(url).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = 5_000
+                        readTimeout = 5_000
+                        useCaches = false
+                        setRequestProperty("Cache-Control", "no-cache")
+                        setRequestProperty("User-Agent", "Guixian-Announcement")
+                    }
+                }.getOrNull() ?: continue
+                try {
+                    if (connection.responseCode !in 200..299) continue
+                    val json = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    return@withContext runCatching { parse(json) }.getOrNull()
+                } catch (_: Exception) {
+                    // 当前镜像失败或内容无效，继续尝试下一条线路。
+                } finally {
+                    connection.disconnect()
+                }
             }
-            return try {
-                if (connection.responseCode !in 200..299) return null
-                connection.inputStream.bufferedReader(Charsets.UTF_8).use { parse(it.readText()) }
-            } catch (_: Exception) {
-                null
-            } finally {
-                connection.disconnect()
-            }
+            null
         }
     }
 }
