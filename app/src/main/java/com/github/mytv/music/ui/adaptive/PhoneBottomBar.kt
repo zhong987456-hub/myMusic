@@ -208,14 +208,7 @@ private fun FloatingNavBar(
     val initialColorIndex = jumpColors.indexOfFirst { it == initialAccent }.let { if (it < 0) 0 else it }
     var jumpColorIndex by remember { mutableIntStateOf(initialColorIndex) }
     var hasJumped by remember { mutableStateOf(false) }
-    var lastRoute by remember { androidx.compose.runtime.mutableStateOf(selected) }
-    androidx.compose.runtime.LaunchedEffect(selected) {
-        if (selected != lastRoute) {
-            jumpColorIndex = (jumpColorIndex + 1) % jumpColors.size
-            hasJumped = true
-            lastRoute = selected
-        }
-    }
+    var jumpPulse by remember { mutableIntStateOf(0) }
     val jumpColor = if (hasJumped) jumpColors[jumpColorIndex] else initialAccent
     // 跟着外壳配色走（详情页海报视图会换成深色），不看系统深浅色
     val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
@@ -260,7 +253,14 @@ private fun FloatingNavBar(
                     NavCapsuleItem(
                         tab = tab,
                         selected = selected == tab.route,
-                        onClick = { onSelect(tab.route) },
+                        onClick = {
+                            // 与 DockNavView.jumpTo 一致：由用户点击触发跳色和跳跃；
+                            // 外部页面状态恢复/程序化切换不擅自改变动画颜色。
+                            jumpColorIndex = (jumpColorIndex + 1) % jumpColors.size
+                            hasJumped = true
+                            jumpPulse++
+                            onSelect(tab.route)
+                        },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -273,7 +273,7 @@ private fun FloatingNavBar(
                 NavAnimatedIcon(
                     tabs[selectedIndex],
                     selected = true,
-                    clickPulse = selectedIndex,
+                    clickPulse = jumpPulse,
                     colorOverride = jumpColor,
                 )
             }
