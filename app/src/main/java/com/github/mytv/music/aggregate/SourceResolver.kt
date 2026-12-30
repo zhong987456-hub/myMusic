@@ -442,7 +442,7 @@ class SourceResolver(
     }
 
     private companion object {
-        const val MAX_PARALLEL_PROBES = 3
+        const val MAX_PARALLEL_PROBES = 5
         const val PRIORITY_PROBE_TIMEOUT_MS = 3_500L
         const val QUALITY_PROBE_TIMEOUT_MS = 5_000L
         const val CUSTOM_PRIORITY_PROBE_TIMEOUT_MS = 15_000L
