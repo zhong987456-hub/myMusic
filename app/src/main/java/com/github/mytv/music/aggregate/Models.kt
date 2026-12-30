@@ -155,6 +155,15 @@ data class AggregationSettings(
 ) {
     fun threshold(): Float = if (matchStrictness == MatchStrictness.Strict) 0.92f else 0.88f
 
+    /** 只给已有设置补入本次新增的默认平台；原有启用项、关闭项以外的偏好和顺序均保留。 */
+    fun withAdditionalDefaultProviders(): AggregationSettings {
+        val additions = listOf("soda", "qianqian", "bilibili", "fivesing")
+        return copy(
+            enabledProviders = (enabledProviders + additions).distinct(),
+            providerPriority = (providerPriority + additions).distinct(),
+        )
+    }
+
     fun enabledOrDefault(available: List<String>): List<String> =
         enabledProviders.filter { it in available }
 
