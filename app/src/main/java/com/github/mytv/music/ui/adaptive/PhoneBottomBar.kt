@@ -535,18 +535,28 @@ internal fun NavAnimatedIcon(
     // 停稳后按 sin(idlePhase*2π*2.4) 轻摆；体型挤压只跟随飞行弧线。
     val jellyFlight = if (jumpAnimationActive) progress.value.coerceIn(0f, 1f) else 1f
     val jellySquash = sin(jellyFlight * PI).toFloat()
-    // DockNavView.onDraw：飞行时旋转=-faceDir*18*sin(2π*flight)，
-    // 停稳后旋转=3*sin(2π*idlePhase)；纸飞机和猫分别再乘原版系数。
+    // 原版 onDraw 的 p5 同时传给线条猫鱼鳍和水母触须：
+    // 飞行时 sin(30*flight)*0.34，停稳后 sin(idlePhase*2π*2.4)*0.16。
+    val jellyWobble = if (jellyFlight < 1f) {
+        sin(30f * jellyFlight) * 0.34f
+    } else {
+        sin(phase.value * 2f * PI * 2.4f).toFloat() * 0.16f
+    }
+    // 原版 onDraw 基础旋转：飞行时=-faceDir*18*sin(2π*flight)，
+    // 停稳后=3*sin(2π*idlePhase)；各图标再按自身方法应用方向与系数。
     val dockFlight = if (jumpAnimationActive) progress.value.coerceIn(0f, 1f) else 1f
     val dockRotation = if (dockFlight < 1f) {
         -directionOverride * 18f * sin(dockFlight * 2f * PI).toFloat()
     } else {
         3f * sin(phase.value * 2f * PI).toFloat()
     }
-    // 原版 onDraw 传给萤火/音符的 p5：飞行取 flight，停稳取 idlePhase，
-    // 再统一计算 sin(phase * 2π * 3.4)，不是水母专用的 0.34 振幅。
-    val dockDynamicPhase = if (dockFlight < 1f) dockFlight else phase.value
-    val dockDynamic = sin(dockDynamicPhase * 2f * PI * 3.4f).toFloat()
+    // 原版 drawFirefly 的 p5：飞行取 flight，停稳取 idlePhase，
+    // 再计算 sin(phase * 2π * 3.4) 作为翅膀摆角输入。
+    val dockDynamic = if (dockFlight < 1f) {
+        sin(dockFlight * 2f * PI * 3.4f).toFloat()
+    } else {
+        sin(phase.value * 2f * PI * 3.4f).toFloat()
+    }
     val iconTint = when {
         selected && night -> NightTokens.lime
         selected -> NavSelectedContent
@@ -645,8 +655,8 @@ internal fun NavAnimatedIcon(
                         val fin = Path().apply {
                             moveTo(cx + fishRadius * 0.70f, cy + fishRadius * 0.52f)
                             cubicTo(
-                                cx + fishRadius * 1.34f, cy + fishRadius * 0.46f + fishRadius * 1.7f * dockDynamic,
-                                cx + fishRadius * 1.30f, cy - fishRadius * 0.12f + fishRadius * 1.7f * dockDynamic,
+                                cx + fishRadius * 1.34f, cy + fishRadius * 0.46f + fishRadius * 1.7f * jellyWobble,
+                                cx + fishRadius * 1.30f, cy - fishRadius * 0.12f + fishRadius * 1.7f * jellyWobble,
                                 cx + fishRadius * 0.96f, cy - fishRadius * 0.48f,
                             )
                         }
@@ -748,15 +758,15 @@ internal fun NavAnimatedIcon(
                         val halfWidth = width / 2f
                         val halfHeight = height / 2f
                         val jelly = Path().apply {
-                            moveTo(cx - halfWidth, cy + halfHeight * 0.12f)
+                            moveTo(cx - halfWidth, cy + height * 0.12f)
                             cubicTo(
                                 cx - halfWidth, cy - height * 0.78f,
                                 cx + halfWidth, cy - height * 0.78f,
-                                cx + halfWidth, cy + halfHeight * 0.12f,
+                                cx + halfWidth, cy + height * 0.12f,
                             )
                             quadraticTo(cx + width * 0.26f, cy + height * 0.38f, cx + width * 0.08f, cy + height * 0.10f)
                             quadraticTo(cx, cy - height * 0.04f, cx - width * 0.08f, cy + height * 0.10f)
-                            quadraticTo(cx - width * 0.26f, cy + height * 0.38f, cx - halfWidth, cy + halfHeight * 0.12f)
+                            quadraticTo(cx - width * 0.26f, cy + height * 0.38f, cx - halfWidth, cy + height * 0.12f)
                             close()
                         }
                         drawPath(jelly, glow.copy(alpha = 0xE1 / 255f))
@@ -768,7 +778,7 @@ internal fun NavAnimatedIcon(
                         )
                         for (i in -1..1) {
                             val x = i * width * 0.24f
-                            val wave = sin(2.2f * dockDynamicPhase + i) * dp(2.4f)
+                            val wave = sin(2.2f * jellyWobble + i) * dp(2.4f)
                             val tentacle = Path().apply {
                                 moveTo(cx + x, cy + height * 0.06f)
                                 cubicTo(
