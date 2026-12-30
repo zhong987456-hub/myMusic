@@ -191,9 +191,16 @@ object LxSources : LxPlayback {
         val selected = runCatching { SettingsStore(context).state.first().githubMirror }
             .getOrNull() ?: com.github.mytv.music.data.GithubMirror.Auto
         val target = "${builtinListUrl()}?t=${System.currentTimeMillis()}"
+        // 只有 GitHub Raw 清单地址走镜像；其他正常网址原样直连。
+        val rawTarget = GithubMirrors.canonicalRawUrl(target)
+        val attempts = if (rawTarget != null) {
+            GithubMirrors.candidates(context, rawTarget, selected)
+                .mapNotNull { route -> route.urlFor(rawTarget)?.let { route to it } }
+        } else {
+            listOf(null to target)
+        }
         var lastError: Exception? = null
-        for (route in GithubMirrors.candidates(context, target, selected)) {
-            val url = route.urlFor(target) ?: continue
+        for ((route, url) in attempts) {
             try {
                 val text = withContext(Dispatchers.IO) {
                     client.newCall(
@@ -209,12 +216,12 @@ object LxSources : LxPlayback {
                 }
                 val entries = parseBuiltinList(text)
                 if (entries.isNotEmpty()) return entries
-                lastError = IllegalStateException("镜像 ${route.label} 返回的不是有效音源列表")
+                lastError = IllegalStateException("${route?.label ?: "原始地址"} 返回的不是有效音源列表")
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 lastError = error
-                AppLog.w("LxSources", "内置音源列表经 ${route.label} 拉取失败，换下一条线路：${error.readableMessage()}")
+                AppLog.w("LxSources", "内置音源列表经 ${route?.label ?: "原始地址"} 拉取失败，换下一条线路：${error.readableMessage()}")
             }
         }
         throw lastError ?: IllegalStateException("没有可用的镜像线路")
