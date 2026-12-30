@@ -120,6 +120,8 @@ class QianqianProvider : BaseNativeProvider(QIANQIAN_INFO) {
                 continue
             }
             if (info.preview) continue
+            // 从最高档向下试；当前请求档已兑现时直接返回，避免再打后续低档接口。
+            if (QIANQIAN_QUALITY_LADDER.atLeast(info.quality, candidate.option.value)) return info
             val current = best
             if (current == null || qianqianAudioInfoBetter(info, current)) best = info
             if (QIANQIAN_QUALITY_LADDER.atLeast(info.quality, candidate.option.value)) {
