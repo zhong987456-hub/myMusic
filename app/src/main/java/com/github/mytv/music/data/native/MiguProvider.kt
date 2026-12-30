@@ -1047,17 +1047,70 @@ class MiguProvider : BaseNativeProvider(MIGU_INFO) {
             if (songId.isNotBlank()) put("songId", songId)
             if (albumId.isNotBlank()) put("albumId", albumId)
         }
+        // Try the current H5 v2.4 endpoint first, then retain the older MIGUM2.0 endpoint as fallback.
+        fetchMiguAudioInfoH5(cookie, contentId, copyrightId, resourceType, tone, song)?.let { return it }
+
         val body = runCatching { miguGet(LISTEN_URL, params, cookie, ANDROID_UA, "https://music.migu.cn/") }
             .getOrNull() ?: return null
         val response = runCatching { json.decodeFromString<MiguListenResponse>(body) }.getOrNull() ?: return null
         if (response.code.isNotBlank() && response.code != "000000") return null
         val url = normalizeDownloadUrl(response.data.url)
         if (url.isBlank() || isEncryptedDirectUrl(url)) return null
-        val actualTone = normalizeTone(response.data.formatType)
+        val actualTone = normalizeTone(response.data.formatType.ifBlank { response.data.audioFormatType })
             .ifBlank { miguToneFromUrl(url) }
             .ifBlank { tone }
         val bitrate = miguResponseBitrate(response.data, actualTone, song)
         return miguAudioInfo(url, actualTone, bitrate, preview = miguTrialUrl(url))
+    }
+
+    private suspend fun fetchMiguAudioInfoH5(
+        cookie: String,
+        contentId: String,
+        copyrightId: String,
+        resourceType: String,
+        tone: String,
+        song: Song,
+    ): MiguAudioInfo? {
+        if (contentId.isBlank() || copyrightId.isBlank()) return null
+        val query = buildMap {
+            put("contentId", contentId)
+            put("copyrightId", copyrightId)
+            put("resourceType", resourceType)
+            put("netType", "01")
+            put("toneFlag", tone)
+            put("scene", "")
+            put("lowerQualityContentId", contentId)
+        }
+        val url = "$MIGU_H5_LISTEN_URL?${encodeParams(query)}"
+        val response = try {
+            NativeHttp.getResponse(
+                url,
+                headers = mapOf(
+                    "Content-Type" to "application/json;charset=UTF-8",
+                    "birth" to "h5page",
+                    "signature" to "1",
+                    "Referer" to "https://h5.nf.migu.cn/",
+                    "Origin" to "https://h5.nf.migu.cn",
+                ),
+                cookie = cookie,
+                userAgent = ANDROID_UA,
+                binary = true,
+            )
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            return null
+        }
+        val body = runCatching { decodeMiguListenBody(response.bytes) }.getOrNull() ?: return null
+        val payload = runCatching { json.decodeFromString<MiguListenResponse>(body) }.getOrNull() ?: return null
+        if (payload.code.isNotBlank() && payload.code != "000000") return null
+        val urlValue = normalizeDownloadUrl(payload.data.url)
+        if (urlValue.isBlank() || isEncryptedDirectUrl(urlValue)) return null
+        val actualTone = normalizeTone(payload.data.audioFormatType.ifBlank { payload.data.formatType })
+            .ifBlank { miguToneFromUrl(urlValue) }
+            .ifBlank { tone }
+        val bitrate = miguResponseBitrate(payload.data, actualTone, song)
+        return miguAudioInfo(urlValue, actualTone, bitrate, preview = miguTrialUrl(urlValue))
     }
 
     private fun miguResponseBitrate(data: MiguListenData, tone: String, song: Song): Int {
@@ -1231,6 +1284,7 @@ class MiguProvider : BaseNativeProvider(MIGU_INFO) {
         const val PLAYLIST_SONGS_URL = "https://app.c.nf.migu.cn/MIGUM3.0/resource/playlist/song/v2.0"
         const val ALBUM_SONGS_URL = "https://app.c.nf.migu.cn/MIGUM2.0/v1.0/content/queryAlbumSong"
         const val LISTEN_URL = "https://app.c.nf.migu.cn/MIGUM2.0/v2.0/content/listen-url"
+        const val MIGU_H5_LISTEN_URL = "https://c.musicapp.migu.cn/strategy/listen-url/h5/v2.4"
         const val LISTEN_FREELY_TAB_URL = "https://app.c.nf.migu.cn/bmw/page/view/listen-freely/v1.0"
         const val LISTEN_FREELY_SONG_URL = "https://app.c.nf.migu.cn/resource-dataloader/recommend/listen-freely/v2.0"
         const val TOP_LIST_SONGS_API = "https://app.c.nf.migu.cn/bmw/rank/rank-info/v1.0"
@@ -1663,6 +1717,7 @@ private data class MiguListenResponse(
 private data class MiguListenData(
     val url: String = "",
     val formatType: String = "",
+    val audioFormatType: String = "",
     val bitrate: Int = 0,
     val fileSize: Long = 0,
     val duration: Int = 0,
