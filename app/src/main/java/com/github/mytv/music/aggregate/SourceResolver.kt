@@ -168,7 +168,10 @@ class SourceResolver(
             val probes = ordered.map { source ->
                 source to async {
                     semaphore.withPermit {
-                        withTimeoutOrNull(PRIORITY_PROBE_TIMEOUT_MS) {
+                        withTimeoutOrNull(
+                            if (source.providerId == LxPlatform.PROVIDER_ID) CUSTOM_PRIORITY_PROBE_TIMEOUT_MS
+                            else PRIORITY_PROBE_TIMEOUT_MS,
+                        ) {
                             probeSource(track, source, policy, explicitProvider, cookieMap, customGeneration, customSongs)
                         } ?: Probe.Skipped("取流超时")
                     }
@@ -214,7 +217,10 @@ class SourceResolver(
         val probes = ordered.map { source ->
             source to async {
                 semaphore.withPermit {
-                    withTimeoutOrNull(QUALITY_PROBE_TIMEOUT_MS) {
+                    withTimeoutOrNull(
+                        if (source.providerId == LxPlatform.PROVIDER_ID) CUSTOM_QUALITY_PROBE_TIMEOUT_MS
+                        else QUALITY_PROBE_TIMEOUT_MS,
+                    ) {
                         probeSource(track, source, policy, explicitProvider, cookieMap, customGeneration, customSongs)
                     } ?: Probe.Skipped("取流超时")
                 }
@@ -439,6 +445,8 @@ class SourceResolver(
         const val MAX_PARALLEL_PROBES = 3
         const val PRIORITY_PROBE_TIMEOUT_MS = 3_500L
         const val QUALITY_PROBE_TIMEOUT_MS = 5_000L
+        const val CUSTOM_PRIORITY_PROBE_TIMEOUT_MS = 15_000L
+        const val CUSTOM_QUALITY_PROBE_TIMEOUT_MS = 30_000L
         const val URL_TTL_MS = 3 * 60_000L
         const val NEGATIVE_TTL_MS = 10 * 60_000L
         const val CUSTOM_NEGATIVE_TTL_MS = 60_000L
