@@ -98,11 +98,7 @@ class BilibiliProvider : BaseNativeProvider(BILIBILI_INFO) {
         val response = json.decodeFromString<BilibiliSearchResponse>(body)
         val items = response.data?.result.orEmpty().filter { it.bvid.isNotBlank() }
         // 每条流水线的视频详情都要单独问，串行 20 条必然撞上聚合搜索的 6 秒超时
-        val views = coroutineScope {
-            items.map { item ->
-                async(Dispatchers.IO) { runCatching { fetchView(cookie, item.bvid) }.getOrNull() }
-            }.map { it.await() }
-        }
+        val views = fetchViews(cookie, items.map { it.bvid })
 
         val songs = mutableListOf<Song>()
         // 搜索词里的歌手是匹配时唯一可靠的「这歌是谁唱的」，标题拆不出来时用它兜底
@@ -144,10 +140,7 @@ class BilibiliProvider : BaseNativeProvider(BILIBILI_INFO) {
         )
         val response = json.decodeFromString<BilibiliSearchResponse>(body)
         val items = response.data?.result.orEmpty().filter { it.bvid.isNotBlank() }
-        val views = coroutineScope {
-            items.map { item -> async(Dispatchers.IO) { runCatching { fetchView(cookie, item.bvid) }.getOrNull() } }
-                .map { it.await() }
-        }
+        val views = fetchViews(cookie, items.map { it.bvid })
         val seen = mutableSetOf<String>()
         val playlists = mutableListOf<Playlist>()
 
@@ -663,6 +656,21 @@ class BilibiliProvider : BaseNativeProvider(BILIBILI_INFO) {
     }
 
     // ---- Bilibili API helpers ----
+
+    /**
+     * 搜索结果逐条补充 cid/作者信息；限制并发，避免 20 条同时打 view 接口触发风控，
+     * 也避免在搜索聚合的短超时窗口里因为请求拥塞全部失败。
+     */
+    private suspend fun fetchViews(cookie: String, bvids: List<String>): List<BilibiliViewData?> = coroutineScope {
+        val semaphore = Semaphore(4)
+        bvids.map { bvid ->
+            async(Dispatchers.IO) {
+                semaphore.withPermit {
+                    runCatching { fetchView(cookie, bvid) }.getOrNull()
+                }
+            }
+        }.map { it.await() }
+    }
 
     private suspend fun fetchView(cookie: String, bvid: String): BilibiliViewData {
         // The Go implementation sends User-Agent and Cookie but no Referer here.
