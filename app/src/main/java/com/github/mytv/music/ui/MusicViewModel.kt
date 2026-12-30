@@ -5499,6 +5499,28 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private val autoSaveAttempted = mutableSetOf<String>()
 
     fun download(song: Song) = viewModelScope.launch { startDownload(song, automatic = false) }
+    fun downloadQuality(option: ResolvedStreamOption, source: TrackSource) = viewModelScope.launch {
+        val picker = base.value.qualityPicker
+        val track = picker.track
+        if (track == null || !qualitySnapshotValid(picker) || picker.mediaId != option.song.key) {
+            message("当前歌曲已改变，请重新打开音质面板")
+            return@launch
+        }
+        if (option.stream.preview) {
+            message("试听片段不能下载整曲", error = true)
+            return@launch
+        }
+        val prepared = try {
+            if (System.currentTimeMillis() - option.resolvedAt < QUALITY_URL_TTL_MS) option
+            else withContext(Dispatchers.IO) { qualityResolver.prepare(track, source, option) }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            message(error.message?.takeIf { it.isNotBlank() } ?: "所选音质暂时无法重新取流", error = true)
+            return@launch
+        }
+        startDownload(songForQuality(prepared), automatic = false, preparedOption = prepared, preparedSource = source)
+    }
 
     /**
      * 边听边存：在线播放满一小段后自动存进「下载」。已下载、本地音乐、直播和试听片段跳过；
@@ -5523,7 +5545,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { startDownload(song, automatic = true) }
     }
 
-    private suspend fun startDownload(song: Song, automatic: Boolean) {
+    private suspend fun startDownload(
+        song: Song,
+        automatic: Boolean,
+        preparedOption: ResolvedStreamOption? = null,
+        preparedSource: TrackSource? = null,
+    ) {
         if (song.source == LOCAL_SOURCE) {
             if (automatic) return
             // 云端副本只当在线歌放（可以进播放缓存），不另存一份到“下载”
@@ -5539,7 +5566,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         try {
-            downloadSong(song, automatic)
+            downloadSong(song, automatic, preparedOption, preparedSource)
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (error: Exception) {
@@ -5549,7 +5576,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private suspend fun downloadSong(song: Song, automatic: Boolean = false) {
+    private suspend fun downloadSong(
+        song: Song,
+        automatic: Boolean = false,
+        preparedOption: ResolvedStreamOption? = null,
+        preparedSource: TrackSource? = null,
+    ) {
         val appContext = getApplication<Application>()
         val dao = app.database.dao()
         // 上一次已完成的结果：这次重下失败时还原，别把原来的记录和文件一起弄丢
@@ -5585,13 +5617,31 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         if (!automatic) message("开始下载「${song.title}」")
 
         var failure: Throwable? = null
-        val resolved = runCatching { resolvePlayable(canonicalForSong(song), forDownload = true) }
-            .onFailure {
-                if (it is CancellationException) throw it
-                failure = it
-            }
-            .getOrNull()
-        val ready = resolved?.resolution as? Resolution.Ready
+        val resolved = if (preparedOption != null && preparedSource != null) {
+            val preparedSong = songForQuality(preparedOption)
+            val selectedSource = preparedSource.copy(
+                song = preparedSong,
+                isPreview = preparedOption.stream.preview,
+                actualQuality = preparedOption.actual.id,
+            )
+            AutoResolution(
+                canonicalForSong(song),
+                Resolution.Ready(
+                    selectedSource,
+                    preparedOption.stream.url,
+                    preparedOption.stream.preview,
+                    preparedOption.resolvedAt,
+                ),
+            )
+        } else {
+            runCatching { resolvePlayable(canonicalForSong(song), forDownload = true) }
+                .onFailure {
+                    if (it is CancellationException) throw it
+                    failure = it
+                }
+                .getOrNull()
+        }
+        var ready = resolved?.resolution as? Resolution.Ready
         if (resolved == null || ready == null || ready.url.isBlank()) {
             val text = resolved?.let { noSourceMessage(it.track, it.resolution) }
                 ?.takeIf { it.isNotBlank() }
@@ -5701,13 +5751,31 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                         val fresh = runCatching {
                             resolver.invalidate(ready.source)
                             app.repository.invalidateStreamUrls(ready.source.providerId)
-                            resolvePlayable(canonicalForSong(song), forDownload = true)
-                        }.getOrNull()?.resolution as? Resolution.Ready
+                            if (preparedOption != null && preparedSource != null) {
+                                val refreshed = qualityResolver.prepare(canonicalForSong(song), preparedSource, preparedOption)
+                                val refreshedSong = songForQuality(refreshed)
+                                Resolution.Ready(
+                                    preparedSource.copy(
+                                        song = refreshedSong,
+                                        isPreview = refreshed.stream.preview,
+                                        actualQuality = refreshed.actual.id,
+                                    ),
+                                    refreshed.stream.url,
+                                    refreshed.stream.preview,
+                                    refreshed.resolvedAt,
+                                )
+                            } else {
+                                resolvePlayable(canonicalForSong(song), forDownload = true).resolution as? Resolution.Ready
+                            }
+                        }.getOrNull()
                         val freshUrl = fresh?.url?.takeIf { it.isNotBlank() && it != streamUrl }
                         if (freshUrl == null) {
                             error("下载失败：${rejected.code} ${rejected.message}，这首歌可能已下架或需要会员")
                         }
+                        ready = fresh
                         streamUrl = freshUrl
+                        file = targetFile(extensionOf(streamUrl))
+                        temp = File(directory, "${file.name}.part")
                         // 新地址的后缀可能和上一条不一样，文件名跟着换；上一个半成品文件别留着
                         temp.delete()
                         file = targetFile(extensionOf(freshUrl))
