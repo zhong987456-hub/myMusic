@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.karaoke
 
+import com.github.mytv.music.ui.components.tvSliderFocus
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -426,7 +427,7 @@ private fun SliderCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (tv) Modifier.tvSliderKeys(slider, step, range, onChange) else Modifier)
-                .tvFocusRing(RoundedCornerShape(12.dp))
+                .tvSliderFocus()
                 .semantics { contentDescription = title },
         )
     }
