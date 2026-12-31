@@ -328,7 +328,7 @@ class QQProvider : BaseNativeProvider(QQ_INFO) {
                 put("module", "vkey.GetVkeyServer")
                 put("method", "CgiGetVkey")
                 putJsonObject("param") {
-                    put("filename", JsonArray(filenames.map(::JsonPrimitive)))
+                    put("filename", JsonArray(filenames.map { JsonPrimitive(it) }))
                     put("guid", randomGuid())
                     put("songmid", JsonArray(filenames.map { JsonPrimitive(songMid) }))
                     put("songtype", JsonArray(filenames.map { JsonPrimitive(0) }))
@@ -359,7 +359,7 @@ class QQProvider : BaseNativeProvider(QQ_INFO) {
                 put("module", "music.vkey.GetEVkey")
                 put("method", "CgiGetEVkey")
                 putJsonObject("param") {
-                    put("filename", JsonArray(filenames.map(::JsonPrimitive)))
+                    put("filename", JsonArray(filenames.map { JsonPrimitive(it) }))
                     put("guid", randomGuid())
                     put("songmid", JsonArray(filenames.map { JsonPrimitive(songMid) }))
                     put("songtype", JsonArray(filenames.map { JsonPrimitive(0) }))
