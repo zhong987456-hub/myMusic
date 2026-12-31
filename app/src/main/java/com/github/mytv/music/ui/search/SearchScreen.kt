@@ -952,32 +952,35 @@ private fun Suggestions(ctx: SearchCtx, query: String) {
     SectionLabel("联想")
     Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
         rows.forEachIndexed { index, text ->
-            val shape = segmentShape(index, rows.size)
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .tvFocusRing(shape, scale = 1.02f)
-                    .clip(shape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .clickable { ctx.submit(text) }
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Icon(
-                    if (index in 1..matches.size) Icons.Filled.History else Icons.Filled.Search,
-                    null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    if (index == 0) "搜索“$text”" else text,
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (index == 0) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            TvFocusFill { fill ->
+                val shape = segmentShape(index, rows.size, selected = fill.focused)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .tvFocusRing(shape, scale = 1.02f)
+                        .clip(shape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .then(fill.paint)
+                        .clickable { ctx.submit(text) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Icon(
+                        if (index in 1..matches.size) Icons.Filled.History else Icons.Filled.Search,
+                        null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        if (index == 0) "搜索“$text”" else text,
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (index == 0) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
