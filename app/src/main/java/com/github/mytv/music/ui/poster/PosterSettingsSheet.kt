@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.poster
 
+import com.github.mytv.music.ui.components.tvSliderFocus
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -159,7 +160,7 @@ private fun ZoomSlider(value: Float, onChange: (Float) -> Unit, modifier: Modifi
                 }
             }
             .semantics { stateDescription = "${zoomLabel(value)} 倍" }
-            .tvFocusRing(RoundedCornerShape(12.dp)),
+            .tvSliderFocus(),
     )
 }
 
