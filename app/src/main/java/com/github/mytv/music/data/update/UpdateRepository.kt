@@ -16,7 +16,10 @@ import com.github.mytv.music.data.GithubMirrors
 import com.github.mytv.music.data.MirrorRoute
 import com.github.mytv.music.data.NetworkIo
 import com.github.mytv.music.data.SettingsStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -118,6 +121,7 @@ class UpdateRepository(
     private val json = Json { ignoreUnknownKeys = true }
     private val _state = MutableStateFlow(UpdateUiState())
     val state: StateFlow<UpdateUiState> = _state.asStateFlow()
+    private val checkMutex = Mutex()
 
     @Volatile
     private var activeCall: okhttp3.Call? = null
@@ -159,7 +163,8 @@ class UpdateRepository(
         CurrentVersion(info.versionName.orEmpty(), code)
     }.getOrNull()
 
-    suspend fun check(manual: Boolean): Boolean = withContext(Dispatchers.IO) {
+    suspend fun check(manual: Boolean): Boolean = checkMutex.withLock {
+        withContext(Dispatchers.IO) {
         _state.update { it.copy(phase = UpdatePhase.Checking, phaseLabel = "正在检查更新", error = "", permissionRequired = false) }
         try {
             // 远程清单可能已经过期，顺手补一次；拉不到也不影响内置清单。
@@ -209,16 +214,21 @@ class UpdateRepository(
                 )
             }
             true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
+            val reason = error.message ?: "检查更新失败"
+            Log.w(TAG, if (manual) "手动检查更新失败" else "自动检查更新失败", error)
             _state.update {
                 it.copy(
-                    phase = if (manual) UpdatePhase.Error else UpdatePhase.Idle,
+                    phase = UpdatePhase.Error,
                     phaseLabel = "",
-                    error = if (manual) error.message ?: "检查更新失败" else "",
-                    message = if (manual) "" else it.message,
+                    error = reason,
+                    message = if (manual) "" else "自动检查失败",
                 )
             }
             false
+        }
         }
     }
 
@@ -366,7 +376,11 @@ class UpdateRepository(
      * 线路顺序见 [GithubMirrors]：内置一份，运行时再与 gitee `my-mirror` 的最新清单合并，
      * 铁律是「镜像 / 国内直连优先，raw 最后兜底」。
      */
-    private suspend fun probeMirrors(target: String, routes: List<MirrorRoute>): List<MirrorRoute> = coroutineScope {
+    private suspend fun probeMirrors(
+        target: String,
+        routes: List<MirrorRoute>,
+        verifyManifestBody: Boolean = false,
+    ): List<MirrorRoute> = coroutineScope {
         val results = routes.map { route ->
             async {
                 val url = route.urlFor(target)
@@ -375,12 +389,19 @@ class UpdateRepository(
                     false
                 } else withTimeoutOrNull(PROBE_TIMEOUT_MS) {
                     try {
-                        val request = Request.Builder()
-                            .url(url)
-                            .head()
-                            .header("User-Agent", USER_AGENT)
-                            .build()
-                        http.newCall(request).execute().use { it.isSuccessful || it.code == 405 }
+                        val builder = Request.Builder().url(url).header("User-Agent", USER_AGENT)
+                        val request = if (verifyManifestBody) builder.get().build() else builder.head().build()
+                        http.newCall(request).execute().use { response ->
+                            if (!response.isSuccessful) {
+                                false
+                            } else if (!verifyManifestBody) {
+                                true
+                            } else {
+                                val body = response.body?.string().orEmpty()
+                                runCatching { json.decodeFromString<UpdateManifest>(body) }
+                                    .getOrNull()?.schema == "mymusic.update"
+                            }
+                        }
                     } catch (_: Exception) {
                         false
                     }
@@ -397,7 +418,11 @@ class UpdateRepository(
         manifestProbeOrder
             ?.takeIf { now < manifestProbeExpiry && manifestProbeMirror == selected }
             ?.let { return it }
-        return probeMirrors(MANIFEST_URL, GithubMirrors.candidates(context, MANIFEST_URL, selected)).let { order ->
+        val candidates = GithubMirrors.candidates(context, MANIFEST_URL, selected)
+        return probeMirrors(MANIFEST_URL, candidates, verifyManifestBody = true).let { probed ->
+            // 用户手动指定的线路始终优先；测速只排列其余回退线路。
+            val pinned = candidates.firstOrNull()?.takeIf { selected != GithubMirror.Auto }
+            val order = if (pinned == null) probed else listOf(pinned) + probed.filterNot { it.id == pinned.id }
             manifestProbeOrder = order
             manifestProbeMirror = selected
             manifestProbeExpiry = now + PROBE_TTL_MS
@@ -411,7 +436,10 @@ class UpdateRepository(
         downloadProbeOrder
             ?.takeIf { now < downloadProbeExpiry && downloadProbeMirror == selected }
             ?.let { return it }
-        return probeMirrors(target, GithubMirrors.candidates(context, target, selected)).let { order ->
+        val candidates = GithubMirrors.candidates(context, target, selected)
+        return probeMirrors(target, candidates).let { probed ->
+            val pinned = candidates.firstOrNull()?.takeIf { selected != GithubMirror.Auto }
+            val order = if (pinned == null) probed else listOf(pinned) + probed.filterNot { it.id == pinned.id }
             downloadProbeOrder = order
             downloadProbeMirror = selected
             downloadProbeExpiry = now + PROBE_TTL_MS

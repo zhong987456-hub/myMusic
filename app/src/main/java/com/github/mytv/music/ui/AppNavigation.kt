@@ -479,6 +479,8 @@ fun MyMusicApp(model: MusicViewModel) {
 
     // 每次回到前台都通知一次：从“安装未知来源”设置页授权返回后要靠它继续安装
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.onAppForeground() }
+    // 离开前台就停止更新轮询，避免后台长时间运行无意义的网络请求。
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { model.onAppPaused() }
     LaunchedEffect(Unit) {
         // 两个互不相关的收集器合并成一个 effect，少一套协程与 effect 节点
         launch { model.syncEvents.collect { event -> snackbar.showSnackbar(event.message) } }

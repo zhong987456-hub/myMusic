@@ -804,6 +804,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingUpdateInstall = false
     private var installLaunching = false
     private var installPermissionAttempts = 0
+    private var updateCheckJob: Job? = null
+    private var updateRecheckJob: Job? = null
     private var lastUpdateAttemptAt = 0L
     private var splitOverrideKeys: Set<String> = emptySet()
     private var mergeTargets: Map<String, String> = emptyMap()
@@ -11259,8 +11261,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
      * 确认，不再自动下载：车机上自动下载完接着自动拉起安装器，装不上就把用户卡在一次失败的安装里。
      */
     private fun checkUpdatesInBackground() {
+        if (updateCheckJob?.isActive == true || updateState.value.phase == UpdatePhase.Checking) return
         lastUpdateAttemptAt = SystemClock.elapsedRealtime()
-        viewModelScope.launch {
+        updateCheckJob = viewModelScope.launch {
             app.update.check(manual = false)
         }
     }
@@ -11371,6 +11374,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun retryCharts() = refreshCharts()
     fun retryPlaylists() = refreshPlaylists()
 
+    /** App 离开前台时停止定期检查；回到前台由 onAppForeground 重新安排。 */
+    fun onAppPaused() {
+        updateRecheckJob?.cancel()
+        updateRecheckJob = null
+    }
+
     fun onAppForeground() {
         if (isTvLayout()) tvHasForegrounded = true
         tvInBackground = false
@@ -11392,12 +11401,30 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         // 安装会话失败时被系统安装器挡在前台，回到应用补一次“换系统安装器”的兜底安装；
         // 这次失败先按兜底处理，不再顺手重新检查更新，免得错误状态被复查覆盖。
         val fallbackResumed = app.update.resumeFallbackIfPending()
-        // 没有待安装的更新时定期复查，发现新版本同样弹窗；上次失败也重试一次
+        // 没有待安装的更新时定期复查，发现新版本同样弹窗；上次失败也重试一次。
+        // 除了回前台补查，还要在 App 持续停留前台时按剩余间隔继续检查。
         val phase = updateState.value.phase
         if (!fallbackResumed && (phase == UpdatePhase.Idle || phase == UpdatePhase.Error) &&
-            SystemClock.elapsedRealtime() - lastUpdateAttemptAt > UPDATE_RECHECK_INTERVAL_MS
+            SystemClock.elapsedRealtime() - lastUpdateAttemptAt >= UPDATE_RECHECK_INTERVAL_MS
         ) {
             checkUpdatesInBackground()
+        }
+        updateRecheckJob?.cancel()
+        updateRecheckJob = viewModelScope.launch {
+            while (isActive) {
+                val currentPhase = updateState.value.phase
+                if (currentPhase != UpdatePhase.Idle && currentPhase != UpdatePhase.Error) {
+                    delay(UPDATE_RECHECK_INTERVAL_MS)
+                    continue
+                }
+                val elapsed = SystemClock.elapsedRealtime() - lastUpdateAttemptAt
+                val remaining = (UPDATE_RECHECK_INTERVAL_MS - elapsed).coerceAtLeast(1L)
+                delay(remaining)
+                val phaseAfterWait = updateState.value.phase
+                if (phaseAfterWait == UpdatePhase.Idle || phaseAfterWait == UpdatePhase.Error) {
+                    checkUpdatesInBackground()
+                }
+            }
         }
         resumeIfInterrupted()
     }
