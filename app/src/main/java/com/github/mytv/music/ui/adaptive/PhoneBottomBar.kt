@@ -618,6 +618,8 @@ internal fun NavAnimatedIcon(
                 Modifier
                     // 扩大绘制画布，避免 38dp 径向光晕被图标槽位裁切。
                 .size(88.dp)
+                    // 闪猫原版动画中心位于 barTop + 32dp；当前 44dp 槽位居中后偏高，整体下移 13dp 对齐原版。
+                    .offset(y = 13.dp)
                     .graphicsLayer {
                         rotationZ = when (style) {
                             NavAnimStyle.StringLight -> dockRotation * 0.7f
