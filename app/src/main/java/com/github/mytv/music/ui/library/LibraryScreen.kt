@@ -63,6 +63,7 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.SyncProblem
 import androidx.compose.material.icons.outlined.Cloud
@@ -193,6 +194,7 @@ class LibraryNav(
     val openKaraokeTakes: () -> Unit = {},
     val openStats: () -> Unit = {},
     val openHarness: () -> Unit = {},
+    val openSearch: () -> Unit = {},
 )
 
 /**
@@ -324,6 +326,11 @@ private fun PhoneLibrary(
         title = "我的",
         subtitle = syncHeadline(sync),
         onToggleDayNight = actions::toggleUiStyle,
+        beforeDayNightActions = {
+            IconButton(onClick = nav.openSearch, modifier = Modifier.tvFocusRing(CircleShape)) {
+                Icon(Icons.Filled.Search, "搜索")
+            }
+        },
         actions = {
             SyncCloudButton(sync, nav.openSync)
             if (window.isPhone) {
