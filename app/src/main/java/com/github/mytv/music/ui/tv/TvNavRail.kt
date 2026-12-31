@@ -76,6 +76,7 @@ import com.github.mytv.music.data.Song
 import com.github.mytv.music.playback.NowPlayingShape
 import com.github.mytv.music.ui.Cover
 import com.github.mytv.music.ui.TopTab
+import com.github.mytv.music.ui.components.TvFocusFill
 import com.github.mytv.music.ui.player.polygon
 import com.github.mytv.music.ui.theme.LocalAppearance
 

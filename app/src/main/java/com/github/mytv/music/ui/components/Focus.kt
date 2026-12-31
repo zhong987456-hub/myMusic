@@ -2,11 +2,13 @@ package com.github.mytv.music.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusEventModifierNode
 import androidx.compose.ui.focus.FocusRequester
@@ -20,6 +22,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.key.Key
@@ -34,6 +37,8 @@ import androidx.compose.ui.node.TraversableNode
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -174,6 +179,26 @@ private class TvFocusNode(
         coroutineScope.launch { animated.animateTo(if (now) targetScale else 1f, spec) }
         invalidateDraw()
     }
+
+private fun Density.focusRings(outline: Outline): FocusRings {
+    val ring = TvFocusRingWidth.toPx()
+    // 缝往描边底下多垫 1px，两圈抗锯齿的边之间不漏出内容
+    val gap = TvFocusGapWidth.toPx() + 1f
+    val outer = TvFocusOuterWidth.toPx()
+    return FocusRings(
+        ring = outline.inset(ring / 2),
+        ringStroke = Stroke(ring),
+        gap = outline.inset(ring - 1f + gap / 2),
+        gapStroke = Stroke(gap),
+        outer = outline.inset(outer / 2),
+        outerStroke = Stroke(outer),
+    )
+}
+
+private fun DrawScope.drawFocusRing(rings: FocusRings, ringColor: Color, gapColor: Color) {
+    drawOutline(rings.gap, gapColor, style = rings.gapStroke)
+    drawOutline(rings.ring, ringColor, style = rings.ringStroke)
+}
 
     override fun ContentDrawScope.draw() {
         val current = animated.value

@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.material3.dynamicColorScheme
 import com.materialkolor.material3.ktx.animateColorScheme
@@ -223,12 +224,16 @@ fun PlayerTheme(seed: Color = LocalSeedColor.current, content: @Composable () ->
         contrastLevel = appearance.contrast.toDouble(),
         specVersion = ColorSpec.SpecVersion.SPEC_2025,
     )
-    MaterialExpressiveTheme(
-        colorScheme = animated(scheme, appearance.reduceMotion),
-        motionScheme = if (appearance.reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
-        typography = AppTypography,
         shapes = AppShapes,
-    ) { OnSurfaceContent(content) }
+    CompositionLocalProvider(
+        LocalTvFocusScheme provides rememberTvFocusScheme(seed, appearance.playerStyle.palette, appearance.contrast.toDouble()),
+    ) {
+        MaterialExpressiveTheme(
+            colorScheme = animated(scheme, appearance.reduceMotion),
+            motionScheme = if (appearance.reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
+            typography = AppTypography,
+        ) { OnSurfaceContent(content) }
+    }
 }
 
 /** 没有 Surface 包着的文字和图标默认用 onSurface，而不是 Compose 的默认黑色（深色主题下会看不见）。 */

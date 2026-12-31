@@ -53,7 +53,6 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -98,6 +97,7 @@ import com.github.mytv.music.ui.MusicUiState
 import com.github.mytv.music.ui.TopTab
 import com.github.mytv.music.ui.visibleTopTabs
 import com.github.mytv.music.ui.openLabel
+import com.github.mytv.music.ui.components.IconButton
 import com.github.mytv.music.ui.components.LocalSelectionChrome
 import com.github.mytv.music.ui.components.PlayButtonSize
 import com.github.mytv.music.ui.components.PlayPauseButton
