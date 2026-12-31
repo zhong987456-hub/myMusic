@@ -202,6 +202,7 @@ class SelectionContent(
     var removeLabel: String by mutableStateOf(removeLabel)
         internal set
     var onFavorite: (() -> Unit)? by mutableStateOf(onFavorite)
+        internal set
     var onUpload: (() -> Unit)? by mutableStateOf(onUpload)
         internal set
     var onExport: (() -> Unit)? by mutableStateOf(onExport)
@@ -490,6 +491,7 @@ private fun SelectionContent.actions(): List<SelectionAction> {
             it,
             danger = true,
         )
+    }
     onUpload?.let {
         result += SelectionAction("上传", "上传选中的本地歌曲", Icons.Filled.Upload, it)
     }
