@@ -121,7 +121,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private val NavBarHeight = 72.dp
-private val MiniHeight = 50.dp
+private val MiniHeight = 60.dp
 private val MiniGap = 8.dp
 /** 悬浮胶囊（与迷你播放器）离屏幕左右边和底边（手势条上沿）的距离。 */
 private val FloatingMargin = 16.dp
@@ -159,7 +159,7 @@ fun PhoneBottomBar(
                 if (selecting && content != null) {
                     SelectionActionDock(content, Modifier.padding(horizontal = FloatingMargin).padding(bottom = MiniGap))
                 } else if (state.current != null && showMiniPlayer) {
-                    MiniPlayer(state, position, actions, onOpenQueue, Modifier.padding(horizontal = FloatingMargin).padding(bottom = MiniGap))
+                    MiniPlayer(state, position, actions, onOpenQueue, Modifier.padding(horizontal = 8.dp).padding(bottom = MiniGap))
                 }
             }
         }
@@ -424,7 +424,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
     val shape = RoundedCornerShape(percent = 50)
     val source = state.currentSource?.providerName ?: song.source
     BoxWithConstraints(modifier.fillMaxWidth().height(MiniHeight)) {
-        // 收缩时固定在右侧为圆形；展开时只向左延伸，宽度沿用原先 16dp 两侧留白。
+        // 收缩时固定在右侧为圆形；展开时只向左延伸，左右边距与导航栏一致。
         val animatedWidth by animateDpAsState(
             targetValue = if (expanded) maxWidth else MiniHeight,
             animationSpec = tween(durationMillis = 320),
@@ -466,8 +466,24 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         val strokeWidth = 3.dp.toPx()
                         val inset = strokeWidth / 2f
                         val diameter = size.minDimension - strokeWidth
+                        // 外圆使用柔和灰白色，避免亮白描边压住封面；光晕沿用播放进度强调色。
+                        val haloRadius = diameter / 2f + 9.dp.toPx()
                         drawCircle(
-                            color = Color(0xFFE9EDF1),
+                            brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                                colorStops = arrayOf(
+                                    0f to Color.Transparent,
+                                    0.72f to Color.Transparent,
+                                    0.88f to discProgressColor.copy(alpha = 0.28f),
+                                    1f to Color.Transparent,
+                                ),
+                                center = center,
+                                radius = haloRadius,
+                            ),
+                            radius = haloRadius,
+                            center = center,
+                        )
+                        drawCircle(
+                            color = Color(0xFFBFC5CC),
                             radius = diameter / 2f,
                             style = Stroke(width = strokeWidth),
                         )
