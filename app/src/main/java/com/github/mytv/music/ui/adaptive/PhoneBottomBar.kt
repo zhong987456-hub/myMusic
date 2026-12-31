@@ -73,6 +73,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -390,6 +391,13 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
     val song = state.current ?: return
     val drag = rememberSettlingOffsetState()
     var expanded by remember { mutableStateOf(true) }
+    var activityTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(expanded, activityTick) {
+        if (expanded) {
+            delay(5_000)
+            expanded = false
+        }
+    }
     val threshold = with(LocalDensity.current) { 112.dp.toPx() }
     val currentThreshold by rememberUpdatedState(threshold)
     val currentActions by rememberUpdatedState(actions)
@@ -428,7 +436,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                     Cover(song.cover, song.title, MiniHeight, Modifier.sharedNowPlayingCover(CircleShape), corner = 25.dp)
                     PlayPauseButton(
                         state.playing,
-                        { actions.transport("play") },
+                        { activityTick++; actions.transport("play") },
                         size = PlayButtonSize.Compact,
                         containerColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber,
                         contentColor = if (LocalNightStyle.current) NightTokens.onLime else BrandAmberContent,
@@ -445,12 +453,12 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         .combinedClickable(
                             onClickLabel = state.miniPlayerTarget.openLabel,
                             onLongClickLabel = "打开播放队列",
-                            onClick = actions::openNowPlaying,
-                            onLongClick = onOpenQueue,
+                            onClick = { activityTick++; actions.openNowPlaying() },
+                            onLongClick = { activityTick++; onOpenQueue() },
                         )
                         .pointerInput(Unit) {
                             detectHorizontalDragGestures(
-                                onDragStart = { drag.begin() },
+                                onDragStart = { activityTick++; drag.begin() },
                                 onDragEnd = {
                                     val value = drag.offset
                                     if (abs(value) > currentThreshold) {
@@ -467,7 +475,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         .pointerInput(Unit) {
                             var total = 0f
                             detectVerticalDragGestures(
-                                onDragStart = { total = 0f },
+                                onDragStart = { activityTick++; total = 0f },
                                 onDragEnd = { if (total < -currentThreshold / 2) currentActions.openPlayer() },
                             ) { change, amount ->
                                 change.consume()
@@ -522,7 +530,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         containerColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber,
                         contentColor = if (LocalNightStyle.current) NightTokens.onLime else BrandAmberContent,
                     )
-                    IconButton(onClick = { actions.transport("next") }, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = { activityTick++; actions.transport("next") }, modifier = Modifier.size(40.dp)) {
                         Icon(Icons.Filled.SkipNext, "下一首", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
                     }
                     IconButton(onClick = { expanded = false }, modifier = Modifier.size(36.dp)) {
