@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.karaoke
 
+import com.github.mytv.music.ui.components.FocusSurface
 import com.github.mytv.music.ui.components.tvSliderFocus
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -108,7 +109,7 @@ fun ToolbarVocalButton(modifier: Modifier = Modifier, compact: Boolean = false) 
         ToolbarIconButton(Icons.Filled.Mic, "伴唱", KaraokeUi::openSheet, modifier, selected = state.enabled)
         return
     }
-    Surface(
+    FocusSurface(
         onClick = KaraokeUi::openSheet,
         modifier = modifier
             .height(48.dp)
