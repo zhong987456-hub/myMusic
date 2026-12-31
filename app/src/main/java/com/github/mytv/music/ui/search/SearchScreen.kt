@@ -2,6 +2,8 @@
 
 package com.github.mytv.music.ui.search
 
+import com.github.mytv.music.ui.components.FocusSurface
+import com.github.mytv.music.ui.components.TvFocusFill
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.PredictiveBackHandler
@@ -996,30 +998,33 @@ private fun HotSearchSection(ctx: SearchCtx, big: Boolean) {
 @Composable
 private fun HotKeywordChip(rank: Int, text: String, big: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(if (big) 16.dp else 12.dp)
-    Row(
-        Modifier
-            .heightIn(min = if (big) 56.dp else 40.dp)
-            .tvFocusRing(shape)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            rank.toString(),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = if (rank <= 3) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text,
-            Modifier.widthIn(max = 220.dp),
-            style = if (big) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+    TvFocusFill { fill ->
+        Row(
+            Modifier
+                .heightIn(min = if (big) 56.dp else 40.dp)
+                .tvFocusRing(shape)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .then(fill.paint)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                rank.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = if (rank <= 3) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text,
+                Modifier.widthIn(max = 220.dp),
+                style = if (big) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -1052,28 +1057,31 @@ private fun HistorySection(ctx: SearchCtx, big: Boolean) {
 @Composable
 private fun HistoryChip(text: String, big: Boolean, onClick: () -> Unit, onRemove: (() -> Unit)?) {
     val shape = RoundedCornerShape(if (big) 16.dp else 12.dp)
-    Row(
-        Modifier
-            .heightIn(min = if (big) 56.dp else 40.dp)
-            .tvFocusRing(shape)
-            .clip(shape)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .clickable(onClick = onClick)
-            .padding(start = 12.dp, end = if (onRemove != null) 0.dp else 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Filled.History, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text,
-            Modifier.widthIn(max = 220.dp),
-            style = if (big) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (onRemove != null) {
-            IconButton(onClick = onRemove, modifier = Modifier.size(40.dp).tvFocusRing(CircleShape)) {
-                Icon(Icons.Filled.Close, "删除搜索记录“$text”", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    TvFocusFill { fill ->
+        Row(
+            Modifier
+                .heightIn(min = if (big) 56.dp else 40.dp)
+                .tvFocusRing(shape)
+                .clip(shape)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+                .then(fill.paint)
+                .clickable(onClick = onClick)
+                .padding(start = 12.dp, end = if (onRemove != null) 0.dp else 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.History, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text,
+                Modifier.widthIn(max = 220.dp),
+                style = if (big) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (onRemove != null) {
+                IconButton(onClick = onRemove, modifier = Modifier.size(40.dp).tvFocusRing(CircleShape)) {
+                    Icon(Icons.Filled.Close, "删除搜索记录“$text”", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
@@ -1513,31 +1521,34 @@ private fun LazyListScope.songItems(
 @Composable
 private fun AlternativesHeader(count: Int, expanded: Boolean, onToggle: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = 16.dp, bottom = 6.dp)
-            .heightIn(min = 48.dp)
-            .tvFocusRing(shape, scale = 1.02f)
-            .clip(shape)
-            .clickable(onClick = onToggle)
-            .semantics { stateDescription = if (expanded) "已展开" else "已收起" }
-            .padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text("其他版本 · $count", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(
-                "Live、伴奏、重制版不会自动合并",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+    TvFocusFill { fill ->
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp, bottom = 6.dp)
+                .heightIn(min = 48.dp)
+                .tvFocusRing(shape, scale = 1.02f)
+                .clip(shape)
+                .then(fill.paint)
+                .clickable(onClick = onToggle)
+                .semantics { stateDescription = if (expanded) "已展开" else "已收起" }
+                .padding(horizontal = if (LocalAppWindow.current.isTv) 12.dp else 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("其他版本 · $count", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    "Live、伴奏、重制版不会自动合并",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Icon(
-            if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-            null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -2324,38 +2335,41 @@ private fun CollectionNote(kind: SearchKind) {
 private fun CollectionRow(ctx: SearchCtx, item: CanonicalCollection, index: Int, count: Int, modifier: Modifier = Modifier) {
     val window = LocalAppWindow.current
     val kind = ctx.kind.value
-    val shape = segmentShape(index, count)
-    val first = item.sources.firstOrNull()
-    Row(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 76.dp)
-            .tvFocusRing(shape, scale = 1.02f)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(enabled = first != null) { first?.let { ctx.openCollection(it.playlist, kind) } }
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Cover(item.cover, item.name, 60.dp, corner = 12.dp)
-        Column(Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)) {
-            Text(
-                item.name,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                collectionSubtitle(item),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (window.isPhone) CollectionSources(ctx, item, Modifier.padding(top = 8.dp))
+    TvFocusFill { fill ->
+        val shape = segmentShape(index, count, selected = fill.focused)
+        val first = item.sources.firstOrNull()
+        Row(
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = 76.dp)
+                .tvFocusRing(shape, scale = 1.02f)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .then(fill.paint)
+                .clickable(enabled = first != null) { first?.let { ctx.openCollection(it.playlist, kind) } }
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Cover(item.cover, item.name, 60.dp, corner = 12.dp)
+            Column(Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)) {
+                Text(
+                    item.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    collectionSubtitle(item),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (window.isPhone) CollectionSources(ctx, item, Modifier.padding(top = 8.dp))
+            }
+            if (!window.isPhone) CollectionSources(ctx, item, Modifier.widthIn(max = 360.dp))
         }
-        if (!window.isPhone) CollectionSources(ctx, item, Modifier.widthIn(max = 360.dp))
     }
 }
 
@@ -2383,7 +2397,7 @@ private fun SourcePill(ctx: SearchCtx, source: CollectionSource, focusRequester:
     val kind = ctx.kind.value
     val shape = RoundedCornerShape(8.dp)
     val count = source.playlist.trackCount
-    Surface(
+    FocusSurface(
         onClick = { ctx.openCollection(source.playlist, kind) },
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -2590,7 +2604,7 @@ private fun TvKey(
 @Composable
 private fun TvQueryBar(query: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(28.dp)
-    Surface(
+    FocusSurface(
         onClick = onClick,
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
