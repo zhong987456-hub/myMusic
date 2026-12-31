@@ -287,13 +287,13 @@ private fun FloatingNavBar(
                 val rippleTop = 41f.dp.toPx()
                 val rippleSize = Size(30f.dp.toPx(), 8f.dp.toPx())
                 drawOval(
-                    jumpColor.copy(alpha = (40f + 40f * pulse) / 255f),
+                    jumpColor.copy(alpha = (76f + 72f * pulse) / 255f),
                     Offset(rippleX - 15f.dp.toPx(), rippleTop),
                     rippleSize,
                     style = Stroke(width = 1.2f.dp.toPx()),
                 )
                 drawOval(
-                    jumpColor.copy(alpha = (14f + 12f * pulse) / 255f),
+                    jumpColor.copy(alpha = (28f + 24f * pulse) / 255f),
                     Offset(rippleX - 15f.dp.toPx(), rippleTop),
                     rippleSize,
                 )
@@ -633,13 +633,29 @@ internal fun NavAnimatedIcon(
                 }
                 val cy = size.height / 2f - 3.08f.dp.toPx() - hopY
 
-                // 原版 buildGlow 是固定径向渐变，不随待机呼吸改变亮度。
+                // 日间白底增强可见度：先铺一层极淡的中性暗色柔边作对比底，
+                // 再叠加更明亮的主题色光晕；夜间仍只保留彩色光晕，避免过亮。
                 val haloRadius = 38.dp.toPx()
+                if (!night) {
+                    drawCircle(
+                        brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                            colorStops = arrayOf(
+                                0f to Color(0xFF263238).copy(alpha = 0.16f),
+                                0.58f to Color(0xFF263238).copy(alpha = 0.07f),
+                                1f to Color.Transparent,
+                            ),
+                            center = Offset(cx, cy),
+                            radius = haloRadius,
+                        ),
+                        radius = haloRadius,
+                        center = Offset(cx, cy),
+                    )
+                }
                 drawCircle(
                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                         colorStops = arrayOf(
-                            0f to glow.copy(alpha = 0x78 / 255f),
-                            0.55f to glow.copy(alpha = 0x24 / 255f),
+                            0f to glow.copy(alpha = 0xA0 / 255f),
+                            0.55f to glow.copy(alpha = 0x48 / 255f),
                             1f to Color.Transparent,
                         ),
                         center = Offset(cx, cy),
