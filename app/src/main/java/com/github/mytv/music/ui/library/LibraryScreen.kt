@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.library
 
+import com.github.mytv.music.ui.components.FocusSurface
 import androidx.compose.runtime.collectAsState
 import com.github.mytv.music.playback.karaoke.TakeStore
 import androidx.compose.material.icons.filled.Mic
@@ -1081,7 +1082,7 @@ private fun TvTile(
     body: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(28.dp)
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 140.dp).tvCardFocus(shape),
         shape = shape,
@@ -1118,7 +1119,7 @@ private fun TvRow(title: String, content: androidx.compose.foundation.lazy.LazyL
 private fun TvNewCard(onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Column(Modifier.width(150.dp)) {
-        Surface(
+        FocusSurface(
             onClick = onClick,
             modifier = Modifier.size(150.dp).tvCardFocus(shape),
             shape = shape,
@@ -1267,7 +1268,7 @@ private fun LibraryBento(
             Modifier.fillMaxWidth().height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Surface(
+            FocusSurface(
                 onClick = onFavorites,
                 modifier = Modifier
                     .weight(1.2f)
@@ -1325,7 +1326,7 @@ private fun LibraryBento(
 @Composable
 private fun SmallTile(title: String, detail: String, container: Color, content: Color, onClick: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(28.dp)
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().tvFocusRing(shape),
         shape = shape,
@@ -1362,7 +1363,7 @@ private fun LibraryBentoRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // 喜欢那张要放播放键，比另外两张宽一点
-        Surface(
+        FocusSurface(
             onClick = onFavorites,
             modifier = Modifier.weight(1.3f).fillMaxHeight().heightIn(min = 96.dp).tvFocusRing(shape),
             shape = shape,
@@ -1438,7 +1439,7 @@ private fun androidx.compose.foundation.layout.RowScope.MiniTile(
     onClick: () -> Unit,
     shape: androidx.compose.ui.graphics.Shape,
 ) {
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 96.dp).tvFocusRing(shape),
         shape = shape,
