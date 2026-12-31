@@ -15,18 +15,18 @@ class FocusButtonImportsTest {
     private val protectedPhoneFiles = setOf("PhoneBottomBar.kt", "PhonePlayer.kt", "LyricPickLayer.kt")
 
     @Test
-    fun `screens use the focus aware buttons`() {
+    fun \`screens use the focus aware buttons\`() {
         val root = File("src/main/java/com/github/mytv/music/ui")
         val files = root.walkTopDown().filter {
             it.extension == "kt" && it.name != "FocusButtons.kt" && it.name !in protectedPhoneFiles
         }.toList()
-        assertTrue("没找到界面代码：${root.absolutePath}", files.size > 50)
-        val direct = Regex("""androidx\\.compose\\.material3\\.(${wrapped.joinToString("|")})\\b""")
-        val star = Regex("""import androidx\\.compose\\.material3\\.\\*""")
+        assertTrue("没找到界面代码：\${root.absolutePath}", files.size > 50)
+        val direct = Regex("""androidx\.compose\.material3\.(\${wrapped.joinToString("|")})\b""")
+        val star = Regex("""import androidx\.compose\.material3\.\*""")
         assertEquals(
             emptyList<String>(),
             files.flatMap { file ->
-                file.readLines().filter { direct.containsMatchIn(it) || star.containsMatchIn(it) }.map { "${file.name}: ${it.trim()}" }
+                file.readLines().filter { direct.containsMatchIn(it) || star.containsMatchIn(it) }.map { "\${file.name}: \${it.trim()}" }
             },
         )
     }
