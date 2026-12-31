@@ -402,6 +402,8 @@ class UpdateRepository(
                                     .getOrNull()?.schema == "mymusic.update"
                             }
                         }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
                     } catch (_: Exception) {
                         false
                     }
@@ -421,7 +423,7 @@ class UpdateRepository(
         val candidates = GithubMirrors.candidates(context, MANIFEST_URL, selected)
         return probeMirrors(MANIFEST_URL, candidates, verifyManifestBody = true).let { probed ->
             // 用户手动指定的线路始终优先；测速只排列其余回退线路。
-            val pinned = candidates.firstOrNull()?.takeIf { selected != GithubMirror.Auto }
+            val pinned = candidates.firstOrNull()?.takeIf { selected != GithubMirror.Auto && it.id == selected.id }
             val order = if (pinned == null) probed else listOf(pinned) + probed.filterNot { it.id == pinned.id }
             manifestProbeOrder = order
             manifestProbeMirror = selected
@@ -438,7 +440,7 @@ class UpdateRepository(
             ?.let { return it }
         val candidates = GithubMirrors.candidates(context, target, selected)
         return probeMirrors(target, candidates).let { probed ->
-            val pinned = candidates.firstOrNull()?.takeIf { selected != GithubMirror.Auto }
+            val pinned = candidates.firstOrNull()?.takeIf { selected != GithubMirror.Auto && it.id == selected.id }
             val order = if (pinned == null) probed else listOf(pinned) + probed.filterNot { it.id == pinned.id }
             downloadProbeOrder = order
             downloadProbeMirror = selected
@@ -467,6 +469,8 @@ class UpdateRepository(
         http.newCall(request).execute().use { response ->
             if (response.isSuccessful) response.body.string() else null
         }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
     } catch (_: Exception) {
         null
     }
