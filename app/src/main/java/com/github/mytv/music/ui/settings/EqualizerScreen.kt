@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.settings
 
+import com.github.mytv.music.ui.components.TvFocusFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -182,53 +183,56 @@ fun EqualizerScreen(
 /** 状态卡片：整张卡片就是开关，读屏读作开关。 */
 @Composable
 private fun EqualizerStatusCard(equalizer: EqualizerUiState, onEnabled: (Boolean) -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    val supported = equalizer.availability != EqualizerAvailability.Unsupported
-    val shape = RoundedCornerShape(28.dp)
-    val status = when {
-        equalizer.enabled && equalizer.effective -> "已开启 · 实时生效"
-        equalizer.enabled && equalizer.availability == EqualizerAvailability.NoSession -> "已开启 · 播放后生效"
-        equalizer.enabled -> "已开启 · 当前输出未生效"
-        else -> "已关闭"
-    }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .tvFocusRing(shape, scale = 1.02f)
-            .clip(shape)
-            .background(if (equalizer.enabled) scheme.primaryContainer else scheme.surfaceContainerHigh)
-            .toggleable(value = equalizer.enabled, enabled = supported, role = Role.Switch, onValueChange = onEnabled)
-            .semantics { stateDescription = status }
-            .padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        val content = if (equalizer.enabled) scheme.onPrimaryContainer else scheme.onSurface
-        // 可见标题是状态文字，读屏需要一个名字；状态改由开关的 stateDescription 读，避免“已关闭”读两遍
-        Icon(Icons.Filled.Headphones, "均衡器", tint = content)
-        Column(Modifier.weight(1f)) {
-            Text(
-                status,
-                Modifier.clearAndSetSemantics {},
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = content,
-            )
-            Text(
-                when (equalizer.availability) {
-                    EqualizerAvailability.Available -> "当前输出：${equalizer.outputLabel}"
-                    EqualizerAvailability.NoSession -> "当前输出：${equalizer.outputLabel} · 开始播放后生效"
-                    EqualizerAvailability.Unsupported -> "当前输出：${equalizer.outputLabel} · 不支持第三方音效"
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = content.copy(alpha = 0.8f),
-            )
-            if (equalizer.error.isNotBlank()) {
-                Text(equalizer.error, style = MaterialTheme.typography.bodyMedium, color = scheme.error)
-            }
+    TvFocusFill { fill ->
+        val scheme = MaterialTheme.colorScheme
+        val supported = equalizer.availability != EqualizerAvailability.Unsupported
+        val shape = RoundedCornerShape(28.dp)
+        val status = when {
+            equalizer.enabled && equalizer.effective -> "已开启 · 实时生效"
+            equalizer.enabled && equalizer.availability == EqualizerAvailability.NoSession -> "已开启 · 播放后生效"
+            equalizer.enabled -> "已开启 · 当前输出未生效"
+            else -> "已关闭"
         }
-        Switch(checked = equalizer.enabled, onCheckedChange = null, enabled = supported)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 72.dp)
+                .tvFocusRing(shape, scale = 1.02f)
+                .clip(shape)
+                .background(if (equalizer.enabled) scheme.primaryContainer else scheme.surfaceContainerHigh)
+                .then(fill.paint)
+                .toggleable(value = equalizer.enabled, enabled = supported, role = Role.Switch, onValueChange = onEnabled)
+                .semantics { stateDescription = status }
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            val content = if (equalizer.enabled) scheme.onPrimaryContainer else scheme.onSurface
+            // 可见标题是状态文字，读屏需要一个名字；状态改由开关的 stateDescription 读，避免“已关闭”读两遍
+            Icon(Icons.Filled.Headphones, "均衡器", tint = content)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    status,
+                    Modifier.clearAndSetSemantics {},
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = content,
+                )
+                Text(
+                    when (equalizer.availability) {
+                        EqualizerAvailability.Available -> "当前输出：${equalizer.outputLabel}"
+                        EqualizerAvailability.NoSession -> "当前输出：${equalizer.outputLabel} · 开始播放后生效"
+                        EqualizerAvailability.Unsupported -> "当前输出：${equalizer.outputLabel} · 不支持第三方音效"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = content.copy(alpha = 0.8f),
+                )
+                if (equalizer.error.isNotBlank()) {
+                    Text(equalizer.error, style = MaterialTheme.typography.bodyMedium, color = scheme.error)
+                }
+            }
+            Switch(checked = equalizer.enabled, onCheckedChange = null, enabled = supported)
+        }
     }
 }
 
