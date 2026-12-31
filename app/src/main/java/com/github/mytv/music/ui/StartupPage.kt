@@ -21,7 +21,7 @@ enum class StartupPage(val id: String, val label: String, val tab: TopTab? = nul
     }
 }
 
-/** 导航栏里实际显示的入口：去掉设置里隐藏的；「我的」是设置入口，永远显示。 */
+/** 导航栏里实际显示的入口：搜索保留为内部功能路由，不显示在导航；「我的」永远显示。 */
 fun visibleTopTabs(hiddenTabs: Set<String>): List<TopTab> =
     TopTab.entries.filter { it != TopTab.Search && (it == TopTab.Library || it.route !in hiddenTabs) }
 
