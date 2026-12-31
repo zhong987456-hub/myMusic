@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.player.stage
 
+import com.github.mytv.music.ui.components.tvSliderFocus
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -111,7 +112,7 @@ private fun NomandSlider(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (tv) Modifier.tvSliderKeys(value, 0.05f, range) { onChange(it) } else Modifier)
-                .tvFocusRing(RoundedCornerShape(12.dp)),
+                .tvSliderFocus(),
         )
     }
 }
