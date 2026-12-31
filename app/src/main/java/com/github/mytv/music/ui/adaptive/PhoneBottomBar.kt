@@ -357,14 +357,18 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, 
                 )
             }
         }
-        Text(
-            tab.label,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = labelColor,
-        )
+        // 闪猫原版 onDraw：selected 项整项跳过 drawTab，文字也不绘制；
+        // 动画图标与椭圆投影共同代表当前选中位置。
+        if (!selected) {
+            Text(
+                tab.label,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Normal,
+                color = labelColor,
+            )
+        }
     }
 }
 
