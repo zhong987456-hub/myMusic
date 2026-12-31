@@ -492,7 +492,6 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         modifier = Modifier.size(40.dp).semantics {
                             role = Role.Button
                             contentDescription = if (state.playing) "暂停" else "播放"
-                            stateDescription = if (state.playing) "正在播放" else "已暂停"
                         },
                     ) {
                         Icon(
