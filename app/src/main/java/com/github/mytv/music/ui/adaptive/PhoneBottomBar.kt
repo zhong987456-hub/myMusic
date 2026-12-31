@@ -162,7 +162,8 @@ fun PhoneBottomBar(
             Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal = FloatingMargin)
+                // 导航胶囊比迷你播放器更宽，给四个入口和动画图标留出空间。
+                .padding(horizontal = 8.dp)
                 .padding(bottom = FloatingMargin),
         ) {
             FloatingNavBar(
@@ -274,6 +275,9 @@ private fun FloatingNavBar(
                 }
             }
             // 闪猫原版 onDraw：投影固定绘制在当前 selected tab 中心，不跟随飞行中的图标。
+            val visibleJumpColor = if (light) {
+                Color(jumpColor.red * 0.76f, jumpColor.green * 0.76f, jumpColor.blue * 0.76f, jumpColor.alpha)
+            } else jumpColor
             val rippleTransition = rememberInfiniteTransition(label = "dockNavRipple")
             val ripplePhase = rippleTransition.animateFloat(
                 initialValue = 0f,
@@ -287,13 +291,13 @@ private fun FloatingNavBar(
                 val rippleTop = 41f.dp.toPx()
                 val rippleSize = Size(30f.dp.toPx(), 8f.dp.toPx())
                 drawOval(
-                    jumpColor.copy(alpha = (76f + 72f * pulse) / 255f),
+                    visibleJumpColor.copy(alpha = (76f + 72f * pulse) / 255f),
                     Offset(rippleX - 15f.dp.toPx(), rippleTop),
                     rippleSize,
                     style = Stroke(width = 1.2f.dp.toPx()),
                 )
                 drawOval(
-                    jumpColor.copy(alpha = (28f + 24f * pulse) / 255f),
+                    visibleJumpColor.copy(alpha = (28f + 24f * pulse) / 255f),
                     Offset(rippleX - 15f.dp.toPx(), rippleTop),
                     rippleSize,
                 )
@@ -537,7 +541,17 @@ internal fun NavAnimatedIcon(
     // 设置页预览通过 styleOverride 保留首次自动演示。
     val jumpAnimationActive = animate && (clickPulse > 0 || styleOverride != null)
     val night = LocalNightStyle.current
-    val glow = colorOverride ?: if (night) NightTokens.lime else BrandAmber
+    val rawGlow = colorOverride ?: if (night) NightTokens.lime else BrandAmber
+    // 日间白底下浅色跳色容易失去轮廓；保持原色相，仅适度压低明度增强线条对比。
+    val lightSurface = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    val glow = if (lightSurface) {
+        Color(
+            red = rawGlow.red * 0.76f,
+            green = rawGlow.green * 0.76f,
+            blue = rawGlow.blue * 0.76f,
+            alpha = rawGlow.alpha,
+        )
+    } else rawGlow
 
     // 选中/重复点按时做一次较大的弹跳；平时保留轻柔的待机起伏。
     val progress = remember(tab.route, style) { Animatable(0f) }
