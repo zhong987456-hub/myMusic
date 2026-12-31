@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui
 
+import com.github.mytv.music.ui.components.TvFocusFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -135,13 +136,15 @@ fun UpdateOverlay(
  */
 @Composable
 private fun UpdateReminderPill(info: UpdateInfo, actions: MusicActions, modifier: Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier
-            .clip(CircleShape)
-            .background(scheme.surfaceContainerHigh)
-            .clickable(onClick = actions::reopenUpdatePrompt)
-            .tvFocusRing(CircleShape)
+    TvFocusFill { fill ->
+        val scheme = MaterialTheme.colorScheme
+        Row(
+            modifier
+                .tvFocusRing(CircleShape)
+                .clip(CircleShape)
+                .background(scheme.surfaceContainerHigh)
+                .then(fill.paint)
+                .clickable(onClick = actions::reopenUpdatePrompt)
             .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
             // 内部按钮已移除，整条是唯一按钮；读屏仍需报出「按钮」类型
             .semantics(mergeDescendants = true) {
@@ -177,6 +180,7 @@ private fun UpdateReminderPill(info: UpdateInfo, actions: MusicActions, modifier
         }
         // 整条已经可点，这里只是标签：再放一个焦点目标，遥控器要多按一次才能走
         Text("更新", style = MaterialTheme.typography.labelLarge, color = scheme.primary)
+        }
     }
 }
 
