@@ -49,6 +49,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -230,7 +232,7 @@ private fun FloatingNavBar(
                 .shadow(3.dp, shape)
                 .clip(shape)
                 // frosted 的模糊层按矩形画，前面的 clip 把它裁成胶囊；关模糊也保留半透明
-                .then(if (blur) Modifier.frosted(container.copy(alpha = 0.78f), shape) else Modifier.background(container.copy(alpha = 0.82f), shape))
+                .then(if (blur) Modifier.frosted(container.copy(alpha = 0.2f), shape) else Modifier.background(container.copy(alpha = 0.2f), shape))
                 .then(if (light) Modifier.border(1.dp, outline, shape) else Modifier),
         )
         BoxWithConstraints(
@@ -442,7 +444,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                     Modifier
                         .fillMaxSize()
                         .clip(CircleShape)
-                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.5f), CircleShape) else Modifier.background(container.copy(alpha = 0.5f), CircleShape))
+                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.2f), CircleShape) else Modifier.background(container.copy(alpha = 0.2f), CircleShape))
                         .clickable { registerActivity() }
                         .semantics {
                             contentDescription = "展开迷你播放器，正在播放 \${song.title}，\${song.displayArtist}"
@@ -484,13 +486,22 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                             )
                         }
                     }
-                    PlayPauseButton(
-                        state.playing,
-                        { registerActivity(); actions.transport("play") },
-                        size = PlayButtonSize.Compact,
-                        containerColor = Color(0xFFF4F6F8),
-                        contentColor = Color(0xFF20252B),
-                    )
+                    // 控制图标直接叠在封面上，不再绘制实心圆底；播放三角与暂停双竖线共用日/夜主题强调色。
+                    IconButton(
+                        onClick = { registerActivity(); actions.transport("play") },
+                        modifier = Modifier.size(40.dp).semantics {
+                            role = Role.Button
+                            contentDescription = if (state.playing) "暂停" else "播放"
+                            stateDescription = if (state.playing) "正在播放" else "已暂停"
+                        },
+                    ) {
+                        Icon(
+                            if (state.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                            contentDescription = null,
+                            tint = discProgressColor,
+                            modifier = Modifier.size(if (state.playing) 20.dp else 24.dp),
+                        )
+                    }
                 }
             } else {
                 Row(
@@ -498,7 +509,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         .fillMaxSize()
                         .offset { IntOffset(drag.offset.roundToInt(), 0) }
                         .clip(shape)
-                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.5f), shape) else Modifier.background(container.copy(alpha = 0.5f), shape))
+                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.2f), shape) else Modifier.background(container.copy(alpha = 0.2f), shape))
                         .miniPlayerProgress(position, state.duration, song.isLive)
                         .combinedClickable(
                             onClickLabel = state.miniPlayerTarget.openLabel,
