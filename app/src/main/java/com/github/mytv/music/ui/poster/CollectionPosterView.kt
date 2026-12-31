@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.poster
 
+import com.github.mytv.music.ui.components.FocusSurface
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -813,7 +814,7 @@ private fun ToolButton(
 ) {
     val shape = if (selected) RoundedCornerShape(16.dp) else CircleShape
     val scheme = MaterialTheme.colorScheme
-    Surface(
+    FocusSurface(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
