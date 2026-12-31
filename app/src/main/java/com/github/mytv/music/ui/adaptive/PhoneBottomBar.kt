@@ -234,6 +234,11 @@ private fun FloatingNavBar(
         ) {
             val slotWidth = maxWidth / tabs.size.coerceAtLeast(1)
             val selectedIndex = tabs.indexOfFirst { it.route == selected }.coerceAtLeast(0)
+            // 闪猫 DockNavView.selectedTint：选中入口文字与动画图标共用当前跳色；
+            // 浅色背景按原版 55% RGB 压暗，深色背景直接使用动画色。
+            val selectedTextColor = if (light) {
+                Color(jumpColor.red * 0.55f, jumpColor.green * 0.55f, jumpColor.blue * 0.55f, jumpColor.alpha)
+            } else jumpColor
             val iconX by animateDpAsState(
                 targetValue = slotWidth * selectedIndex + (slotWidth - 64.dp) / 2,
                 // DockNavView.jumpTo：520ms，p²(3−2p) 平滑插值。
@@ -276,11 +281,6 @@ private fun FloatingNavBar(
                 }
             }
             // 闪猫原版 onDraw：投影固定绘制在当前 selected tab 中心，不跟随飞行中的图标。
-            // 闪猫 DockNavView.selectedTint：选中入口文字与动画图标共用当前跳色；
-            // 浅色背景按原版 55% RGB 压暗，深色背景直接使用动画色。
-            val selectedTextColor = if (light) {
-                Color(jumpColor.red * 0.55f, jumpColor.green * 0.55f, jumpColor.blue * 0.55f, jumpColor.alpha)
-            } else jumpColor
             val visibleJumpColor = if (light) {
                 Color(jumpColor.red * 0.76f, jumpColor.green * 0.76f, jumpColor.blue * 0.76f, jumpColor.alpha)
             } else jumpColor
