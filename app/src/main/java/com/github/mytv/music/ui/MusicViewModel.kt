@@ -11260,6 +11260,13 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
      * 启动和回前台时检查更新。发现新版本只把状态停在 Available，由 [updatePrompt] 弹出更新弹窗等用户
      * 确认，不再自动下载：车机上自动下载完接着自动拉起安装器，装不上就把用户卡在一次失败的安装里。
      */
+    private fun canCheckUpdatesAutomatically(): Boolean = when (updateState.value.phase) {
+        UpdatePhase.Idle, UpdatePhase.Error -> true
+        // 用户已推迟当前版本后仍要继续检查，才能及时发现后续 Release。
+        UpdatePhase.Available -> _updatePromptPostponed.value != 0L
+        else -> false
+    }
+
     private fun checkUpdatesInBackground() {
         if (updateCheckJob?.isActive == true || updateState.value.phase == UpdatePhase.Checking) return
         lastUpdateAttemptAt = SystemClock.elapsedRealtime()
@@ -11405,8 +11412,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val fallbackResumed = app.update.resumeFallbackIfPending()
         // 没有待安装的更新时定期复查，发现新版本同样弹窗；上次失败也重试一次。
         // 除了回前台补查，还要在 App 持续停留前台时按剩余间隔继续检查。
-        val phase = updateState.value.phase
-        if (!fallbackResumed && (phase == UpdatePhase.Idle || phase == UpdatePhase.Error) &&
+        if (!fallbackResumed && canCheckUpdatesAutomatically() &&
             SystemClock.elapsedRealtime() - lastUpdateAttemptAt >= UPDATE_RECHECK_INTERVAL_MS
         ) {
             checkUpdatesInBackground()
@@ -11414,19 +11420,15 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         updateRecheckJob?.cancel()
         updateRecheckJob = viewModelScope.launch {
             while (isActive) {
-                val currentPhase = updateState.value.phase
-                if (currentPhase != UpdatePhase.Idle && currentPhase != UpdatePhase.Error) {
+                if (!canCheckUpdatesAutomatically()) {
                     delay(UPDATE_RECHECK_INTERVAL_MS)
                     continue
                 }
                 val elapsed = SystemClock.elapsedRealtime() - lastUpdateAttemptAt
                 val remaining = (UPDATE_RECHECK_INTERVAL_MS - elapsed).coerceAtLeast(1L)
                 delay(remaining)
-                val phaseAfterWait = updateState.value.phase
                 val elapsedAfterWait = SystemClock.elapsedRealtime() - lastUpdateAttemptAt
-                if ((phaseAfterWait == UpdatePhase.Idle || phaseAfterWait == UpdatePhase.Error) &&
-                    elapsedAfterWait >= UPDATE_RECHECK_INTERVAL_MS
-                ) {
+                if (canCheckUpdatesAutomatically() && elapsedAfterWait >= UPDATE_RECHECK_INTERVAL_MS) {
                     checkUpdatesInBackground()
                 }
             }
