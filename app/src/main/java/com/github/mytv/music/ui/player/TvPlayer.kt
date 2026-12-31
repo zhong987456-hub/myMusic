@@ -86,6 +86,7 @@ import com.github.mytv.music.data.TvTransportAlign
 import com.github.mytv.music.playback.SleepTimerState
 import com.github.mytv.music.ui.MusicActions
 import com.github.mytv.music.ui.ParsedLyrics
+import com.github.mytv.music.ui.components.FocusSurface
 import com.github.mytv.music.ui.components.WavySeekBar
 import com.github.mytv.music.ui.components.requestFocusWithRetry
 import com.github.mytv.music.ui.player.stage.LyricStage
@@ -365,7 +366,7 @@ private fun TvNowPlayingPill(song: Song, ambient: Boolean, fade: State<Float>, a
             .graphicsLayer { alpha = fade.value * wake.value }
             .widthIn(max = 380.dp)
             .height(64.dp)
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(32.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f))
             .padding(start = 8.dp, end = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -610,7 +611,7 @@ private fun DockAction(
     size: Dp = TvDockButton,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = modifier
             .size(size)
@@ -739,7 +740,7 @@ private fun TvSeekHint(hint: SeekHint, position: State<Long>, duration: Long, li
     val elapsed = formatTime(position.value)
     Surface(
         modifier.graphicsLayer { this.alpha = alpha.value },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f),
     ) {
         Row(
