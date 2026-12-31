@@ -1,5 +1,9 @@
 package com.github.mytv.music.ui.charts
 
+import com.github.mytv.music.ui.components.tvFocusOutline
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.LocalIndication
 import com.github.mytv.music.ui.components.TvFocusFill
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -1117,14 +1121,21 @@ internal fun DiscoverCard(
     spokenTitle: String = "",
 ) {
     val tv = LocalAppWindow.current.isTv
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     Column(
         modifier
-            .tvCardFocus(RoundedCornerShape(20.dp), onFocused)
-            .clip(RoundedCornerShape(20.dp))
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .tvCardFocus(shape = null, onFocused)
+            .then(if (tv) Modifier else Modifier.clip(RoundedCornerShape(20.dp)))
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = if (tv) null else LocalIndication.current,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
             .padding(bottom = 6.dp),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f / aspect)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f / aspect).tvFocusOutline(focused, coverShape)) {
             CoverBox(cover, title, Modifier.fillMaxSize().sharedCollectionCover(coverKey, coverShape), coverShape, 40f)
             if (badge.isNotBlank()) {
                 PlayCountTag(badge, Modifier.align(Alignment.TopStart).padding(8.dp))
