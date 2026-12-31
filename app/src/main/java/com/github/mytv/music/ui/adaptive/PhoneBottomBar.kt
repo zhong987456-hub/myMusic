@@ -256,6 +256,7 @@ private fun FloatingNavBar(
                     NavCapsuleItem(
                         tab = tab,
                         selected = selected == tab.route,
+                        selectedTextColor = selectedTextColor,
                         onClick = {
                             // 原版 jumpTo 按“当前图标实际停留位置 → 目标位置”确定 faceDir。
                             // 快速连续点击时，图标可能仍在两项之间，不能只比较选中项索引。
@@ -275,6 +276,11 @@ private fun FloatingNavBar(
                 }
             }
             // 闪猫原版 onDraw：投影固定绘制在当前 selected tab 中心，不跟随飞行中的图标。
+            // 闪猫 DockNavView.selectedTint：选中入口文字与动画图标共用当前跳色；
+            // 浅色背景按原版 55% RGB 压暗，深色背景直接使用动画色。
+            val selectedTextColor = if (light) {
+                Color(jumpColor.red * 0.55f, jumpColor.green * 0.55f, jumpColor.blue * 0.55f, jumpColor.alpha)
+            } else jumpColor
             val visibleJumpColor = if (light) {
                 Color(jumpColor.red * 0.76f, jumpColor.green * 0.76f, jumpColor.blue * 0.76f, jumpColor.alpha)
             } else jumpColor
@@ -324,15 +330,11 @@ private fun FloatingNavBar(
  * 上一版动画因此几乎看不见）。选中药丸 54×30，图标动画在药丸上层自由跳出。
  */
 @Composable
-private fun NavCapsuleItem(tab: TopTab, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun NavCapsuleItem(tab: TopTab, selected: Boolean, selectedTextColor: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val night = LocalNightStyle.current
     // 点按计数：点已选中项也触发一次大跳跃，不只靠切换瞬间
     var clickPulse by remember(tab.route) { mutableIntStateOf(0) }
-    val labelColor = when {
-        selected && night -> NightTokens.lime
-        selected -> MaterialTheme.colorScheme.onSurface
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val labelColor = if (selected) selectedTextColor else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
         modifier
             .heightIn(min = NavBarHeight)
