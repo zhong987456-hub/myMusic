@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui
 
+import com.github.mytv.music.ui.components.FocusSurface
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.focus.focusRequester
@@ -1423,7 +1424,7 @@ private fun QuickAction(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    Surface(
+    FocusSurface(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.height(72.dp).tvFocusRing(RoundedCornerShape(20.dp)),
