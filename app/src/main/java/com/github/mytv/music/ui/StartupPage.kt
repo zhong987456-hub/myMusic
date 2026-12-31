@@ -28,7 +28,9 @@ fun visibleTopTabs(hiddenTabs: Set<String>): List<TopTab> =
 /** 冷启动的底层入口：没设置过（或选的是播放页/海报墙覆盖层）默认落到「歌单」；选中的入口被隐藏时也落歌单，歌单被隐藏才落第一个可见入口。已设置过的用户保持其选择。 */
 fun startupTabFor(startup: String?, hiddenTabs: Set<String>): TopTab {
     val visible = visibleTopTabs(hiddenTabs)
-    return visible.firstOrNull { it.route == startup }
+    // 旧版本把搜索页保存为启动入口；搜索入口移除后将旧值迁移到云听。
+    val requestedRoute = if (startup == TopTab.Search.route) TopTab.Yunting.route else startup
+    return visible.firstOrNull { it.route == requestedRoute }
         ?: visible.firstOrNull { it == TopTab.Playlists }
         ?: visible.first()
 }
