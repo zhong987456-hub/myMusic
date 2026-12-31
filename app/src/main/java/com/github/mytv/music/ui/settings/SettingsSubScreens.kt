@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.settings
 
+import com.github.mytv.music.ui.components.tvSliderFocus
 import com.github.mytv.music.ui.components.FocusSurface
 import com.github.mytv.music.ui.components.TvFocusFill
 import android.content.ActivityNotFoundException
@@ -855,7 +856,7 @@ private fun SliderCard(
                 .fillMaxWidth()
                 .then(if (tv) Modifier.tvSliderKeys(value.toFloat(), tvStep.toFloat(), bounds) { onChange(it.roundToInt()) } else Modifier)
                 .semantics { contentDescription = title }
-                .tvFocusRing(RoundedCornerShape(12.dp)),
+                .tvSliderFocus(),
         )
     }
 }
