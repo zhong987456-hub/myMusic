@@ -198,11 +198,13 @@ private fun PhonePlaylists(
         title = "歌单",
         subtitle = playlistsSubtitle(playlists),
         onToggleDayNight = actions::toggleUiStyle,
+        beforeDayNightActions = {
+            IconButton(onClick = onOpenSearch, modifier = Modifier.tvFocusRing(CircleShape)) { Icon(Icons.Filled.Search, "搜索歌单") }
+        },
         actions = {
             if (window.isTablet && (playlists.canCategorize || playlists.canListen)) {
                 ModeToggle(playlists, actions::setPlaylistMode, Modifier.width(if (playlists.canListen) 400.dp else 240.dp))
             }
-            IconButton(onClick = onOpenSearch, modifier = Modifier.tvFocusRing(CircleShape)) { Icon(Icons.Filled.Search, "搜索歌单") }
         },
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize()) {
