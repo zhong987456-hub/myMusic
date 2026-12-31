@@ -12,7 +12,7 @@ class FocusButtonImportsTest {
         "FilterChip", "IconButton", "IconToggleButton", "OutlinedButton", "TextButton", "ToggleButton",
     )
     // 这三个文件是手机专用界面；本次严格保留其原有布局和控件导入，不纳入电视焦点包装检查。
-    private val protectedPhoneFiles = setOf("PhoneBottomBar.kt", "PhonePlayer.kt", "LyricPickLayer.kt")
+    private val protectedPhoneFiles = setOf("PhoneBottomBar.kt", "PhonePlayer.kt")
 
     @Test
     fun \`screens use the focus aware buttons\`() {
