@@ -35,8 +35,8 @@ import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.Lyrics
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import com.github.mytv.music.ui.components.Button
+import com.github.mytv.music.ui.components.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
