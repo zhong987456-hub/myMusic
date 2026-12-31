@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.library
 
+import com.github.mytv.music.ui.components.TvFocusFill
 import com.github.mytv.music.ui.components.FocusSurface
 import androidx.compose.runtime.collectAsState
 import com.github.mytv.music.playback.karaoke.TakeStore
@@ -458,24 +459,26 @@ private fun PlaylistSortControls(
             }
         }
         val reverseLabel = if (order.reversed) "取消歌单反序" else "歌单反序"
-        Surface(
-            modifier = Modifier
-                .size(48.dp)
-                .tvFocusRing(CircleShape)
-                .combinedClickable(
-                    onClickLabel = reverseLabel,
-                    onLongClickLabel = reverseLabel,
-                    onClick = onReverse,
-                    onLongClick = onReverse,
-                )
-                .semantics {
-                    contentDescription = reverseLabel
-                    stateDescription = if (order.reversed) "已反序" else "正序"
-                },
-            shape = CircleShape,
-            color = if (order.reversed) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-        ) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        TvFocusFill { fill ->
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .tvFocusRing(CircleShape)
+                    .clip(CircleShape)
+                    .background(if (order.reversed) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                    .then(fill.paint)
+                    .combinedClickable(
+                        onClickLabel = reverseLabel,
+                        onLongClickLabel = reverseLabel,
+                        onClick = onReverse,
+                        onLongClick = onReverse,
+                    )
+                    .semantics {
+                        contentDescription = reverseLabel
+                        stateDescription = if (order.reversed) "已反序" else "正序"
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(
                     Icons.Filled.SwapVert,
                     null,
