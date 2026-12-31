@@ -74,6 +74,32 @@ class QQProviderVkeyTest {
     }
 
     @Test
+    fun `cgi evkey fallback uses the alternate authenticated module`() {
+        val candidate = requireNotNull(qqQualityCandidateFor(AudioQuality.Standard))
+        val body = QQProvider().qqCgiEvkeyBody(
+            cookie = "uin=o123456; qm_keyst=music-key",
+            songMid = "0039MnYb0qxYhV",
+            candidates = listOf(candidate),
+        )
+        val req = body["req_1"]!!.jsonObject
+        assertEquals("music.vkey.GetEVkey", req["module"]!!.jsonPrimitive.content)
+        assertEquals("CgiGetEVkey", req["method"]!!.jsonPrimitive.content)
+        val param = req["param"]!!.jsonObject
+        assertEquals("123456", param["uin"]!!.jsonPrimitive.content)
+        assertEquals("1", param["loginflag"]!!.jsonPrimitive.content)
+        assertEquals("20", param["platform"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun `qq stream url prefers the cdn returned by upstream`() {
+        val candidate = requireNotNull(qqQualityCandidateFor(AudioQuality.Standard))
+        val info = requireNotNull(
+            qqAudioInfo("C400mid.m4a", "C400mid.m4a?vkey=token", candidate, listOf("https://cdn.example.test/")),
+        )
+        assertEquals("https://cdn.example.test/C400mid.m4a?vkey=token", info.url)
+    }
+
+    @Test
     fun `account identity prefers the music id returned by login`() {
         val (uin, _) = QQProvider().qqLogin("uin=o111111; qm_str_musicid=o222222; qm_keyst=music-key")
         assertEquals("222222", uin)
