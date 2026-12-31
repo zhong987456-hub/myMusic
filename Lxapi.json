@@ -43,6 +43,10 @@
         {
             "Lxurl": "https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/hyw/latest.js",
             "Lxname": "HYW"
+        },
+        {
+            "Lxurl": "https://raw.githubusercontent.com/pdone/lx-music-source/main/jiexiang/latest.js",
+            "Lxname": "jiexiang"
         }
     ]
 }
