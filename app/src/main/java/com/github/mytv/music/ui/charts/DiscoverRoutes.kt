@@ -46,6 +46,7 @@ fun NavGraphBuilder.discoverRoutes(app: AppNav) {
                 playlists = localPlaylists,
                 recommended = playlists.recommendations,
                 history = recent,
+                onOpenSearch = { app.openTab("search") },
             )
         }
     }
