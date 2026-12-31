@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MyLocation
@@ -114,7 +115,7 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private val NavBarHeight = 64.dp
+private val NavBarHeight = 72.dp
 private val MiniHeight = 50.dp
 private val MiniGap = 8.dp
 /** 悬浮胶囊（与迷你播放器）离屏幕左右边和底边（手势条上沿）的距离。 */
@@ -363,6 +364,8 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, selectedTextColor: Co
                 )
             }
         }
+        // 椭圆投影位于 41–49dp；文字下移 8dp，避免投影与文字贴合。
+        Spacer(Modifier.height(8.dp))
         // 闪猫原版导航文字始终保留；动画只替代选中位置的普通图标。
         Text(
             tab.label,
@@ -384,120 +387,148 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, selectedTextColor: Co
 fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions, onOpenQueue: () -> Unit, modifier: Modifier = Modifier) {
     val song = state.current ?: return
     val drag = rememberSettlingOffsetState()
+    var expanded by remember { mutableStateOf(true) }
     val threshold = with(LocalDensity.current) { 112.dp.toPx() }
-    // 手势协程不随重组重启，阈值和回调都从最新状态读取
     val currentThreshold by rememberUpdatedState(threshold)
     val currentActions by rememberUpdatedState(actions)
     val blur = LocalBlurPolicy.current.enabled
     val container = MaterialTheme.colorScheme.surfaceContainerHigh
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(percent = 50)
     val source = state.currentSource?.providerName ?: song.source
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(MiniHeight)
-            .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f))
-            .clip(shape)
-            .background(if (LocalNightStyle.current) NightTokens.olive else NavSelectedContainer),
-    ) {
-        Row(
-            Modifier.fillMaxSize().padding(start = 20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(Icons.Filled.MyLocation, null, tint = if (LocalNightStyle.current) NightTokens.onOlive else NavSelectedContent)
-            Text(
-                "打开来源歌单",
-                color = if (LocalNightStyle.current) NightTokens.onOlive else NavSelectedContent,
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
-        Row(
-            Modifier
-                .fillMaxSize()
-                .offset { IntOffset(drag.offset.roundToInt(), 0) }
-                .clip(shape)
-                .frosted(if (blur) container.copy(alpha = 0.78f) else container.copy(alpha = 0.82f), shape)
-                .miniPlayerProgress(position, state.duration, state.current?.isLive == true)
-            .combinedClickable(
-                onClickLabel = state.miniPlayerTarget.openLabel,
-                onLongClickLabel = "打开播放队列",
-                onClick = actions::openNowPlaying,
-                onLongClick = onOpenQueue,
-            )
-            .pointerInput(Unit) {
-                detectHorizontalDragGestures(
-                    onDragStart = { drag.begin() },
-                    onDragEnd = {
-                        val value = drag.offset
-                        if (abs(value) > currentThreshold) {
-                            if (value < 0) currentActions.transport("next") else currentActions.openPlaybackOrigin()
-                        }
-                        drag.settle()
-                    },
-                    onDragCancel = { drag.settle() },
-                ) { change, amount ->
-                    change.consume()
-                    drag.add(amount * 0.6f)
-                }
-            }
-            .pointerInput(Unit) {
-                var total = 0f
-                detectVerticalDragGestures(
-                    onDragStart = { total = 0f },
-                    onDragEnd = { if (total < -currentThreshold / 2) currentActions.openPlayer() },
-                ) { change, amount ->
-                    change.consume()
-                    total += amount
-                }
-            }
-            .semantics {
-                contentDescription = "正在播放 ${song.title}，${song.displayArtist}"
-                customActions = listOfNotNull(
-                    CustomAccessibilityAction("下一首") { actions.transport("next"); true },
-                    CustomAccessibilityAction("上一首") { actions.transport("previous"); true },
-                    CustomAccessibilityAction("打开来源歌单并定位当前歌曲") { actions.openPlaybackOrigin(); true },
-                    CustomAccessibilityAction("打开播放队列") { onOpenQueue(); true },
-                    // 点按去了海报墙时，上滑展开播放页要有对应的读屏操作
-                    if (state.miniPlayerTarget == MiniPlayerTarget.PosterWall) {
-                        CustomAccessibilityAction("打开播放页") { actions.openPlayer(); true }
-                    } else {
-                        null
-                    },
-                )
-            }
-            .padding(start = 6.dp, end = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Cover(song.cover, song.title, 36.dp, Modifier.sharedNowPlayingCover(RoundedCornerShape(10.dp)), corner = 10.dp)
-        // 整行的读屏文案已包含歌名和歌手，这里的文字不再单独读
-        Column(Modifier.weight(1f).clearAndSetSemantics {}) {
-            Text(
-                song.title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                "${song.displayArtist} · $source",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        PlayPauseButton(
-            state.playing, { actions.transport("play") }, size = PlayButtonSize.Compact,
-            containerColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber,
-            contentColor = if (LocalNightStyle.current) NightTokens.onLime else BrandAmberContent,
+    BoxWithConstraints(modifier.fillMaxWidth().height(MiniHeight)) {
+        // 收缩时固定在右侧为圆形；展开时只向左延伸，宽度沿用原先 16dp 两侧留白。
+        val animatedWidth by animateDpAsState(
+            targetValue = if (expanded) maxWidth else MiniHeight,
+            animationSpec = tween(durationMillis = 320),
+            label = "miniPlayerExpandWidth",
         )
-        IconButton(onClick = { actions.transport("next") }, modifier = Modifier.size(40.dp)) {
-            Icon(Icons.Filled.SkipNext, "下一首", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+        Box(
+            Modifier
+                .width(animatedWidth)
+                .height(MiniHeight)
+                .align(Alignment.CenterEnd)
+                .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f))
+                .clip(shape)
+        ) {
+            if (!expanded) {
+                // 圆形收缩态：封面铺满圆形，中央只保留播放/暂停控制。
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.5f), CircleShape) else Modifier.background(container.copy(alpha = 0.5f), CircleShape))
+                        .clickable { expanded = true }
+                        .semantics {
+                            contentDescription = "展开迷你播放器，正在播放 \${song.title}，\${song.displayArtist}"
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Cover(song.cover, song.title, MiniHeight, Modifier.sharedNowPlayingCover(CircleShape), corner = 25.dp)
+                    PlayPauseButton(
+                        state.playing,
+                        { actions.transport("play") },
+                        size = PlayButtonSize.Compact,
+                        containerColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber,
+                        contentColor = if (LocalNightStyle.current) NightTokens.onLime else BrandAmberContent,
+                    )
+                }
+            } else {
+                Row(
+                    Modifier
+                        .fillMaxSize()
+                        .offset { IntOffset(drag.offset.roundToInt(), 0) }
+                        .clip(shape)
+                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.5f), shape) else Modifier.background(container.copy(alpha = 0.5f), shape))
+                        .miniPlayerProgress(position, state.duration, song.isLive)
+                        .combinedClickable(
+                            onClickLabel = state.miniPlayerTarget.openLabel,
+                            onLongClickLabel = "打开播放队列",
+                            onClick = actions::openNowPlaying,
+                            onLongClick = onOpenQueue,
+                        )
+                        .pointerInput(Unit) {
+                            detectHorizontalDragGestures(
+                                onDragStart = { drag.begin() },
+                                onDragEnd = {
+                                    val value = drag.offset
+                                    if (abs(value) > currentThreshold) {
+                                        if (value < 0) currentActions.transport("next") else currentActions.openPlaybackOrigin()
+                                    }
+                                    drag.settle()
+                                },
+                                onDragCancel = { drag.settle() },
+                            ) { change, amount ->
+                                change.consume()
+                                drag.add(amount * 0.6f)
+                            }
+                        }
+                        .pointerInput(Unit) {
+                            var total = 0f
+                            detectVerticalDragGestures(
+                                onDragStart = { total = 0f },
+                                onDragEnd = { if (total < -currentThreshold / 2) currentActions.openPlayer() },
+                            ) { change, amount ->
+                                change.consume()
+                                total += amount
+                            }
+                        }
+                        .semantics {
+                            contentDescription = "正在播放 \${song.title}，\${song.displayArtist}"
+                            customActions = listOfNotNull(
+                                CustomAccessibilityAction("下一首") { actions.transport("next"); true },
+                                CustomAccessibilityAction("上一首") { actions.transport("previous"); true },
+                                CustomAccessibilityAction("打开来源歌单并定位当前歌曲") { actions.openPlaybackOrigin(); true },
+                                CustomAccessibilityAction("打开播放队列") { onOpenQueue(); true },
+                                if (state.miniPlayerTarget == MiniPlayerTarget.PosterWall) {
+                                    CustomAccessibilityAction("打开播放页") { actions.openPlayer(); true }
+                                } else null,
+                                CustomAccessibilityAction("收起迷你播放器") { expanded = false; true },
+                            )
+                        }
+                        .padding(start = 6.dp, end = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Cover(
+                        song.cover,
+                        song.title,
+                        36.dp,
+                        Modifier.sharedNowPlayingCover(RoundedCornerShape(10.dp)).clickable { expanded = false },
+                        corner = 10.dp,
+                    )
+                    Column(Modifier.weight(1f).clearAndSetSemantics {}) {
+                        Text(
+                            song.title,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            "\${song.displayArtist} · $source",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    PlayPauseButton(
+                        state.playing,
+                        { actions.transport("play") },
+                        size = PlayButtonSize.Compact,
+                        containerColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber,
+                        contentColor = if (LocalNightStyle.current) NightTokens.onLime else BrandAmberContent,
+                    )
+                    IconButton(onClick = { actions.transport("next") }, modifier = Modifier.size(40.dp)) {
+                        Icon(Icons.Filled.SkipNext, "下一首", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+                    }
+                    IconButton(onClick = { expanded = false }, modifier = Modifier.size(36.dp)) {
+                        Icon(Icons.Filled.KeyboardArrowDown, "收起迷你播放器", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+                    }
+                }
+            }
         }
-    }
     }
 }
 
@@ -620,8 +651,8 @@ internal fun NavAnimatedIcon(
                 Modifier
                     // 扩大绘制画布，避免 38dp 径向光晕被图标槽位裁切。
                 .size(88.dp)
-                    // 闪猫原版动画中心位于 barTop + 32dp；当前 44dp 槽位居中后偏高，整体下移 13dp 对齐原版。
-                    .offset(y = 13.dp)
+                    // 动画图标到椭圆投影保持 12dp 视觉间距，并为椭圆到文字预留空隙。
+                    .offset(y = 10.dp)
                     .graphicsLayer {
                         rotationZ = when (style) {
                             NavAnimStyle.StringLight -> dockRotation * 0.7f
