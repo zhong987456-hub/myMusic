@@ -314,31 +314,86 @@ class QQProvider : BaseNativeProvider(QQ_INFO) {
      * 接口对没有权限的 filename 只是不给 purl，不会报错。返回时按 purl/filename 里实际的
      * 档位归一化，不能把“请求了母带但地址其实是 128k”当成母带成功。
      */
+    /** 新版 CgiGetVkey 通道：部分歌曲在旧 UrlGetVkey 返回空 purl/104003 时仍可正常取流。 */
+    internal fun qqCgiVkeyBody(
+        cookie: String,
+        songMid: String,
+        candidates: List<QQQualityCandidate>,
+    ): JsonObject {
+        val filenames = candidates.map { qqQualityFilename(songMid, it) }
+        val uin = normalizeQqUin(cookie).takeIf { it.isNotBlank() && it != "0" } ?: "0"
+        return buildJsonObject {
+            putJsonObject("comm") {
+                put("format", "json")
+                put("uin", uin.toLongOrNull() ?: 0L)
+                put("ct", 24)
+                put("cv", 0)
+            }
+            putJsonObject("req_1") {
+                put("module", "vkey.GetVkeyServer")
+                put("method", "CgiGetVkey")
+                putJsonObject("param") {
+                    put("filename", JsonArray(filenames.map(::JsonPrimitive)))
+                    put("guid", randomGuid())
+                    put("songmid", JsonArray(filenames.map { JsonPrimitive(songMid) }))
+                    put("songtype", JsonArray(filenames.map { JsonPrimitive(0) }))
+                    put("uin", uin)
+                    put("loginflag", 1)
+                    put("platform", "20")
+                }
+            }
+        }
+    }
+
     private suspend fun requestQualityURLs(
         cookie: String,
         songMid: String,
         candidates: List<QQQualityCandidate>,
     ): List<QQAudioInfo> {
-        val body = qqVkeyBody(cookie, songMid, candidates)
-        val response = NativeHttp.postJson(
-            QQ_MUSICU_API,
-            body.toString(),
-            headers = mapOf(
-                "Referer" to "https://y.qq.com/",
-                "Origin" to "https://y.qq.com",
-            ),
-            cookie = cookie,
-            randomIp = true,
-            userAgent = QQ_CHROME_USER_AGENT,
+        suspend fun request(body: JsonObject): List<QQAudioInfo> {
+            val response = NativeHttp.postJson(
+                QQ_MUSICU_API,
+                body.toString(),
+                headers = mapOf(
+                    "Referer" to "https://y.qq.com/",
+                    "Origin" to "https://y.qq.com",
+                ),
+                cookie = cookie,
+                randomIp = true,
+                userAgent = QQ_CHROME_USER_AGENT,
+            )
+            val parsed = json.decodeFromString<QQVkeyResponse>(response.body)
+            if (parsed.req1.code != 0) {
+                throw IllegalStateException("qq geturl api error code: ${parsed.req1.code}")
+            }
+            return parsed.req1.data.midUrlInfo.mapNotNull { item ->
+                val requested = candidates.firstOrNull { qqQualityFilename(songMid, it) == item.filename }
+                qqAudioInfo(item.filename, item.purl, requested, parsed.req1.data.sip)
+            }
+        }
+
+        var primaryError: Exception? = null
+        try {
+            request(qqVkeyBody(cookie, songMid, candidates)).takeIf { it.isNotEmpty() }?.let { return it }
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            primaryError = error
+        }
+
+        try {
+            request(qqCgiVkeyBody(cookie, songMid, candidates)).takeIf { it.isNotEmpty() }?.let { return it }
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            val detail = error.message ?: error.javaClass.simpleName
+            throw IllegalStateException(
+                "qq UrlGetVkey returned no playable stream; CgiGetVkey failed: $detail",
+                primaryError,
+            )
+        }
+        throw IllegalStateException(
+            "qq UrlGetVkey and CgiGetVkey returned no playable stream",
+            primaryError,
         )
-        val parsed = json.decodeFromString<QQVkeyResponse>(response.body)
-        if (parsed.req1.code != 0) {
-            throw IllegalStateException("qq geturl api error code: ${parsed.req1.code}")
-        }
-        return parsed.req1.data.midUrlInfo.mapNotNull { item ->
-            val requested = candidates.firstOrNull { qqQualityFilename(songMid, it) == item.filename }
-            qqAudioInfo(item.filename, item.purl, requested)
-        }
     }
 
     /**
@@ -3831,13 +3886,20 @@ internal fun qqQualityFromFilename(filename: String): QQQualityCandidate? {
     }
 }
 
-internal fun qqAudioInfo(filename: String, purl: String, requested: QQQualityCandidate?): QQAudioInfo? {
+internal fun qqAudioInfo(
+    filename: String,
+    purl: String,
+    requested: QQQualityCandidate?,
+    sip: List<String> = emptyList(),
+): QQAudioInfo? {
     val rawUrl = purl.trim()
     if (rawUrl.isEmpty()) return null
+    val cdn = sip.firstOrNull { it.isNotBlank() }?.trim()?.trimEnd('/')
+        ?: "https://ws.stream.qqmusic.qq.com"
     val url = when {
         rawUrl.startsWith("https://") || rawUrl.startsWith("http://") -> rawUrl
         rawUrl.startsWith("//") -> "https:$rawUrl"
-        else -> "https://ws.stream.qqmusic.qq.com/" + rawUrl.trimStart('/')
+        else -> "$cdn/${rawUrl.trimStart('/')}"
     }
     val actual = qqQualityFromStreamUrl(url) ?: qqQualityFromFilename(filename) ?: requested ?: return null
     return QQAudioInfo(url, actual.quality.value, actual.ext, actual.quality.bitrate)
@@ -4520,10 +4582,15 @@ private data class QQVkeyNode(
 @Serializable
 private data class QQVkeyData(
     @SerialName("midurlinfo") val midUrlInfo: List<QQMidUrl> = emptyList(),
+    val sip: List<String> = emptyList(),
 )
 
 @Serializable
-private data class QQMidUrl(val filename: String = "", val purl: String = "")
+private data class QQMidUrl(
+    val filename: String = "",
+    val purl: String = "",
+    val result: Int = 0,
+)
 
 @Serializable
 private data class QQLyricResponse(
