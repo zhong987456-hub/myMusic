@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Button
@@ -145,6 +146,7 @@ fun ChartsScreen(
     playlists: List<LocalPlaylistSummary> = emptyList(),
     recommended: List<Playlist> = emptyList(),
     history: List<Song> = emptyList(),
+    onOpenSearch: () -> Unit = {},
 ) {
     // 来源条按设置里的音乐源顺序排（见 MusicUiState.sources）
     val sources = state.sources { it.topLists || it.hotSongs }
@@ -156,7 +158,7 @@ fun ChartsScreen(
     } else {
         val selection = remember { SelectionState() }
         SelectionPredictiveBack(selection)
-        PhoneCharts(state, charts, sources, actions, onMore, selection, playlists)
+        PhoneCharts(state, charts, sources, actions, onMore, selection, playlists, onOpenSearch)
     }
     target?.let { SongActionsSheet(it, favorites, playlists, actions, onDismiss = { target = null }) }
 }
@@ -170,6 +172,7 @@ private fun PhoneCharts(
     onMore: (Song, List<Song>) -> Unit,
     selection: SelectionState,
     playlists: List<LocalPlaylistSummary>,
+    onOpenSearch: () -> Unit,
 ) {
     val window = LocalAppWindow.current
     val gutter = window.gutter
@@ -183,6 +186,11 @@ private fun PhoneCharts(
         title = "榜单",
         subtitle = chartsSubtitle(charts),
         onToggleDayNight = actions::toggleUiStyle,
+        beforeDayNightActions = {
+            IconButton(onClick = onOpenSearch, modifier = Modifier.tvFocusRing(CircleShape)) {
+                Icon(Icons.Filled.Search, "搜索")
+            }
+        },
         actions = {
             IconButton(
                 onClick = { selection.start() },
