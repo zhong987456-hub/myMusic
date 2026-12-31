@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.stats
 
+import com.github.mytv.music.ui.components.TvFocusFill
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -254,6 +255,7 @@ private fun PhoneStats(
                 item(key = "recap") { SectionBlock { StatsRecapCard(data, onRecap, onExport) } }
             }
             item(key = "footer") { StatsFooter(state.listeningStatsEnabled, onToggleRecording, onClear, Modifier.padding(top = 24.dp)) }
+        }
         }
     }
 }
@@ -628,11 +630,14 @@ private fun SortChip(label: String, on: Boolean, onClick: () -> Unit) {
 @Composable
 private fun StatsTrackRow(track: StatsTrack, index: Int, onPlay: (StatsTrack) -> Unit, large: Boolean) {
     val shape = RoundedCornerShape(12.dp)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+    TvFocusFill { fill ->
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .tvFocusRing(shape, scale = 1.02f)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .then(fill.paint)
             .then(
                 if (track.payload.isNotBlank()) {
                     Modifier.clickable { onPlay(track) }
@@ -640,7 +645,6 @@ private fun StatsTrackRow(track: StatsTrack, index: Int, onPlay: (StatsTrack) ->
                     Modifier
                 }
             )
-            .tvFocusRing(shape)
             .padding(horizontal = if (large) 14.dp else 10.dp, vertical = if (large) 10.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
