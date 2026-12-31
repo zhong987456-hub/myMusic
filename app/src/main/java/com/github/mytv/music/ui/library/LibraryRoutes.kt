@@ -61,6 +61,7 @@ fun NavGraphBuilder.libraryRoutes(app: AppNav) {
                 openKaraokeTakes = { app.navigate("karaokeTakes") },
                 openStats = { app.navigate("stats") },
                 openHarness = { app.navigate("harness") { launchSingleTop = true } },
+                openSearch = { app.openTab("search") },
             )
         }
         // 「K 歌录音」入口有录音才出现：进「我的」时读一下录音目录
