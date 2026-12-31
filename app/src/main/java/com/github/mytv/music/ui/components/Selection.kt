@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LinearScale
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
@@ -70,8 +72,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -184,6 +188,7 @@ class SelectionContent(
     val onExit: () -> Unit,
     onRemove: (() -> Unit)? = null,
     removeLabel: String = "移除",
+    onFavorite: (() -> Unit)? = null,
     onUpload: (() -> Unit)? = null,
     onExport: (() -> Unit)? = null,
     onSaveCovers: (() -> Unit)? = null,
@@ -196,6 +201,7 @@ class SelectionContent(
         internal set
     var removeLabel: String by mutableStateOf(removeLabel)
         internal set
+    var onFavorite: (() -> Unit)? by mutableStateOf(onFavorite)
     var onUpload: (() -> Unit)? by mutableStateOf(onUpload)
         internal set
     var onExport: (() -> Unit)? by mutableStateOf(onExport)
@@ -272,6 +278,7 @@ fun SelectionBar(
     modifier: Modifier = Modifier,
     onRemove: (() -> Unit)? = null,
     removeLabel: String = "移除",
+    onFavorite: (() -> Unit)? = null,
     onUpload: (() -> Unit)? = null,
     onExport: (() -> Unit)? = null,
     onSaveCovers: (() -> Unit)? = null,
@@ -296,6 +303,7 @@ fun SelectionBar(
             onExit = { exitState.value() },
             onRemove = onRemove,
             removeLabel = removeLabel,
+            onFavorite = onFavorite,
             onUpload = onUpload,
             onExport = onExport,
             onSaveCovers = onSaveCovers,
@@ -306,6 +314,7 @@ fun SelectionBar(
         content.showDock = dock
         content.onRemove = onRemove
         content.removeLabel = removeLabel
+        content.onFavorite = onFavorite
         content.onUpload = onUpload
         content.onExport = onExport
         content.onSaveCovers = onSaveCovers
@@ -470,6 +479,9 @@ private fun SelectionContent.actions(): List<SelectionAction> {
         SelectionAction("下一首", "下一首播放选中的歌曲", Icons.AutoMirrored.Filled.QueueMusic, { onPlayNext(); state.exit() }),
         SelectionAction("加入歌单", "把选中的歌曲加入歌单", Icons.AutoMirrored.Filled.PlaylistAdd, onAddTo),
     )
+    onFavorite?.let {
+        result += SelectionAction("收藏", "把选中的歌曲加入收藏", Icons.Filled.FavoriteBorder, it)
+    }
     onRemove?.let {
         result += SelectionAction(
             removeLabel,
@@ -478,7 +490,7 @@ private fun SelectionContent.actions(): List<SelectionAction> {
             it,
             danger = true,
         )
-    } ?: onUpload?.let {
+    onUpload?.let {
         result += SelectionAction("上传", "上传选中的本地歌曲", Icons.Filled.Upload, it)
     }
     onExport?.let {
@@ -543,6 +555,9 @@ fun SelectionActionDock(content: SelectionContent, modifier: Modifier = Modifier
                         },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        // 动作多的时候（本地音乐有 7 项）字缩一点，别把“加入歌单”截断
+                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
                     )
                 }
             }
