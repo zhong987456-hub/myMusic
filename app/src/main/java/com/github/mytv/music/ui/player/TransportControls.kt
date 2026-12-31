@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.player
 
+import com.github.mytv.music.ui.components.FocusSurface
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
@@ -293,7 +294,7 @@ private fun GroupSegment(
     // 最小触控尺寸再居中摆：裁切形状按撑大后的 48dp 算，底色却只有段宽，两侧圆角落到外面，
     // 看起来按钮左右被切平（#137）。三段连成一块，触控区就按段宽，不再撑
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-        Surface(
+        FocusSurface(
             onClick = onClick,
             modifier = modifier
                 // 焦点环放在裁切图层外面：放在里面时放大被裁掉、描边也只剩内侧一半
@@ -430,7 +431,7 @@ fun ToolbarIconButton(
     size: Dp = 48.dp,
     iconSize: Dp = 24.dp,
 ) {
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = modifier
             .size(size)
@@ -476,7 +477,7 @@ fun ToolbarSleepButton(sleep: SleepTimerState, onOpenTimer: () -> Unit, modifier
 @Composable
 private fun SleepRemaining(sleep: SleepTimerState, remaining: State<Long>, onOpenTimer: () -> Unit, modifier: Modifier) {
     val text = if (sleep.endOfTrack) "本首结束" else formatClock(remaining.value)
-    Surface(
+    FocusSurface(
         onClick = onOpenTimer,
         modifier = modifier
             .height(48.dp)

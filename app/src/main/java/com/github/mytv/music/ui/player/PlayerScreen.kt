@@ -1,5 +1,7 @@
 package com.github.mytv.music.ui.player
 
+import com.github.mytv.music.ui.components.TvFocusFill
+import com.github.mytv.music.ui.components.FocusSurface
 import android.os.Build
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -96,15 +98,15 @@ import com.github.mytv.music.ui.artist.splitArtistNames
 import com.github.mytv.music.ui.charts.CommentsSheet
 import com.github.mytv.music.ui.components.AppDropdownMenu
 import com.github.mytv.music.ui.components.backGestureProgress
-import androidx.compose.material3.DropdownMenuItem
+import com.github.mytv.music.ui.components.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconToggleButton
+import com.github.mytv.music.ui.components.IconButton
+import com.github.mytv.music.ui.components.IconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.github.mytv.music.ui.components.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.github.mytv.music.ui.components.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -1280,7 +1282,7 @@ internal fun SourcePill(
     val provider = sourceProvider ?: if (song.url.startsWith("file:")) "本机" else song.source
     val quality = LocalPlayerQuality.current
     if (quality == null) {
-        Surface(
+        FocusSurface(
             onClick = onOpenSource,
             modifier = modifier
                 .height(32.dp)
@@ -1318,16 +1320,17 @@ internal fun SourcePill(
     // 只显示播放器实际解出的码率；档位名只出现在音质面板里
     val qualityText = sourceDetail.ifBlank { "音质" }
     Row(modifier.height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-        Surface(
-            onClick = onOpenSource,
-            modifier = Modifier.height(48.dp).tvFocusRing(leftShape)
-                .semantics { contentDescription = "音源：$provider $sourceDetail，换源模式：$playbackMode。点按切换音源" },
+        TvFocusFill { fill ->
+            Surface(
+                onClick = onOpenSource,
+                modifier = Modifier.height(48.dp).tvFocusRing(leftShape).then(fill.observe)
+                    .semantics { contentDescription = "音源：$provider $sourceDetail，换源模式：$playbackMode。点按切换音源" },
             shape = leftShape,
             color = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
             Box(
-                Modifier.fillMaxHeight().padding(vertical = 8.dp).background(container, leftShape)
+                Modifier.fillMaxHeight().padding(vertical = 8.dp).background(if (fill.focused) MaterialTheme.colorScheme.surface else container, leftShape)
                     .padding(start = 10.dp, end = 8.dp).clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
             ) {
@@ -1343,20 +1346,22 @@ internal fun SourcePill(
                     )
                 }
             }
+            }
         }
         Box(Modifier.width(1.dp).height(32.dp).background(container), contentAlignment = Alignment.Center) {
             Box(Modifier.width(1.dp).height(16.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)))
         }
-        Surface(
-            onClick = quality.open,
-            modifier = Modifier.height(48.dp).tvFocusRing(rightShape)
-                .semantics { contentDescription = "当前音质：$qualityText。点按切换当前歌曲音质" },
+        TvFocusFill { fill ->
+            Surface(
+                onClick = quality.open,
+                modifier = Modifier.height(48.dp).tvFocusRing(rightShape).then(fill.observe)
+                    .semantics { contentDescription = "当前音质：$qualityText。点按切换当前歌曲音质" },
             shape = rightShape,
             color = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
             Box(
-                Modifier.fillMaxHeight().padding(vertical = 8.dp).background(container, rightShape)
+                Modifier.fillMaxHeight().padding(vertical = 8.dp).background(if (fill.focused) MaterialTheme.colorScheme.surface else container, rightShape)
                     .padding(start = 8.dp, end = 8.dp).clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
             ) {
@@ -1374,6 +1379,7 @@ internal fun SourcePill(
                     )
                     Icon(Icons.Filled.KeyboardArrowDown, null, Modifier.size(16.dp))
                 }
+            }
             }
         }
     }

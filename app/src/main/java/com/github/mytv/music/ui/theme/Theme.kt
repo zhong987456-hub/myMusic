@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +38,9 @@ val LocalAppearance = staticCompositionLocalOf { Appearance() }
 
 /** 当前生效的种子色，播放页用它生成自己的深色 Vibrant 配色。 */
 val LocalSeedColor = staticCompositionLocalOf { BrandSeed }
+
+/** 电视焦点反色块使用同一主题种子的浅色配色；手机不读取。 */
+internal val LocalTvFocusScheme = staticCompositionLocalOf<Lazy<ColorScheme>> { lazy { lightColorScheme() } }
 
 /**
  * Roboto Flex：保留字重、字宽、斜度三个轴，只含拉丁字符的可变字体（约 214KB），中文由系统字体回退显示。
@@ -98,6 +102,39 @@ private fun typographyWith(family: FontFamily): Typography {
 
 private const val COLOR_TRANSITION_MS = 450
 
+/**
+ * 电视焦点块使用当前种子色生成浅色配色，避免深色电视界面上只显示一圈描边。
+ */
+internal fun tvFocusScheme(seed: Color, style: com.materialkolor.PaletteStyle, contrast: Double): ColorScheme {
+    val light = dynamicColorScheme(
+        seedColor = seed,
+        isDark = false,
+        isAmoled = false,
+        style = style,
+        contrastLevel = contrast,
+        specVersion = ColorSpec.SpecVersion.SPEC_2025,
+    )
+    val plate = light.surfaceContainerHighest
+    val chip = light.surfaceDim
+    return light.copy(
+        background = plate,
+        surface = plate,
+        surfaceBright = plate,
+        surfaceContainerLowest = plate,
+        surfaceContainerLow = plate,
+        surfaceContainer = plate,
+        surfaceContainerHigh = plate,
+        surfaceContainerHighest = chip,
+        surfaceVariant = chip,
+        secondaryContainer = chip,
+        onSecondaryContainer = light.onSurface,
+    )
+}
+
+@Composable
+internal fun rememberTvFocusScheme(seed: Color, style: com.materialkolor.PaletteStyle, contrast: Double): Lazy<ColorScheme> =
+    remember(seed, style, contrast) { lazy { tvFocusScheme(seed, style, contrast) } }
+
 /** 页面比例只乘一次 density；sp 会随 density 缩放，文字大小再独立乘到 fontScale。 */
 internal fun appDensity(source: Density, interfaceScale: Int, fontScale: FontScale): Density {
     val scale = interfaceScale.coerceIn(INTERFACE_SCALE_RANGE).toFloat() / INTERFACE_SCALE_DEFAULT
@@ -124,6 +161,7 @@ fun MyMusicTheme(appearance: Appearance, coverSeed: Color?, content: @Composable
         LocalDensity provides scaledDensity,
         LocalSeedColor provides seed,
         LocalBlurPolicy provides rememberBlurPolicy(appearance.blur, tv),
+        LocalTvFocusScheme provides rememberTvFocusScheme(seed, appearance.browseStyle.palette, appearance.contrast.toDouble()),
     ) {
         ProvideAppHaptics(appearance.hapticStrength) {
             MaterialExpressiveTheme(
@@ -223,12 +261,16 @@ fun PlayerTheme(seed: Color = LocalSeedColor.current, content: @Composable () ->
         contrastLevel = appearance.contrast.toDouble(),
         specVersion = ColorSpec.SpecVersion.SPEC_2025,
     )
-    MaterialExpressiveTheme(
-        colorScheme = animated(scheme, appearance.reduceMotion),
-        motionScheme = if (appearance.reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
-        typography = AppTypography,
-        shapes = AppShapes,
-    ) { OnSurfaceContent(content) }
+    CompositionLocalProvider(
+        LocalTvFocusScheme provides rememberTvFocusScheme(seed, appearance.playerStyle.palette, appearance.contrast.toDouble()),
+    ) {
+        MaterialExpressiveTheme(
+            colorScheme = animated(scheme, appearance.reduceMotion),
+            motionScheme = if (appearance.reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
+            typography = AppTypography,
+            shapes = AppShapes,
+        ) { OnSurfaceContent(content) }
+    }
 }
 
 /** 没有 Surface 包着的文字和图标默认用 onSurface，而不是 Compose 的默认黑色（深色主题下会看不见）。 */

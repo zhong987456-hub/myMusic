@@ -23,7 +23,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.Button
+import com.github.mytv.music.ui.components.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text

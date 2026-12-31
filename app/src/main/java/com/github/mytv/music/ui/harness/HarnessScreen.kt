@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.harness
 
+import com.github.mytv.music.ui.components.FocusSurface
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -58,19 +59,19 @@ import androidx.compose.material.icons.filled.Screenshot
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Button
+import com.github.mytv.music.ui.components.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalIconButton
+import com.github.mytv.music.ui.components.FilledIconButton
+import com.github.mytv.music.ui.components.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.github.mytv.music.ui.components.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.github.mytv.music.ui.components.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.github.mytv.music.ui.components.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
@@ -485,7 +486,7 @@ private fun HarnessPromptChips(state: HarnessUiState, onPick: (String, String) -
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("可以试试", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Prompts.forEach { (label, prompt) ->
-            Surface(
+            FocusSurface(
                 onClick = { onPick(label, prompt) },
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,

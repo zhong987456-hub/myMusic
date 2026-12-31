@@ -1,5 +1,7 @@
 package com.github.mytv.music.ui.search
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.github.mytv.music.ui.components.TvFocusFill
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,13 +21,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material3.Button
+import com.github.mytv.music.ui.components.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.github.mytv.music.ui.components.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -140,10 +142,14 @@ private fun ResultsBody(
 ) {
     Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
         songs.forEachIndexed { index, song ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { onPlay(song) }
+            TvFocusFill { fill ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .tvFocusRing(RoundedCornerShape(12.dp), scale = 1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .then(fill.paint)
+                        .clickable { onPlay(song) }
                     .padding(horizontal = 20.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -169,6 +175,7 @@ private fun ResultsBody(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
             }
             if (index != songs.lastIndex) {
                 HorizontalDivider(Modifier.padding(start = 84.dp, end = 20.dp))

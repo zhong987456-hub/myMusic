@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.stats
 
+import com.github.mytv.music.ui.components.TvFocusFill
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,16 +32,16 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import com.github.mytv.music.ui.components.Button
+import com.github.mytv.music.ui.components.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.github.mytv.music.ui.components.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.github.mytv.music.ui.components.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -628,11 +629,14 @@ private fun SortChip(label: String, on: Boolean, onClick: () -> Unit) {
 @Composable
 private fun StatsTrackRow(track: StatsTrack, index: Int, onPlay: (StatsTrack) -> Unit, large: Boolean) {
     val shape = RoundedCornerShape(12.dp)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+    TvFocusFill { fill ->
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .tvFocusRing(shape, scale = 1.02f)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .then(fill.paint)
             .then(
                 if (track.payload.isNotBlank()) {
                     Modifier.clickable { onPlay(track) }
@@ -640,7 +644,6 @@ private fun StatsTrackRow(track: StatsTrack, index: Int, onPlay: (StatsTrack) ->
                     Modifier
                 }
             )
-            .tvFocusRing(shape)
             .padding(horizontal = if (large) 14.dp else 10.dp, vertical = if (large) 10.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -681,6 +684,7 @@ private fun StatsTrackRow(track: StatsTrack, index: Int, onPlay: (StatsTrack) ->
                 fontSize = if (large) 12.sp else 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.poster
 
+import com.github.mytv.music.ui.components.FocusSurface
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -35,12 +36,12 @@ import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.Button
+import com.github.mytv.music.ui.components.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.github.mytv.music.ui.components.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
@@ -813,7 +814,7 @@ private fun ToolButton(
 ) {
     val shape = if (selected) RoundedCornerShape(16.dp) else CircleShape
     val scheme = MaterialTheme.colorScheme
-    Surface(
+    FocusSurface(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier

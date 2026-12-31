@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.poster
 
+import com.github.mytv.music.ui.components.FocusSurface
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -28,9 +29,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.FilledTonalButton
+import com.github.mytv.music.ui.components.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.github.mytv.music.ui.components.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -468,7 +469,7 @@ private fun TouchChrome(
 /** 海报墙设置：56dp FAB 的样子，[enabled] 跟着浮层的淡出——看不见的时候点不到。 */
 @Composable
 private fun SettingsButton(onSettings: () -> Unit, enabled: Boolean) {
-    Surface(
+    FocusSurface(
         onClick = onSettings,
         enabled = enabled,
         modifier = Modifier.size(56.dp).tvFocusRing(RoundedCornerShape(16.dp)),
@@ -585,7 +586,7 @@ private fun LocateButton(wall: PosterWallState, enabled: Boolean) {
         label = "posterLocate",
     )
     val content by animateColorAsState(if (hot) scheme.onPrimary else scheme.onSurface, effects, label = "posterLocateIcon")
-    Surface(
+    FocusSurface(
         onClick = wall::locate,
         enabled = enabled,
         modifier = Modifier.size(48.dp).tvFocusRing(CircleShape),

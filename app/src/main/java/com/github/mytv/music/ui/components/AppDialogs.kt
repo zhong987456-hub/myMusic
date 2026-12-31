@@ -125,22 +125,24 @@ fun AppDropdownMenu(
             }
         }
     }
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismissRequest,
-        modifier = focusModifier.appTapHaptics(),
-        offset = offset,
-        scrollState = scrollState,
-        properties = properties,
-        shape = shape ?: if (LocalNightStyle.current) RoundedCornerShape(20.dp) else MenuDefaults.shape,
-        containerColor = when {
-            containerColor != Color.Unspecified -> containerColor
-            LocalNightStyle.current -> NightTokens.olive
-            else -> MenuDefaults.containerColor
-        },
-        tonalElevation = tonalElevation,
-        shadowElevation = shadowElevation,
-        border = border,
-        content = content,
-    )
+    OutsideTvFocusFill {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = onDismissRequest,
+            modifier = focusModifier.appTapHaptics(),
+            offset = offset,
+            scrollState = scrollState,
+            properties = properties,
+            shape = shape ?: if (LocalNightStyle.current) RoundedCornerShape(20.dp) else MenuDefaults.shape,
+            containerColor = when {
+                containerColor != Color.Unspecified -> containerColor
+                LocalNightStyle.current -> NightTokens.olive
+                else -> MenuDefaults.containerColor
+            },
+            tonalElevation = tonalElevation,
+            shadowElevation = shadowElevation,
+            border = border,
+            content = content,
+        )
+    }
 }

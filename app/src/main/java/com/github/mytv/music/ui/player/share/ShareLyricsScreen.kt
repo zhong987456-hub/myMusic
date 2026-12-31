@@ -21,6 +21,7 @@
 // 选句、副行、文字格式、三种设备摆法是 myMusic 自己的。
 package com.github.mytv.music.ui.player.share
 
+import com.github.mytv.music.ui.components.FocusSurface
 import android.Manifest
 import android.content.ClipData
 import android.content.pm.PackageManager
@@ -82,19 +83,19 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.Button
+import com.github.mytv.music.ui.components.Button
 import androidx.compose.material3.CircularProgressIndicator
 import com.github.mytv.music.ui.components.AppDropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
+import com.github.mytv.music.ui.components.DropdownMenuItem
+import com.github.mytv.music.ui.components.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.github.mytv.music.ui.components.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.github.mytv.music.ui.components.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -939,7 +940,7 @@ private fun StyleStrip(selected: ShareCardStyle, width: Dp, thumb: @Composable (
 
 @Composable
 private fun ColorSwatchButton(label: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = modifier.height(48.dp),
         shape = RoundedCornerShape(20.dp),

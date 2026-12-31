@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.artist
 
+import com.github.mytv.music.ui.components.FocusSurface
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -228,7 +229,7 @@ internal fun ExpandableText(
 @Composable
 internal fun ArtistPill(name: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val tv = LocalAppWindow.current.isTv
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = modifier
             .heightIn(min = if (tv) 44.dp else 36.dp)

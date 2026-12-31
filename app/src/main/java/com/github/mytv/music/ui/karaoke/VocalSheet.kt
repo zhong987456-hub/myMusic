@@ -1,5 +1,7 @@
 package com.github.mytv.music.ui.karaoke
 
+import com.github.mytv.music.ui.components.FocusSurface
+import com.github.mytv.music.ui.components.tvSliderFocus
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,8 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalIconButton
+import com.github.mytv.music.ui.components.Button
+import com.github.mytv.music.ui.components.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -107,7 +109,7 @@ fun ToolbarVocalButton(modifier: Modifier = Modifier, compact: Boolean = false) 
         ToolbarIconButton(Icons.Filled.Mic, "伴唱", KaraokeUi::openSheet, modifier, selected = state.enabled)
         return
     }
-    Surface(
+    FocusSurface(
         onClick = KaraokeUi::openSheet,
         modifier = modifier
             .height(48.dp)
@@ -294,7 +296,7 @@ private fun VocalCard(state: KaraokeState, focus: FocusRequester? = null) {
                 .then(if (focus != null && !state.direct) Modifier.focusRequester(focus) else Modifier)
                 .fillMaxWidth()
                 .then(if (LocalAppWindow.current.isTv) Modifier.tvSliderKeys(state.vocalPercent.toFloat(), 5f, 0f..100f, change) else Modifier)
-                .tvFocusRing(RoundedCornerShape(12.dp))
+                .tvSliderFocus()
                 .semantics { contentDescription = "人声比例" },
         )
         ConnectedToggleGroup(

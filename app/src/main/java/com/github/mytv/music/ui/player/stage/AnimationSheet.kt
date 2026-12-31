@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.player.stage
 
+import com.github.mytv.music.ui.components.tvSliderFocus
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
@@ -49,15 +50,15 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Save
 import com.github.mytv.music.ui.components.AppAlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
+import com.github.mytv.music.ui.components.AssistChip
+import com.github.mytv.music.ui.components.Button
 import androidx.compose.material3.ButtonDefaults
 import com.github.mytv.music.ui.components.AppDropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
+import com.github.mytv.music.ui.components.DropdownMenuItem
+import com.github.mytv.music.ui.components.FilledTonalButton
+import com.github.mytv.music.ui.components.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.github.mytv.music.ui.components.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -71,7 +72,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.github.mytv.music.ui.components.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -1532,7 +1533,7 @@ private fun SliderRow(setting: LyricSetting.Slider, value: Float, index: Int, co
                 .fillMaxWidth()
                 // 遥控器一下 ±0.05，不吸附（吸附范围比一步大，会一直吸回原刻度）
                 .then(if (tv) Modifier.tvSliderKeys(value, TV_SLIDER_STEP, range) { onChange(setting.clamp(it)) } else Modifier)
-                .tvFocusRing(RoundedCornerShape(12.dp)),
+                .tvSliderFocus(),
         )
         if (setting.tickLabels.isNotEmpty()) TickLabels(setting, enabled)
     }

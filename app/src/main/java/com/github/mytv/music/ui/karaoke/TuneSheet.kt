@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.karaoke
 
+import com.github.mytv.music.ui.components.tvSliderFocus
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -285,7 +286,7 @@ private fun MicCard(mic: MicEngine, on: Boolean, gain: Float, modifier: Modifier
             modifier = modifier
                 .fillMaxWidth()
                 .then(if (LocalAppWindow.current.isTv) Modifier.tvSliderKeys(gain, 0.05f, MIC_GAIN_RANGE, change) else Modifier)
-                .tvFocusRing(RoundedCornerShape(12.dp))
+                .tvSliderFocus()
                 .semantics { contentDescription = "话筒音量" },
         )
     }

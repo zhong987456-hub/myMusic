@@ -1,5 +1,7 @@
 package com.github.mytv.music.ui.library
 
+import com.github.mytv.music.ui.components.TvFocusFill
+import com.github.mytv.music.ui.components.FocusSurface
 import androidx.compose.runtime.collectAsState
 import com.github.mytv.music.playback.karaoke.TakeStore
 import androidx.compose.material.icons.filled.Mic
@@ -71,10 +73,10 @@ import com.github.mytv.music.ui.components.AppAlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import com.github.mytv.music.ui.components.AppDropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledIconButton
+import com.github.mytv.music.ui.components.DropdownMenuItem
+import com.github.mytv.music.ui.components.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.github.mytv.music.ui.components.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -87,7 +89,7 @@ import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.github.mytv.music.ui.components.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -457,24 +459,26 @@ private fun PlaylistSortControls(
             }
         }
         val reverseLabel = if (order.reversed) "取消歌单反序" else "歌单反序"
-        Surface(
-            modifier = Modifier
-                .size(48.dp)
-                .tvFocusRing(CircleShape)
-                .combinedClickable(
-                    onClickLabel = reverseLabel,
-                    onLongClickLabel = reverseLabel,
-                    onClick = onReverse,
-                    onLongClick = onReverse,
-                )
-                .semantics {
-                    contentDescription = reverseLabel
-                    stateDescription = if (order.reversed) "已反序" else "正序"
-                },
-            shape = CircleShape,
-            color = if (order.reversed) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-        ) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        TvFocusFill { fill ->
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .tvFocusRing(CircleShape)
+                    .clip(CircleShape)
+                    .background(if (order.reversed) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                    .then(fill.paint)
+                    .combinedClickable(
+                        onClickLabel = reverseLabel,
+                        onLongClickLabel = reverseLabel,
+                        onClick = onReverse,
+                        onLongClick = onReverse,
+                    )
+                    .semantics {
+                        contentDescription = reverseLabel
+                        stateDescription = if (order.reversed) "已反序" else "正序"
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(
                     Icons.Filled.SwapVert,
                     null,
@@ -1081,7 +1085,7 @@ private fun TvTile(
     body: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(28.dp)
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 140.dp).tvCardFocus(shape),
         shape = shape,
@@ -1118,7 +1122,7 @@ private fun TvRow(title: String, content: androidx.compose.foundation.lazy.LazyL
 private fun TvNewCard(onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Column(Modifier.width(150.dp)) {
-        Surface(
+        FocusSurface(
             onClick = onClick,
             modifier = Modifier.size(150.dp).tvCardFocus(shape),
             shape = shape,
@@ -1267,7 +1271,7 @@ private fun LibraryBento(
             Modifier.fillMaxWidth().height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Surface(
+            FocusSurface(
                 onClick = onFavorites,
                 modifier = Modifier
                     .weight(1.2f)
@@ -1325,7 +1329,7 @@ private fun LibraryBento(
 @Composable
 private fun SmallTile(title: String, detail: String, container: Color, content: Color, onClick: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(28.dp)
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().tvFocusRing(shape),
         shape = shape,
@@ -1362,7 +1366,7 @@ private fun LibraryBentoRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // 喜欢那张要放播放键，比另外两张宽一点
-        Surface(
+        FocusSurface(
             onClick = onFavorites,
             modifier = Modifier.weight(1.3f).fillMaxHeight().heightIn(min = 96.dp).tvFocusRing(shape),
             shape = shape,
@@ -1438,7 +1442,7 @@ private fun androidx.compose.foundation.layout.RowScope.MiniTile(
     onClick: () -> Unit,
     shape: androidx.compose.ui.graphics.Shape,
 ) {
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 96.dp).tvFocusRing(shape),
         shape = shape,
