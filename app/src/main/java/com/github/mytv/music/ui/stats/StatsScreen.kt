@@ -256,7 +256,6 @@ private fun PhoneStats(
             }
             item(key = "footer") { StatsFooter(state.listeningStatsEnabled, onToggleRecording, onClear, Modifier.padding(top = 24.dp)) }
         }
-        }
     }
 }
 
@@ -685,6 +684,7 @@ private fun StatsTrackRow(track: StatsTrack, index: Int, onPlay: (StatsTrack) ->
                 fontSize = if (large) 12.sp else 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
         }
     }
 }
