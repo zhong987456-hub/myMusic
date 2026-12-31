@@ -42,6 +42,7 @@ import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Search
@@ -166,6 +167,8 @@ import dev.chrisbanes.haze.rememberHazeState
 enum class TopTab(val route: String, val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     Charts("charts", "榜单", Icons.Filled.Insights, Icons.Filled.Insights),
     Playlists("playlists", "歌单", Icons.AutoMirrored.Filled.QueueMusic, Icons.AutoMirrored.Filled.QueueMusic),
+    Yunting("yunting", "云听", Icons.Filled.Radio, Icons.Filled.Radio),
+    // 搜索保留为内部路由，供页面工具栏和小组件跳转；不再占用底部导航位。
     Search("search", "搜索", Icons.Filled.Search, Icons.Filled.Search),
     Library("library", "我的", Icons.Filled.LibraryMusic, Icons.Filled.LibraryMusic),
 }
