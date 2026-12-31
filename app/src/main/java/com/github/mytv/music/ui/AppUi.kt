@@ -64,18 +64,18 @@ import androidx.compose.material.icons.filled.FindReplace
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Tune
 import com.github.mytv.music.ui.components.AppAlertDialog
-import androidx.compose.material3.Button
+import com.github.mytv.music.ui.components.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.github.mytv.music.ui.components.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.github.mytv.music.ui.components.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -616,7 +616,7 @@ fun MusicChip(
     role: androidx.compose.ui.semantics.Role = androidx.compose.ui.semantics.Role.RadioButton,
     onClick: () -> Unit,
 ) {
-    androidx.compose.material3.FilterChip(
+    com.github.mytv.music.ui.components.FilterChip(
         selected = selected,
         onClick = onClick,
         // 同名选项分属不同组时（浏览页 / 播放页风格），用 description 说明是哪一组
@@ -706,7 +706,7 @@ fun EmptyState(
                     }
                 }
                 if (secondaryLabel != null && onSecondary != null) {
-                    androidx.compose.material3.FilledTonalButton(
+                    com.github.mytv.music.ui.components.FilledTonalButton(
                         onClick = onSecondary,
                         modifier = Modifier
                             .heightIn(min = 48.dp)
@@ -742,7 +742,7 @@ fun ErrorBlock(message: String, onRetry: (() -> Unit)? = null) {
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )
             if (onRetry != null) {
-                androidx.compose.material3.FilledTonalButton(
+                com.github.mytv.music.ui.components.FilledTonalButton(
                     onClick = onRetry,
                     modifier = Modifier.tvFocusRing(RoundedCornerShape(20.dp)),
                     colors = ButtonDefaults.filledTonalButtonColors(
