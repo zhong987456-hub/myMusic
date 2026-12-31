@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.karaoke
 
+import com.github.mytv.music.ui.components.FocusSurface
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -544,7 +545,7 @@ private fun ElapsedTime(position: State<Long>) {
 @Composable
 private fun VocalChip(karaoke: KaraokeState, modifier: Modifier = Modifier) {
     val accompaniment = karaoke.enabled && karaoke.effectivePercent == Karaoke.PRESET_ACCOMPANIMENT
-    Surface(
+    FocusSurface(
         onClick = { toggleAccompaniment(karaoke) },
         modifier = modifier.height(48.dp).tvFocusRing(CircleShape).semantics { role = Role.Button },
         shape = CircleShape,
@@ -569,7 +570,7 @@ private fun StageDockAction(
     size: Dp = 48.dp,
     iconSize: Dp = 24.dp,
 ) {
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = Modifier
             .size(size)
