@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.search
 
+import com.github.mytv.music.ui.components.TvFocusFill
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -140,10 +141,14 @@ private fun ResultsBody(
 ) {
     Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
         songs.forEachIndexed { index, song ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { onPlay(song) }
+            TvFocusFill { fill ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .tvFocusRing(RoundedCornerShape(12.dp), scale = 1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .then(fill.paint)
+                        .clickable { onPlay(song) }
                     .padding(horizontal = 20.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -169,6 +174,7 @@ private fun ResultsBody(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
             }
             if (index != songs.lastIndex) {
                 HorizontalDivider(Modifier.padding(start = 84.dp, end = 20.dp))
