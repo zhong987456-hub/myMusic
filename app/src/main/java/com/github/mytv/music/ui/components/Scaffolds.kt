@@ -61,6 +61,8 @@ fun PageScaffold(
     large: Boolean = true,
     /** 主 Tab 页传：顶栏操作区最左侧的日/夜风格切换（太阳/月亮），与外观设置同一状态。 */
     onToggleDayNight: (() -> Unit)? = null,
+    /** 放在日夜切换按钮之前的快捷入口，例如搜索。 */
+    beforeDayNightActions: @Composable RowScope.() -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     belowHeader: @Composable () -> Unit = {},
@@ -73,6 +75,7 @@ fun PageScaffold(
             WallpaperBackground(Modifier.fillMaxSize())
             Column(Modifier.fillMaxSize().semantics { paneTitle = title }) {
             TvPageHeader(title, subtitle, onBack, {
+                beforeDayNightActions()
                 if (onToggleDayNight != null) DayNightToggleButton(onToggleDayNight)
                 actions()
             }, backFocus)
@@ -99,6 +102,7 @@ fun PageScaffold(
         },
     )
     val allActions: @Composable RowScope.() -> Unit = {
+        beforeDayNightActions()
         if (onToggleDayNight != null) DayNightToggleButton(onToggleDayNight)
         actions()
     }
