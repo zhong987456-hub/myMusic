@@ -504,12 +504,20 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         }
                     }
                     // 控制图标直接叠在封面上，不再绘制实心圆底；播放三角与暂停双竖线共用日/夜主题强调色。
-                    IconButton(
-                        onClick = { registerActivity(); actions.transport("play") },
-                        modifier = Modifier.size(48.dp).semantics {
-                            role = Role.Button
-                            contentDescription = if (state.playing) "暂停" else "播放"
-                        },
+                    // 只让图标周围 32dp 区域响应播放控制；不使用 Material IconButton，
+                    // 避免其最小触控尺寸扩张后吞掉圆形封面外围的展开点击。
+                    Box(
+                        Modifier
+                            .size(32.dp)
+                            .clickable(
+                                onClickLabel = if (state.playing) "暂停" else "播放",
+                                role = Role.Button,
+                            ) { registerActivity(); actions.transport("play") }
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = if (state.playing) "暂停" else "播放"
+                            },
+                        contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             if (state.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
