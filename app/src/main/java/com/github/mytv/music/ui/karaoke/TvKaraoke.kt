@@ -51,7 +51,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.filled.VerticalAlignTop
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.github.mytv.music.ui.components.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
