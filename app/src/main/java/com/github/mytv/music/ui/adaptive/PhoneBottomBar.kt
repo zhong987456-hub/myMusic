@@ -527,7 +527,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         song.cover,
                         song.title,
                         36.dp,
-                        Modifier.sharedNowPlayingCover(RoundedCornerShape(10.dp)).clickable { expanded = false },
+                        Modifier.sharedNowPlayingCover(RoundedCornerShape(10.dp)),
                         corner = 10.dp,
                     )
                     Column(Modifier.weight(1f).clearAndSetSemantics {}) {
