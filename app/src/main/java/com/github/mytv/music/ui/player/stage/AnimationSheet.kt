@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.player.stage
 
+import com.github.mytv.music.ui.components.tvSliderFocus
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
@@ -1532,7 +1533,7 @@ private fun SliderRow(setting: LyricSetting.Slider, value: Float, index: Int, co
                 .fillMaxWidth()
                 // 遥控器一下 ±0.05，不吸附（吸附范围比一步大，会一直吸回原刻度）
                 .then(if (tv) Modifier.tvSliderKeys(value, TV_SLIDER_STEP, range) { onChange(setting.clamp(it)) } else Modifier)
-                .tvFocusRing(RoundedCornerShape(12.dp)),
+                .tvSliderFocus(),
         )
         if (setting.tickLabels.isNotEmpty()) TickLabels(setting, enabled)
     }
