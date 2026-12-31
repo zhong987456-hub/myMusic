@@ -86,13 +86,16 @@ import kotlin.math.roundToInt
  */
 @Composable
 private fun VolumeNormalizationCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
-    Row(
-        Modifier
-            .widthIn(max = 560.dp)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .toggleable(value = enabled, role = Role.Switch, onValueChange = onToggle)
+    TvFocusFill { fill ->
+        Row(
+            Modifier
+                .widthIn(max = 560.dp)
+                .fillMaxWidth()
+                .tvFocusRing(RoundedCornerShape(20.dp), scale = 1.02f)
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .then(fill.paint)
+                .toggleable(value = enabled, role = Role.Switch, onValueChange = onToggle)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -107,6 +110,7 @@ private fun VolumeNormalizationCard(enabled: Boolean, onToggle: (Boolean) -> Uni
             )
         }
         Switch(checked = enabled, onCheckedChange = null)
+        }
     }
 }
 
