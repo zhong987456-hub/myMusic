@@ -361,14 +361,14 @@ fun AppearanceSettingsScreen(
         item(key = "navTabs", contentType = "navTabs") {
             val hidden = state.hiddenTabs
             SegmentedGroup {
-                TopTab.entries.forEachIndexed { index, tab ->
+                TopTab.entries.filter { it != TopTab.Search }.forEachIndexed { index, tab ->
                     val pinned = tab == TopTab.Library
                     SwitchRow(
                         title = tab.label,
                         checked = pinned || tab.route !in hidden,
                         onCheckedChange = { visible -> actions.setTabHidden(tab.route, !visible) },
                         index = index,
-                        count = TopTab.entries.size,
+                        count = TopTab.entries.size - 1,
                         icon = tab.icon,
                         enabled = !pinned,
                     )
