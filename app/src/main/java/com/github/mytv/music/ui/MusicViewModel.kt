@@ -11423,7 +11423,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 val remaining = (UPDATE_RECHECK_INTERVAL_MS - elapsed).coerceAtLeast(1L)
                 delay(remaining)
                 val phaseAfterWait = updateState.value.phase
-                if (phaseAfterWait == UpdatePhase.Idle || phaseAfterWait == UpdatePhase.Error) {
+                val elapsedAfterWait = SystemClock.elapsedRealtime() - lastUpdateAttemptAt
+                if ((phaseAfterWait == UpdatePhase.Idle || phaseAfterWait == UpdatePhase.Error) &&
+                    elapsedAfterWait >= UPDATE_RECHECK_INTERVAL_MS
+                ) {
                     checkUpdatesInBackground()
                 }
             }
