@@ -225,7 +225,7 @@ private fun CatalogBuilder.appearance(state: PanelSettingsState) {
         read = { it.ui.tvQrCorner },
     ) { actions.setTvQrCorner(it) }
     group = "导航入口"
-    TopTab.entries.filter { it != TopTab.Library }.forEach { tab ->
+    TopTab.entries.filter { it != TopTab.Library && it != TopTab.Search }.forEach { tab ->
         switch("appearance.tab.${tab.route}", tab.label, read = { tab.route !in it.ui.hiddenTabs }) { visible ->
             actions.setTabHidden(tab.route, !visible)
         }

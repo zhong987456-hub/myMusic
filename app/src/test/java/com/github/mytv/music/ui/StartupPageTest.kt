@@ -11,11 +11,13 @@ import org.junit.Test
 class StartupPageTest {
     @Test
     fun oldStoredTabRoutesMapToTheSameTabs() {
-        TopTab.entries.forEach { tab ->
+        TopTab.entries.filter { it != TopTab.Search }.forEach { tab ->
             val page = StartupPage.byId(tab.route)
             assertEquals("旧设置存的入口路由要认出来", tab, page?.tab)
             assertEquals(tab.route, page?.id)
         }
+        // 历史版本把搜索页存为启动页时，兼容映射到新云听入口。
+        assertEquals(StartupPage.Yunting, StartupPage.byId("search"))
     }
 
     @Test
@@ -32,10 +34,11 @@ class StartupPageTest {
 
     @Test
     fun visibleTabsDropHiddenOnesButKeepLibrary() {
-        assertEquals(TopTab.entries, visibleTopTabs(emptySet()))
-        assertEquals(listOf(TopTab.Library), visibleTopTabs(setOf("charts", "playlists", "search")))
+        val navigationTabs = TopTab.entries.filter { it != TopTab.Search }
+        assertEquals(navigationTabs, visibleTopTabs(emptySet()))
+        assertEquals(listOf(TopTab.Library), visibleTopTabs(setOf("charts", "playlists", "search", "yunting")))
         // 「我的」是设置入口，旧设置里隐藏了也照样显示
-        assertEquals(TopTab.entries, visibleTopTabs(setOf("library")))
+        assertEquals(navigationTabs, visibleTopTabs(setOf("library")))
         assertEquals(listOf(TopTab.Library), visibleTopTabs(TopTab.entries.map { it.route }.toSet()))
         assertTrue(TopTab.Library.route in PINNED_TAB_ROUTES)
     }
@@ -48,9 +51,10 @@ class StartupPageTest {
         assertEquals(TopTab.Playlists, startupTabFor("playlists", emptySet()))
         // 选中的入口被隐藏：落回默认歌单，歌单也被隐藏才落第一个可见入口
         assertEquals(TopTab.Playlists, startupTabFor("", setOf("charts")))
-        assertEquals(TopTab.Library, startupTabFor("search", setOf("charts", "playlists", "search")))
+        assertEquals(TopTab.Yunting, startupTabFor("search", emptySet()))
+        assertEquals(TopTab.Library, startupTabFor("search", setOf("charts", "playlists", "search", "yunting")))
         // 启动页选的是整页/未知值时底层用默认歌单（被隐藏时落第一个可见入口）
-        assertEquals(TopTab.Library, startupTabFor("poster_wall", setOf("charts", "playlists", "search")))
+        assertEquals(TopTab.Library, startupTabFor("poster_wall", setOf("charts", "playlists", "search", "yunting")))
     }
 
     @Test

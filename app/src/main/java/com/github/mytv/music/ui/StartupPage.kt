@@ -6,7 +6,7 @@ import android.content.Intent
 enum class StartupPage(val id: String, val label: String, val tab: TopTab? = null) {
     Charts(TopTab.Charts.route, TopTab.Charts.label, TopTab.Charts),
     Playlists(TopTab.Playlists.route, TopTab.Playlists.label, TopTab.Playlists),
-    Search(TopTab.Search.route, TopTab.Search.label, TopTab.Search),
+    Yunting(TopTab.Yunting.route, TopTab.Yunting.label, TopTab.Yunting),
     Library(TopTab.Library.route, TopTab.Library.label, TopTab.Library),
     Player("player", "播放页"),
     PosterWall("poster_wall", "海报墙"),
@@ -17,17 +17,20 @@ enum class StartupPage(val id: String, val label: String, val tab: TopTab? = nul
 
     companion object {
         fun byId(id: String?): StartupPage? = entries.firstOrNull { it.id == id?.trim() }
+            ?: if (id?.trim() == "search") Yunting else null
     }
 }
 
-/** 导航栏里实际显示的入口：去掉设置里隐藏的；「我的」是设置入口，永远显示。 */
+/** 导航栏里实际显示的入口：搜索保留为内部功能路由，不显示在导航；「我的」永远显示。 */
 fun visibleTopTabs(hiddenTabs: Set<String>): List<TopTab> =
-    TopTab.entries.filter { it == TopTab.Library || it.route !in hiddenTabs }
+    TopTab.entries.filter { it != TopTab.Search && (it == TopTab.Library || it.route !in hiddenTabs) }
 
 /** 冷启动的底层入口：没设置过（或选的是播放页/海报墙覆盖层）默认落到「歌单」；选中的入口被隐藏时也落歌单，歌单被隐藏才落第一个可见入口。已设置过的用户保持其选择。 */
 fun startupTabFor(startup: String?, hiddenTabs: Set<String>): TopTab {
     val visible = visibleTopTabs(hiddenTabs)
-    return visible.firstOrNull { it.route == startup }
+    // 旧版本把搜索页保存为启动入口；搜索入口移除后将旧值迁移到云听。
+    val requestedRoute = if (startup == TopTab.Search.route) TopTab.Yunting.route else startup
+    return visible.firstOrNull { it.route == requestedRoute }
         ?: visible.firstOrNull { it == TopTab.Playlists }
         ?: visible.first()
 }

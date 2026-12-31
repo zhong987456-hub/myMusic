@@ -120,13 +120,16 @@ fun PlaylistsScreen(
     actions: MusicActions,
     onOpenSearch: () -> Unit,
     categoryEnd: Boolean = false,
+    sourceOnly: String? = null,
+    pageTitle: String = "歌单",
 ) {
     // 来源条按设置里的音乐源顺序排（见 MusicUiState.sources）
     val sources = state.sources { it.recommendedPlaylists || it.playlistCategories || it.listeningModes }
+        .filter { sourceOnly == null || it.id == sourceOnly }
     if (LocalAppWindow.current.isTv) {
-        TvPlaylists(state, playlists, sources, actions, onOpenSearch)
+        TvPlaylists(state, playlists, sources, actions, onOpenSearch, pageTitle, sourceOnly != null)
     } else {
-        PhonePlaylists(state, playlists, sources, actions, onOpenSearch, categoryEnd)
+        PhonePlaylists(state, playlists, sources, actions, onOpenSearch, categoryEnd, pageTitle, sourceOnly != null)
     }
 }
 
@@ -189,6 +192,8 @@ private fun PhonePlaylists(
     actions: MusicActions,
     onOpenSearch: () -> Unit,
     categoryEnd: Boolean,
+    pageTitle: String,
+    sourceOnly: Boolean,
 ) {
     val window = LocalAppWindow.current
     val gutter = window.gutter
@@ -196,7 +201,7 @@ private fun PhonePlaylists(
     val listeningMode = playlists.listeningMode()
     val listState = rememberLazyListState()
     PageScaffold(
-        title = "歌单",
+        title = pageTitle,
         subtitle = playlistsSubtitle(playlists),
         onToggleDayNight = actions::toggleUiStyle,
         beforeDayNightActions = {
@@ -222,15 +227,17 @@ private fun PhonePlaylists(
             }
             val groups = remember(playlists.categories) { categoryGroups(playlists.categories) }
             LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
-                item(key = "sources", contentType = "sources") {
-                    ProviderChips(
-                        sources,
-                        playlists.providerId,
-                        actions::selectPlaylistSource,
-                        allLabel = "全部音源",
-                        allSelected = playlists.allSources,
-                        onSelectAll = { actions.selectPlaylistSource(ALL_PLAYLIST_SOURCES) },
-                    )
+                if (!sourceOnly) {
+                    item(key = "sources", contentType = "sources") {
+                        ProviderChips(
+                            sources,
+                            playlists.providerId,
+                            actions::selectPlaylistSource,
+                            allLabel = "全部音源",
+                            allSelected = playlists.allSources,
+                            onSelectAll = { actions.selectPlaylistSource(ALL_PLAYLIST_SOURCES) },
+                        )
+                    }
                 }
                 if (!window.isTablet && (playlists.canCategorize || playlists.canListen)) {
                     item(key = "mode", contentType = "mode") {
@@ -1123,6 +1130,8 @@ private fun TvPlaylists(
     sources: List<ProviderInfo>,
     actions: MusicActions,
     onOpenSearch: () -> Unit,
+    pageTitle: String,
+    sourceOnly: Boolean,
 ) {
     val gutter = LocalAppWindow.current.gutter
     Column(Modifier.fillMaxSize().padding(top = 28.dp)) {
@@ -1132,7 +1141,7 @@ private fun TvPlaylists(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text("歌单", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                Text(pageTitle, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                 Text(playlistsSubtitle(playlists), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
             IconButton(onClick = onOpenSearch, modifier = Modifier.tvFocusRing(CircleShape)) {
@@ -1148,15 +1157,17 @@ private fun TvPlaylists(
                     Modifier.padding(start = gutter).width(if (playlists.canListen) 560.dp else 320.dp),
                 )
             }
-            ProviderChips(
-                sources,
-                playlists.providerId,
-                actions::selectPlaylistSource,
-                Modifier.weight(1f).padding(start = 16.dp),
-                allLabel = "全部音源",
-                allSelected = playlists.allSources,
-                onSelectAll = { actions.selectPlaylistSource(ALL_PLAYLIST_SOURCES) },
-            )
+            if (!sourceOnly) {
+                ProviderChips(
+                    sources,
+                    playlists.providerId,
+                    actions::selectPlaylistSource,
+                    Modifier.weight(1f).padding(start = 16.dp),
+                    allLabel = "全部音源",
+                    allSelected = playlists.allSources,
+                    onSelectAll = { actions.selectPlaylistSource(ALL_PLAYLIST_SOURCES) },
+                )
+            }
         }
         Box(Modifier.weight(1f)) {
             when {
