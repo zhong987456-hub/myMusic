@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.components
 
+import com.github.mytv.music.ui.components.FocusSurface
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -114,7 +115,7 @@ fun SourceChip(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val corner = animateDpAsState(if (pressed) 16.dp else 12.dp, MaterialTheme.motionScheme.fastSpatialSpec(), label = "srcCorner")
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = modifier
             .height(36.dp)
