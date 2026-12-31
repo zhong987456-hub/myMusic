@@ -232,7 +232,7 @@ private fun FloatingNavBar(
                 .shadow(3.dp, shape)
                 .clip(shape)
                 // frosted 的模糊层按矩形画，前面的 clip 把它裁成胶囊；关模糊也保留半透明
-                .then(if (blur) Modifier.frosted(container.copy(alpha = 0.2f), shape) else Modifier.background(container.copy(alpha = 0.2f), shape))
+                .then(if (blur) Modifier.frosted(container.copy(alpha = 0.1f), shape) else Modifier.background(container.copy(alpha = 0.1f), shape))
                 .then(if (light) Modifier.border(1.dp, outline, shape) else Modifier),
         )
         BoxWithConstraints(
@@ -422,6 +422,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
     val blur = LocalBlurPolicy.current.enabled
     val container = MaterialTheme.colorScheme.surfaceContainerHigh
     val shape = RoundedCornerShape(percent = 50)
+    val discProgressColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber
     val source = state.currentSource?.providerName ?: song.source
     BoxWithConstraints(modifier.fillMaxWidth().height(MiniHeight)) {
         // 收缩时固定在右侧为圆形；展开时只向左延伸，左右边距与导航栏一致。
@@ -435,7 +436,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                 .width(animatedWidth)
                 .height(MiniHeight)
                 .align(Alignment.CenterEnd)
-                .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f))
+                .shadow(10.dp, shape, ambientColor = discProgressColor.copy(alpha = 0.42f), spotColor = discProgressColor.copy(alpha = 0.32f))
                 .clip(shape)
         ) {
             if (!expanded) {
@@ -444,7 +445,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                     Modifier
                         .fillMaxSize()
                         .clip(CircleShape)
-                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.2f), CircleShape) else Modifier.background(container.copy(alpha = 0.2f), CircleShape))
+                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.1f), CircleShape) else Modifier.background(container.copy(alpha = 0.1f), CircleShape))
                         .clickable { registerActivity() }
                         .semantics {
                             contentDescription = "展开迷你播放器，正在播放 \${song.title}，\${song.displayArtist}"
@@ -461,11 +462,11 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         corner = 25.dp,
                     )
                     // 播放键外圈：灰白底环作为轨道，按当前歌曲进度逐步填入主题强调色。
-                    val discProgressColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber
-                    Canvas(Modifier.size(52.dp)) {
+                    // 78dp 画布为60dp圆环预留外侧柔光空间；轨道和进度弧都按60dp外径绘制。
+                    Canvas(Modifier.size(78.dp)) {
                         val strokeWidth = 3.dp.toPx()
-                        val inset = strokeWidth / 2f
-                        val diameter = size.minDimension - strokeWidth
+                        val diameter = MiniHeight.toPx() - strokeWidth
+                        val ringTopLeft = Offset(center.x - diameter / 2f, center.y - diameter / 2f)
                         // 外圆使用柔和灰白色，避免亮白描边压住封面；光晕沿用播放进度强调色。
                         val haloRadius = diameter / 2f + 9.dp.toPx()
                         drawCircle(
@@ -496,7 +497,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                                 startAngle = -90f,
                                 sweepAngle = 360f * fraction,
                                 useCenter = false,
-                                topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                                topLeft = ringTopLeft,
                                 size = androidx.compose.ui.geometry.Size(diameter, diameter),
                                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
                             )
@@ -505,7 +506,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                     // 控制图标直接叠在封面上，不再绘制实心圆底；播放三角与暂停双竖线共用日/夜主题强调色。
                     IconButton(
                         onClick = { registerActivity(); actions.transport("play") },
-                        modifier = Modifier.size(40.dp).semantics {
+                        modifier = Modifier.size(48.dp).semantics {
                             role = Role.Button
                             contentDescription = if (state.playing) "暂停" else "播放"
                         },
@@ -514,7 +515,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                             if (state.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                             contentDescription = null,
                             tint = discProgressColor,
-                            modifier = Modifier.size(if (state.playing) 20.dp else 24.dp),
+                            modifier = Modifier.size(if (state.playing) 24.dp else 29.dp),
                         )
                     }
                 }
