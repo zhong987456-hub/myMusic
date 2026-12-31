@@ -7,6 +7,7 @@ import com.github.mytv.music.data.native.AppleTokenCache
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Base64
 
 /**
  * Apple Music 的 developer token 抓取：入口包名和 token 前缀都随 music.apple.com 前端发版变过，
@@ -83,16 +84,20 @@ class AppleTokenScrapeTest {
         assertEquals("assets/index~cc245af156.js", first)
     }
 
-    // 真实的 developer token（2026-11 实测）：iat 1792780534 / exp 1798828534，约 70 天有效
-    private val realToken =
-        "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6IldlYlBsYXlLaWQifQ." +
-            "eyJpc3MiOiJBTVBXZWJQbGF5IiwiaWF0IjoxNzkyNzgwNTM0LCJleHAiOjE3OTg4Mjg1MzQs" +
-            "InJvb3RfaHR0cHNfb3JpZ2luIjpbImFwcGxlLmNvbSJdfQ.sig"
+    // 使用结构真实的 JWT 样本，并在测试时生成足够新的 exp。
+    // 固定抓取的线上 token 会自然进入 24 小时刷新窗口，不能作为永久有效的测试夹具。
+    private fun freshToken(): String {
+        val now = System.currentTimeMillis() / 1000L
+        val exp = now + 7 * 24 * 60 * 60L
+        val payload = """{"iss":"AMPWebPlay","iat":${now - 3600L},"exp":$exp,"root_https_origin":["apple.com"]}"""
+        val encoded = Base64.getUrlEncoder().withoutPadding()
+            .encodeToString(payload.toByteArray(Charsets.UTF_8))
+        return "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.$encoded.signature"
+    }
 
     @Test
-    fun realTokenIsNotExpired() {
-        // 1798828534 = 2027-01 前后，只要没过那天就算有效
-        assertTrue(!AppleTokenCache.isExpired(realToken))
+    fun freshTokenIsNotExpired() {
+        assertTrue(!AppleTokenCache.isExpired(freshToken()))
     }
 
     @Test
