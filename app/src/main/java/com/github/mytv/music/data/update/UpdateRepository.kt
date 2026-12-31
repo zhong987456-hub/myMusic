@@ -392,10 +392,10 @@ class UpdateRepository(
                         val builder = Request.Builder().url(url).header("User-Agent", USER_AGENT)
                         val request = if (verifyManifestBody) builder.get().build() else builder.head().build()
                         http.newCall(request).execute().use { response ->
-                            if (!response.isSuccessful) {
+                            if (!verifyManifestBody) {
+                                response.isSuccessful || response.code == 405
+                            } else if (!response.isSuccessful) {
                                 false
-                            } else if (!verifyManifestBody) {
-                                true
                             } else {
                                 val body = response.body?.string().orEmpty()
                                 runCatching { json.decodeFromString<UpdateManifest>(body) }
