@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui
 
+import com.github.mytv.music.ui.components.TvFocusFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -265,8 +266,9 @@ private fun SourceRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = segmentShape(index, count)
-    val container = if (current) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+    TvFocusFill { fill ->
+        val shape = segmentShape(index, count, selected = fill.focused)
+        val container = if (current) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
     val content = if (current) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
     val variant = if (current) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
     val detail = when {
@@ -284,14 +286,15 @@ private fun SourceRow(
             duration,
         ).filter { it.isNotBlank() }.joinToString(" · ")
     }
-    Row(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .tvFocusRing(shape, scale = 1.02f)
-            .clip(shape)
-            .background(container)
-            .clickable(enabled = enabled, onClick = onClick)
+        Row(
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .tvFocusRing(shape, scale = 1.02f)
+                .clip(shape)
+                .background(container)
+                .then(fill.paint)
+                .clickable(enabled = enabled, onClick = onClick)
             .semantics {
                 role = Role.Button
                 // “已固定”在行内有文字标签，这里只补当前音源，避免读两遍
@@ -346,6 +349,7 @@ private fun SourceRow(
                 color = MaterialTheme.colorScheme.primary,
             )
         }
+        }
     }
 }
 
@@ -393,13 +397,15 @@ private fun PickerNote(text: String, error: Boolean) {
 @Composable
 private fun ExpandRow(label: String, summary: String, expanded: Boolean, onToggle: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
-    Row(
-        Modifier
+    TvFocusFill { fill ->
+        Row(
+            Modifier
             .fillMaxWidth()
             .padding(top = 12.dp, bottom = 6.dp)
             .heightIn(min = 48.dp)
             .tvFocusRing(shape, scale = 1.02f)
             .clip(shape)
+            .then(fill.paint)
             .clickable(onClick = onToggle)
             .semantics { stateDescription = if (expanded) "已展开" else "已收起" }
             .padding(horizontal = 4.dp),
@@ -414,6 +420,7 @@ private fun ExpandRow(label: String, summary: String, expanded: Boolean, onToggl
             null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        }
     }
 }
 
