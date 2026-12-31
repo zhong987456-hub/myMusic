@@ -2,6 +2,8 @@
 
 package com.github.mytv.music.ui.search
 
+import com.github.mytv.music.ui.components.tvFocusOutline
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import com.github.mytv.music.ui.components.FocusSurface
 import com.github.mytv.music.ui.components.TvFocusFill
 import android.Manifest
@@ -2808,20 +2810,21 @@ private fun TvCollectionCard(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val coverShape = RoundedCornerShape(20.dp)
     Column(
         modifier
             .width(176.dp)
-            .tvCardFocus(shape, onFocused)
-            .clip(shape)
-            .clickable(onClick = onOpen)
+            .tvCardFocus(shape = null, onFocused)
+            .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
             // 放在 clickable 之后：保留点击，同时不再把下面的标题、作者重复读一遍
             .clearAndSetSemantics {
                 contentDescription = "${kind.label}：${item.name}，${collectionSubtitle(item)}"
             }
             .padding(8.dp),
     ) {
-        CoverBox(item.cover, item.name, Modifier.size(160.dp), RoundedCornerShape(20.dp), fontSize = 48f)
+        CoverBox(item.cover, item.name, Modifier.size(160.dp).tvFocusOutline(focused, coverShape), coverShape, fontSize = 48f)
         Text(
             item.name,
             Modifier.padding(top = 8.dp),
