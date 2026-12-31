@@ -394,7 +394,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
     var activityTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(expanded, activityTick) {
         if (expanded) {
-            delay(5_000)
+            delay(30_000)
             expanded = false
         }
     }
