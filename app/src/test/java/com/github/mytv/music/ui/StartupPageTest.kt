@@ -36,7 +36,7 @@ class StartupPageTest {
     fun visibleTabsDropHiddenOnesButKeepLibrary() {
         val navigationTabs = TopTab.entries.filter { it != TopTab.Search }
         assertEquals(navigationTabs, visibleTopTabs(emptySet()))
-        assertEquals(listOf(TopTab.Library), visibleTopTabs(setOf("charts", "playlists", "search")))
+        assertEquals(listOf(TopTab.Library), visibleTopTabs(setOf("charts", "playlists", "search", "yunting")))
         // 「我的」是设置入口，旧设置里隐藏了也照样显示
         assertEquals(navigationTabs, visibleTopTabs(setOf("library")))
         assertEquals(listOf(TopTab.Library), visibleTopTabs(TopTab.entries.map { it.route }.toSet()))
@@ -51,9 +51,10 @@ class StartupPageTest {
         assertEquals(TopTab.Playlists, startupTabFor("playlists", emptySet()))
         // 选中的入口被隐藏：落回默认歌单，歌单也被隐藏才落第一个可见入口
         assertEquals(TopTab.Playlists, startupTabFor("", setOf("charts")))
-        assertEquals(TopTab.Library, startupTabFor("search", setOf("charts", "playlists", "search")))
+        assertEquals(TopTab.Yunting, startupTabFor("search", emptySet()))
+        assertEquals(TopTab.Library, startupTabFor("search", setOf("charts", "playlists", "search", "yunting")))
         // 启动页选的是整页/未知值时底层用默认歌单（被隐藏时落第一个可见入口）
-        assertEquals(TopTab.Library, startupTabFor("poster_wall", setOf("charts", "playlists", "search")))
+        assertEquals(TopTab.Library, startupTabFor("poster_wall", setOf("charts", "playlists", "search", "yunting")))
     }
 
     @Test
