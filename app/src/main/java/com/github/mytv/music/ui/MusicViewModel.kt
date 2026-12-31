@@ -11269,6 +11269,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun checkForUpdates() {
+        lastUpdateAttemptAt = SystemClock.elapsedRealtime()
         viewModelScope.launch {
             app.update.check(manual = true)
         }
@@ -11278,6 +11279,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun dismissUpdate() = app.update.dismissUpdate()
 
     suspend fun checkForUpdatesNow(): UpdateUiState {
+        lastUpdateAttemptAt = SystemClock.elapsedRealtime()
         app.update.check(manual = true)
         return app.update.state.value
     }
