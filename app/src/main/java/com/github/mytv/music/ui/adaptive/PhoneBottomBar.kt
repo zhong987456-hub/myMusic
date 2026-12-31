@@ -390,14 +390,30 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, selectedTextColor: Co
 fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions, onOpenQueue: () -> Unit, modifier: Modifier = Modifier) {
     val song = state.current ?: return
     val drag = rememberSettlingOffsetState()
-    var expanded by remember { mutableStateOf(true) }
+    // 首次进入保持唱片圆形态；只有用户操作播放控制/播放器本体才展开。
+    var expanded by remember { mutableStateOf(false) }
     var activityTick by remember { mutableIntStateOf(0) }
+    fun registerActivity() {
+        activityTick++
+        expanded = true
+    }
     LaunchedEffect(expanded, activityTick) {
         if (expanded) {
             delay(30_000)
             expanded = false
         }
     }
+    // 播放时唱片持续旋转，暂停时停在当前封面角度。
+    val discTransition = rememberInfiniteTransition(label = "miniPlayerDisc")
+    val discRotation by discTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 12_000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "miniPlayerDiscRotation",
+    )
     val threshold = with(LocalDensity.current) { 112.dp.toPx() }
     val currentThreshold by rememberUpdatedState(threshold)
     val currentActions by rememberUpdatedState(actions)
@@ -427,16 +443,24 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         .fillMaxSize()
                         .clip(CircleShape)
                         .then(if (blur) Modifier.frosted(container.copy(alpha = 0.5f), CircleShape) else Modifier.background(container.copy(alpha = 0.5f), CircleShape))
-                        .clickable { expanded = true }
+                        .clickable { registerActivity() }
                         .semantics {
                             contentDescription = "展开迷你播放器，正在播放 \${song.title}，\${song.displayArtist}"
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Cover(song.cover, song.title, MiniHeight, Modifier.sharedNowPlayingCover(CircleShape), corner = 25.dp)
+                    Cover(
+                        song.cover,
+                        song.title,
+                        MiniHeight,
+                        Modifier.sharedNowPlayingCover(CircleShape).graphicsLayer {
+                            rotationZ = if (state.playing) discRotation else 0f
+                        },
+                        corner = 25.dp,
+                    )
                     PlayPauseButton(
                         state.playing,
-                        { activityTick++; actions.transport("play") },
+                        { registerActivity(); actions.transport("play") },
                         size = PlayButtonSize.Compact,
                         containerColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber,
                         contentColor = if (LocalNightStyle.current) NightTokens.onLime else BrandAmberContent,
@@ -453,12 +477,12 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         .combinedClickable(
                             onClickLabel = state.miniPlayerTarget.openLabel,
                             onLongClickLabel = "打开播放队列",
-                            onClick = { activityTick++; actions.openNowPlaying() },
-                            onLongClick = { activityTick++; onOpenQueue() },
+                            onClick = { registerActivity(); actions.openNowPlaying() },
+                            onLongClick = { registerActivity(); onOpenQueue() },
                         )
                         .pointerInput(Unit) {
                             detectHorizontalDragGestures(
-                                onDragStart = { activityTick++; drag.begin() },
+                                onDragStart = { registerActivity(); drag.begin() },
                                 onDragEnd = {
                                     val value = drag.offset
                                     if (abs(value) > currentThreshold) {
@@ -475,7 +499,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         .pointerInput(Unit) {
                             var total = 0f
                             detectVerticalDragGestures(
-                                onDragStart = { activityTick++; total = 0f },
+                                onDragStart = { registerActivity(); total = 0f },
                                 onDragEnd = { if (total < -currentThreshold / 2) currentActions.openPlayer() },
                             ) { change, amount ->
                                 change.consume()
@@ -485,12 +509,12 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         .semantics {
                             contentDescription = "正在播放 \${song.title}，\${song.displayArtist}"
                             customActions = listOfNotNull(
-                                CustomAccessibilityAction("下一首") { actions.transport("next"); true },
-                                CustomAccessibilityAction("上一首") { actions.transport("previous"); true },
-                                CustomAccessibilityAction("打开来源歌单并定位当前歌曲") { actions.openPlaybackOrigin(); true },
-                                CustomAccessibilityAction("打开播放队列") { onOpenQueue(); true },
+                                CustomAccessibilityAction("下一首") { registerActivity(); actions.transport("next"); true },
+                                CustomAccessibilityAction("上一首") { registerActivity(); actions.transport("previous"); true },
+                                CustomAccessibilityAction("打开来源歌单并定位当前歌曲") { registerActivity(); actions.openPlaybackOrigin(); true },
+                                CustomAccessibilityAction("打开播放队列") { registerActivity(); onOpenQueue(); true },
                                 if (state.miniPlayerTarget == MiniPlayerTarget.PosterWall) {
-                                    CustomAccessibilityAction("打开播放页") { actions.openPlayer(); true }
+                                    CustomAccessibilityAction("打开播放页") { registerActivity(); actions.openPlayer(); true }
                                 } else null,
                                 CustomAccessibilityAction("收起迷你播放器") { expanded = false; true },
                             )
@@ -525,12 +549,12 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                     }
                     PlayPauseButton(
                         state.playing,
-                        { actions.transport("play") },
+                        { registerActivity(); actions.transport("play") },
                         size = PlayButtonSize.Compact,
                         containerColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber,
                         contentColor = if (LocalNightStyle.current) NightTokens.onLime else BrandAmberContent,
                     )
-                    IconButton(onClick = { activityTick++; actions.transport("next") }, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = { registerActivity(); actions.transport("next") }, modifier = Modifier.size(40.dp)) {
                         Icon(Icons.Filled.SkipNext, "下一首", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
                     }
                     IconButton(onClick = { expanded = false }, modifier = Modifier.size(36.dp)) {
