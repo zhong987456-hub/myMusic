@@ -21,6 +21,7 @@
 // 选句、副行、文字格式、三种设备摆法是 myMusic 自己的。
 package com.github.mytv.music.ui.player.share
 
+import com.github.mytv.music.ui.components.FocusSurface
 import android.Manifest
 import android.content.ClipData
 import android.content.pm.PackageManager
@@ -939,7 +940,7 @@ private fun StyleStrip(selected: ShareCardStyle, width: Dp, thumb: @Composable (
 
 @Composable
 private fun ColorSwatchButton(label: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    Surface(
+    FocusSurface(
         onClick = onClick,
         modifier = modifier.height(48.dp),
         shape = RoundedCornerShape(20.dp),
