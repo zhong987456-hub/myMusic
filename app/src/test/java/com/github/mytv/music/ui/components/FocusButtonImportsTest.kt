@@ -15,7 +15,7 @@ class FocusButtonImportsTest {
     private val protectedPhoneFiles = setOf("PhoneBottomBar.kt", "PhonePlayer.kt")
 
     @Test
-    fun \`screens use the focus aware buttons\`() {
+    fun `screens use the focus aware buttons`() {
         val root = File("src/main/java/com/github/mytv/music/ui")
         val files = root.walkTopDown().filter {
             it.extension == "kt" && it.name != "FocusButtons.kt" && it.name !in protectedPhoneFiles
