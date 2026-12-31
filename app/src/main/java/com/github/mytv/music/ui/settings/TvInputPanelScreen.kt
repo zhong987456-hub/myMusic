@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import com.github.mytv.music.ui.components.Button
 import com.github.mytv.music.ui.components.AppDialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.material3.FilledTonalButton
+import com.github.mytv.music.ui.components.FilledTonalButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
