@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.harness
 
+import com.github.mytv.music.ui.components.FocusSurface
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -485,7 +486,7 @@ private fun HarnessPromptChips(state: HarnessUiState, onPick: (String, String) -
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("可以试试", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Prompts.forEach { (label, prompt) ->
-            Surface(
+            FocusSurface(
                 onClick = { onPick(label, prompt) },
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
