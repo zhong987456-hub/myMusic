@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.player
 
+import com.github.mytv.music.ui.components.TvFocusFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -188,8 +189,9 @@ private fun QualityRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = segmentShape(index, count)
-    val container = if (current) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+    TvFocusFill { fill ->
+        val shape = segmentShape(index, count, selected = fill.focused)
+        val container = if (current) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
     val content = if (current) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
     val variant = if (current) content.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
@@ -199,6 +201,7 @@ private fun QualityRow(
             .tvFocusRing(shape, scale = 1.02f)
             .clip(shape)
             .background(container)
+            .then(fill.paint)
             .clickable(enabled = enabled, onClick = onClick)
             .semantics {
                 role = Role.Button
@@ -235,6 +238,7 @@ private fun QualityRow(
             switching -> LoadingIndicator(Modifier.size(32.dp))
             current -> Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary)
             else -> Text("切换", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+        }
         }
     }
 }
