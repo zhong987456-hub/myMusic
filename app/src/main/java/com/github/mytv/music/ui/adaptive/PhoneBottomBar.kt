@@ -458,12 +458,38 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         },
                         corner = 25.dp,
                     )
+                    // 播放键外圈：灰白底环作为轨道，按当前歌曲进度逐步填入主题强调色。
+                    val discProgressColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber
+                    Canvas(Modifier.size(52.dp)) {
+                        val strokeWidth = 3.dp.toPx()
+                        val inset = strokeWidth / 2f
+                        val diameter = size.minDimension - strokeWidth
+                        drawCircle(
+                            color = Color(0xFFE9EDF1),
+                            radius = diameter / 2f,
+                            style = Stroke(width = strokeWidth),
+                        )
+                        val fraction = if (!song.isLive && state.duration > 0L) {
+                            (position.value.toFloat() / state.duration.toFloat()).coerceIn(0f, 1f)
+                        } else 0f
+                        if (fraction > 0f) {
+                            drawArc(
+                                color = discProgressColor,
+                                startAngle = -90f,
+                                sweepAngle = 360f * fraction,
+                                useCenter = false,
+                                topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                                size = androidx.compose.ui.geometry.Size(diameter, diameter),
+                                style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                            )
+                        }
+                    }
                     PlayPauseButton(
                         state.playing,
                         { registerActivity(); actions.transport("play") },
                         size = PlayButtonSize.Compact,
-                        containerColor = if (LocalNightStyle.current) NightTokens.lime else BrandAmber,
-                        contentColor = if (LocalNightStyle.current) NightTokens.onLime else BrandAmberContent,
+                        containerColor = Color(0xFFF4F6F8),
+                        contentColor = Color(0xFF20252B),
                     )
                 }
             } else {
