@@ -155,6 +155,11 @@ class MyMusicApp : Application(), ViewModelStoreOwner, Configuration.Provider {
         )
     }
 
+    /** 可选局域网 MCP 服务端：默认关闭，仅在用户显式开启时监听局域网端口。 */
+    val mcpServer by lazy {
+        com.github.mytv.music.harness.mcp.McpServerController(this, appScope)
+    }
+
     /** ViewModel 已经建过了；播放服务收尾时只在它存在时通知，不为此新建一个。 */
     val hasMusicViewModel: Boolean get() = musicViewModelLazy.isInitialized()
 
@@ -228,11 +233,6 @@ class MyMusicApp : Application(), ViewModelStoreOwner, Configuration.Provider {
         appScope.launch(Dispatchers.IO) {
             runCatching { LxSources.refreshStaleCapabilities() }
                 .onFailure { android.util.Log.w("MyMusicApp", "音源能力表重探失败：${it.message}") }
-        }
-        // 内置音源：后台拉仓库 Lxapi.json，新音源自动导入并开启；失败静默，不挡启动
-        appScope.launch(Dispatchers.IO) {
-            runCatching { LxSources.ensureBuiltinSources() }
-                .onFailure { android.util.Log.w("MyMusicApp", "内置音源加载失败：${it.message}") }
         }
         AppleTokenCache.attach(this)
         // 电视没有可靠的 System WebView：QQ 扫码直接用原生取码，不再先等隐藏 WebView 超时
@@ -427,6 +427,8 @@ class MyMusicApp : Application(), ViewModelStoreOwner, Configuration.Provider {
         // 桌面小组件：播放、设置、收藏、亮灭屏变化时合并刷新，电视上同样启用。
         // DE 上下文里 Glance 依赖的 WorkManager 起不来，直接不启动组件这条链路，主界面照常可用。
         if (backgroundWork) WidgetUpdater.start(this)
+        // 可选局域网 MCP 服务端：默认关闭，开启后在应用启动时自动恢复监听
+        if (backgroundWork) mcpServer.startObserving()
     }
 
     /**
