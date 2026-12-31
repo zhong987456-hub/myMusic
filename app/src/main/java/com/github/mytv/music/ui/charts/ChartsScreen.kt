@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.charts
 
+import com.github.mytv.music.ui.components.TvFocusFill
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
@@ -583,16 +584,19 @@ private fun ChartSpotlight(
     onMore: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val shape = if (standalone) RoundedCornerShape(28.dp) else RoundedCornerShape(28.dp, 28.dp, 4.dp, 4.dp)
-    val content = MaterialTheme.colorScheme.onTertiaryContainer
-    Row(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 108.dp)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.tertiaryContainer)
-            .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
-            .combinedClickable(onClick = onPlay, onLongClick = onMore, onLongClickLabel = "更多操作")
+    TvFocusFill { fill ->
+        val shape = if (standalone) RoundedCornerShape(28.dp) else RoundedCornerShape(28.dp, 28.dp, 4.dp, 4.dp)
+        val content = MaterialTheme.colorScheme.onTertiaryContainer
+        Row(
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = 108.dp)
+                .tvFocusRing(shape, scale = 1.02f)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.tertiaryContainer)
+                .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
+                .then(fill.paint)
+                .combinedClickable(onClick = onPlay, onLongClick = onMore, onLongClickLabel = "更多操作")
             .padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -615,7 +619,7 @@ private fun ChartSpotlight(
             }
             FilledIconButton(
                 onClick = onPlay,
-                modifier = Modifier.padding(top = 6.dp),
+                modifier = Modifier.padding(top = 6.dp).tvFocusRing(CircleShape),
                 colors = if (selecting) {
                     IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -643,6 +647,7 @@ private fun ChartSpotlight(
             }
         }
         Cover(song.cover, song.title, 76.dp, shape = MaterialShapes.Cookie12Sided.toShape())
+        }
     }
 }
 
