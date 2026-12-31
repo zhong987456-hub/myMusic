@@ -1,5 +1,6 @@
 package com.github.mytv.music.ui.karaoke
 
+import com.github.mytv.music.ui.components.tvSliderFocus
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -294,7 +295,7 @@ private fun VocalCard(state: KaraokeState, focus: FocusRequester? = null) {
                 .then(if (focus != null && !state.direct) Modifier.focusRequester(focus) else Modifier)
                 .fillMaxWidth()
                 .then(if (LocalAppWindow.current.isTv) Modifier.tvSliderKeys(state.vocalPercent.toFloat(), 5f, 0f..100f, change) else Modifier)
-                .tvFocusRing(RoundedCornerShape(12.dp))
+                .tvSliderFocus()
                 .semantics { contentDescription = "人声比例" },
         )
         ConnectedToggleGroup(
