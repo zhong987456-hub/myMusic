@@ -1,9 +1,10 @@
 package com.github.mytv.music.ui.charts
 
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -19,7 +20,6 @@ import com.github.mytv.music.ui.CollectionUiState
 import com.github.mytv.music.ui.components.LocalCoverVisibilityScope
 import com.github.mytv.music.ui.TvExitBackHandler
 import com.github.mytv.music.ui.playlists.PlaylistsScreen
-import com.github.mytv.music.ui.playlists.ALL_PLAYLIST_SOURCES
 import com.github.mytv.music.ui.song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -60,20 +60,16 @@ fun NavGraphBuilder.discoverRoutes(app: AppNav) {
             val state by app.model.state.collectAsState()
             val playlists by app.model.playlistsState.collectAsState()
             val categoryEnd by app.model.categoryEnd.collectAsState()
-            // 云听页复用歌单浏览/播放流程；离开时恢复用户原先选择的歌单来源。
-            val previousSource = remember {
-                if (playlists.allSources || playlists.providerId.isBlank()) ALL_PLAYLIST_SOURCES
-                else playlists.providerId
+            // 退出转场时保留云听自己的最后一帧；ViewModel 恢复普通歌单后不让旧页面串内容。
+            var yuntingPlaylists by remember { mutableStateOf(playlists) }
+            LaunchedEffect(playlists) {
+                if (playlists.providerId == "yunting") yuntingPlaylists = playlists
             }
-            LaunchedEffect(Unit) { app.actions.selectPlaylistSource("yunting") }
-            DisposableEffect(Unit) {
-                onDispose {
-                    if (previousSource != "yunting") app.actions.selectPlaylistSource(previousSource)
-                }
-            }
+            // 云听复用歌单浏览 UI，但状态由 ViewModel 保存/恢复；不在退出动画结束后才恢复。
+            LaunchedEffect(Unit) { app.model.enterYunting() }
             PlaylistsScreen(
                 state = state,
-                playlists = playlists,
+                playlists = yuntingPlaylists,
                 actions = app.actions,
                 onOpenSearch = { app.openTab("search") },
                 categoryEnd = categoryEnd,

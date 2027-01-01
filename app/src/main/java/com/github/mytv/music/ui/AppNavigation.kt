@@ -461,6 +461,8 @@ fun MyMusicApp(model: MusicViewModel) {
     }
     // 手机输入面板扫码后先打开哪一页：在设置里扫先看输入，其余场合先看手机点歌
     LaunchedEffect(route) {
+        // 新目的地一进入就恢复普通歌单快照；不能等云听旧 entry 的退出动画结束。
+        model.leaveYunting()
         phonePanel.initialScene = if (route == "settings/input-panel") "home" else "queue"
     }
     LaunchedEffect(route, window.isPhone) {

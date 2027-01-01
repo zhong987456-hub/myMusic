@@ -719,6 +719,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private var chartsGeneration = 0
     private var playlistsGeneration = 0
     private var categoryGeneration = 0
+    /** 云听临时借用歌单状态；离开时恢复原快照，避免转场期间共享状态串页和重复请求。 */
+    private var yuntingPreviousPlaylists: PlaylistsUiState? = null
     private var listenGeneration = 0
 
     /** 全音源分类列表：按来源缓存成功结果，单个来源重试后只重算汇总，已成功的来源不重复请求。 */
@@ -1406,6 +1408,31 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---------- playlists ----------
+
+    /** 进入云听前保存普通歌单状态；云听独立显示，但不覆盖用户原来的浏览现场。 */
+    fun enterYunting() {
+        if (yuntingPreviousPlaylists == null && _playlists.value.providerId != "yunting") {
+            yuntingPreviousPlaylists = _playlists.value
+        }
+        selectPlaylistSource("yunting")
+    }
+
+    /** 离开云听时同步恢复原歌单快照，不等退出动画结束，也不重新请求已加载的数据。 */
+    fun leaveYunting() {
+        val previous = yuntingPreviousPlaylists ?: return
+        yuntingPreviousPlaylists = null
+        // 丢弃云听期间尚未返回的请求，防止它们在恢复后又覆盖普通歌单。
+        playlistsGeneration++
+        categoryGeneration++
+        listenGeneration++
+        aggregateCategoryGeneration++
+        crossListenGeneration++
+        _playlists.value = previous
+        val previousSource = if (previous.allSources) ALL_PLAYLIST_SOURCES else previous.providerId
+        if (previousSource.isNotBlank()) {
+            viewModelScope.launch { app.settings.playlistsSource(previousSource) }
+        }
+    }
 
     fun selectPlaylistSource(providerId: String) {
         // 虚拟的「全部音源」只切筛选，绝不能拿它去请求某个平台
