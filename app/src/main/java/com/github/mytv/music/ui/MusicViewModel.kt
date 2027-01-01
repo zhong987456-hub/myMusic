@@ -269,6 +269,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -5580,7 +5581,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             val groups = kotlinx.coroutines.coroutineScope {
                 val semaphore = kotlinx.coroutines.sync.Semaphore(3)
                 sources.map { source ->
-                    kotlinx.coroutines.async(Dispatchers.IO) {
+                    async(Dispatchers.IO) {
                         semaphore.withPermit { qualityResolver.resolveDownloadOptions(track, source) }
                     }
                 }.awaitAll()
