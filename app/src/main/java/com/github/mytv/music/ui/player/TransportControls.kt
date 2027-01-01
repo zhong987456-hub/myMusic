@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -513,3 +514,8 @@ fun ToolbarQueueButton(onOpenQueue: () -> Unit, modifier: Modifier = Modifier) =
 @Composable
 fun ToolbarSourceButton(onOpenSource: () -> Unit, modifier: Modifier = Modifier) =
     ToolbarIconButton(Icons.Filled.SwapHoriz, "换音源", onOpenSource, modifier)
+
+/** 打开跨平台音质下载面板。 */
+@Composable
+fun ToolbarDownloadButton(onOpenDownload: () -> Unit, modifier: Modifier = Modifier) =
+    ToolbarIconButton(Icons.Filled.Download, "音质下载", onOpenDownload, modifier)
