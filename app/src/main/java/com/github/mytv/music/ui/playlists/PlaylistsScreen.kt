@@ -56,6 +56,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -129,7 +130,11 @@ fun PlaylistsScreen(
     if (LocalAppWindow.current.isTv) {
         TvPlaylists(state, playlists, sources, actions, onOpenSearch, pageTitle, sourceOnly != null)
     } else {
-        PhonePlaylists(state, playlists, sources, actions, onOpenSearch, categoryEnd, pageTitle, sourceOnly != null)
+        // 云听与普通歌单共用浏览组件，但必须使用独立的 Compose/saveable 状态槽位。
+        // 否则两个保留在转场中的目的地可能复用同一滚动状态，切回云听时产生纵向跳位。
+        key(sourceOnly ?: "playlists") {
+            PhonePlaylists(state, playlists, sources, actions, onOpenSearch, categoryEnd, pageTitle, sourceOnly != null)
+        }
     }
 }
 
