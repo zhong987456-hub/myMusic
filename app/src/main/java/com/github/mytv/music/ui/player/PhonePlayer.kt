@@ -132,6 +132,7 @@ internal fun PhonePlayer(
     onOpenTimer: () -> Unit,
     onFavoriteBurst: () -> Unit,
     onOpenSource: () -> Unit,
+    onOpenDownload: () -> Unit,
     onSkip: (Int) -> Unit,
     pulse: BackdropPulse,
     coverShape: CoverShapeChoice,
@@ -207,6 +208,7 @@ internal fun PhonePlayer(
                         onOpenQueue = onOpenQueue,
                         onOpenTimer = onOpenTimer,
                         onOpenSource = onOpenSource,
+                        onOpenDownload = onOpenDownload,
                         short = short,
                     )
                 }
@@ -592,6 +594,7 @@ private fun PhoneControls(
     onOpenQueue: () -> Unit,
     onOpenTimer: () -> Unit,
     onOpenSource: () -> Unit,
+    onOpenDownload: () -> Unit,
     short: Boolean = false,
 ) {
     IdleGuard(idle, blocked, Modifier.fillMaxWidth().graphicsLayer { this.alpha = alpha() }) {
@@ -624,6 +627,7 @@ private fun PhoneControls(
                     ToolbarSleepButton(sleep, onOpenTimer)
                     com.github.mytv.music.ui.karaoke.ToolbarVocalButton()
                     ToolbarSourceButton(onOpenSource)
+                    ToolbarDownloadButton(onOpenDownload)
                 }
             }
         }

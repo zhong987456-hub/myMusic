@@ -68,6 +68,7 @@ import com.github.mytv.music.aggregate.SourceResolver
 import com.github.mytv.music.aggregate.TrackMatcher
 import com.github.mytv.music.aggregate.CurrentQualityResolver
 import com.github.mytv.music.aggregate.QualityPickerState
+import com.github.mytv.music.aggregate.DownloadPickerState
 import com.github.mytv.music.aggregate.ResolvedStreamOption
 import com.github.mytv.music.aggregate.TrackSource
 import com.github.mytv.music.aggregate.availabilityOf
@@ -268,6 +269,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -514,6 +516,8 @@ data class MusicUiState(
     val sourcePickerInfo: String = "",
     /** 当前歌曲的临时音质；不进入设置、数据库或同步。 */
     val qualityPicker: QualityPickerState = QualityPickerState(),
+    /** 跨平台下载音质面板；与播放音质面板完全独立。 */
+    val downloadPicker: DownloadPickerState = DownloadPickerState(),
     val mergeTrack: CanonicalTrack? = null,
     val playbackNotice: String = "",
     val deepLink: String = "",
@@ -5545,6 +5549,121 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private val autoSaveAttempted = mutableSetOf<String>()
 
     fun download(song: Song) = viewModelScope.launch { startDownload(song, automatic = false) }
+    /** 打开跨平台下载面板：只检索当前曲目匹配到的已启用音源，不触碰当前播放源。 */
+    fun openDownloadPicker() {
+        val currentTrack = base.value.currentTrack ?: return
+        // alternatives 是聚合匹配保留的同曲候选，也要参与跨平台检索。
+        val track = currentTrack.copy(
+            sources = (currentTrack.sources + currentTrack.alternatives)
+                .distinctBy { it.resolutionKey.ifBlank { "${it.providerId}:${it.song.key}" } },
+            alternatives = emptyList(),
+        )
+        val policy = resolver.buildPolicy(track)
+        val sources = resolver.orderCandidates(track, null, emptySet(), policy)
+            .filter { it.providerId != LOCAL_SOURCE && !it.song.isLive }
+            .distinctBy { it.resolutionKey.ifBlank { "${it.providerId}:${it.song.key}" } }
+        val generation = base.value.downloadPicker.generation + 1
+        base.update {
+            it.copy(
+                qualityPicker = it.qualityPicker.copy(open = false),
+                sourcePickerTrack = null,
+                sourcePickerQueue = emptyList(),
+                downloadPicker = DownloadPickerState(
+                    open = true,
+                    track = track,
+                    groups = sources.map { source -> com.github.mytv.music.aggregate.DownloadSourceOptions(source, loading = true) },
+                    loading = true,
+                    generation = generation,
+                ),
+            )
+        }
+        viewModelScope.launch {
+            val groups = kotlinx.coroutines.coroutineScope {
+                val semaphore = kotlinx.coroutines.sync.Semaphore(3)
+                sources.map { source ->
+                    async(Dispatchers.IO) {
+                        semaphore.withPermit { qualityResolver.resolveDownloadOptions(track, source) }
+                    }
+                }.awaitAll()
+            }
+            val current = base.value.downloadPicker
+            if (!current.open || current.generation != generation) return@launch
+            base.update {
+                it.copy(downloadPicker = it.downloadPicker.copy(
+                    groups = groups,
+                    loading = false,
+                    error = if (groups.none { group -> group.options.isNotEmpty() }) "没有检索到可用的完整音质下载地址" else "",
+                ))
+            }
+        }
+    }
+
+    fun closeDownloadPicker() {
+        base.update { it.copy(downloadPicker = it.downloadPicker.copy(open = false, loading = false, playingId = "", downloadingId = "")) }
+    }
+
+    /** 以面板中选定的平台和已解析档位直接起播，不先走自动选源或全局音质偏好。 */
+    fun playResolvedQuality(track: CanonicalTrack, option: ResolvedStreamOption, source: TrackSource) {
+        val generation = beginPlaybackStart()
+        base.update { it.copy(downloadPicker = it.downloadPicker.copy(playingId = option.id, error = "")) }
+        viewModelScope.launch {
+            try {
+                val prepared = withContext(Dispatchers.IO) { qualityResolver.prepare(track, source, option) }
+                val queue = base.value.canonicalQueue.ifEmpty { listOf(track) }
+                val readySource = source.copy(
+                    song = songForQuality(prepared),
+                    isPreview = prepared.stream.preview,
+                    actualQuality = prepared.actual.id,
+                )
+                val started = startTrack(
+                    track = track,
+                    queue = queue,
+                    pinnedProvider = source.providerId,
+                    openPlayer = true,
+                    generation = generation,
+                    forcedResolution = Resolution.Ready(
+                        source = readySource,
+                        url = prepared.stream.url,
+                        isPreview = prepared.stream.preview,
+                        resolvedAt = prepared.resolvedAt,
+                    ),
+                )
+                base.update { it.copy(downloadPicker = it.downloadPicker.copy(open = !started, playingId = "", error = if (started) "" else "所选音质未能开始播放")) }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Throwable) {
+                base.update { it.copy(downloadPicker = it.downloadPicker.copy(playingId = "", error = error.message ?: "所选音质暂时无法播放")) }
+            }
+        }
+    }
+
+    /** 不要求当前播放器正在播放该平台；只下载用户点中的平台和音质。 */
+    fun downloadResolvedQuality(track: CanonicalTrack, option: ResolvedStreamOption, source: TrackSource) =
+        viewModelScope.launch(Dispatchers.IO) {
+            if (option.stream.preview || option.stream.url.isBlank()) {
+                withContext(Dispatchers.Main) { message("试听或无有效地址的音质不能下载", error = true) }
+                return@launch
+            }
+            base.update { it.copy(downloadPicker = it.downloadPicker.copy(downloadingId = option.id)) }
+            try {
+                val prepared = if (System.currentTimeMillis() - option.resolvedAt < QUALITY_URL_TTL_MS) option
+                    else qualityResolver.prepare(track, source, option)
+                startDownload(songForQuality(prepared), automatic = false, preparedOption = prepared, preparedSource = source)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Throwable) {
+                withContext(Dispatchers.Main) {
+                    message(error.message?.takeIf { it.isNotBlank() } ?: "该音源下载失败", error = true)
+                }
+            } finally {
+                base.update { state ->
+                    if (state.downloadPicker.downloadingId == option.id) state.copy(
+                        downloadPicker = state.downloadPicker.copy(downloadingId = ""),
+                    ) else state
+                }
+            }
+        }
+
     fun downloadQuality(option: ResolvedStreamOption, source: TrackSource) = viewModelScope.launch {
         val picker = base.value.qualityPicker
         val track = picker.track
@@ -6154,6 +6273,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         generation: Long,
         aggregate: AggregateActiveFeed? = null,
         listening: ActiveFeed? = null,
+        forcedResolution: Resolution.Ready? = null,
     ): Boolean {
         val player = awaitController()
         restoreJob?.await()
@@ -6175,7 +6295,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         var startIndex = ordered.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
         // 实际起播的那首：点中的这首全源失败时往后顺延，见下面的循环
         var target = track
-        var local = localFileFor(target)
+        // 用户明确点选了平台和音质时，不能被本地缓存抢先截获。
+        var local = if (forcedResolution != null) null else localFileFor(target)
         var playableTrack = target
         var ready: Resolution.Ready? = null
         var startSkipNotice = ""
@@ -6183,16 +6304,24 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         var firstFailure: Pair<String, String>? = null
         while (local == null) {
             // 用户点名的平台只对点中的这首有效，顺延到后面的歌按正常换源规则走
-            val result = resolvePlayable(target, pinnedProvider.takeIf { target.id == track.id })
-            // 不让解析较慢的旧点播覆盖后来选中的队列，或清空后重新起播。
-            currentCoroutineContext().ensureActive()
-            if (!canStart() || !player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) return false
-            playableTrack = result.track
-            ready = result.resolution as? Resolution.Ready
+            var failedResolution: AutoResolution? = null
+            if (target.id == track.id && forcedResolution != null) {
+                playableTrack = target
+                ready = forcedResolution
+            } else {
+                val result = resolvePlayable(target, pinnedProvider.takeIf { target.id == track.id })
+                // 不让解析较慢的旧点播覆盖后来选中的队列，或清空后重新起播。
+                currentCoroutineContext().ensureActive()
+                if (!canStart() || !player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) return false
+                playableTrack = result.track
+                ready = result.resolution as? Resolution.Ready
+                failedResolution = result
+            }
             if (ready != null) break
-            val reason = noSourceMessage(playableTrack, result.resolution)
+            val failure = failedResolution ?: return false
+            val reason = noSourceMessage(playableTrack, failure.resolution)
             val (firstReason, firstLink) = firstFailure
-                ?: (reason to (result.resolution as? Resolution.None)?.deepLink.orEmpty()).also { firstFailure = it }
+                ?: (reason to (failure.resolution as? Resolution.None)?.deepLink.orEmpty()).also { firstFailure = it }
             skipped++
             // 「播放全部」碰上第一首全源失败：和放到一半遇到放不了的歌一样，提示原因并从下一首起播，
             // 不能整份队列都不装、停在提示条上不动（#138）。只有这一首、或者连着

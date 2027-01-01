@@ -143,6 +143,7 @@ import com.github.mytv.music.ui.player.LyricFontRuntime
 import com.github.mytv.music.ui.player.PlayerBottomChrome
 import com.github.mytv.music.ui.player.PlayerScreen
 import com.github.mytv.music.ui.player.QualityPickerSheet
+import com.github.mytv.music.ui.player.DownloadPickerSheet
 import com.github.mytv.music.ui.player.QueueSheet
 import com.github.mytv.music.ui.player.rememberScreenReaderOn
 import com.github.mytv.music.ui.player.SleepTimerSheet
@@ -1008,6 +1009,9 @@ fun MyMusicApp(model: MusicViewModel) {
         )
         if (state.qualityPicker.open) {
             if (covered) PlayerTheme { QualityPickerSheet(state, actions) } else QualityPickerSheet(state, actions)
+        }
+        if (state.downloadPicker.open) {
+            if (covered) PlayerTheme { DownloadPickerSheet(state, actions) } else DownloadPickerSheet(state, actions)
         }
         if (state.sourcePickerTrack != null) {
             // 从播放页、海报墙打开时沿用它们的深色配色
