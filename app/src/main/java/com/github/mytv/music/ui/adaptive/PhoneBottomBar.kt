@@ -313,7 +313,7 @@ private fun FloatingNavBar(
                 animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart),
                 label = "dockNavRipplePhase",
             )
-            Canvas(Modifier.fillMaxWidth().height(NavBarHeight).zIndex(1f)) {
+            Canvas(Modifier.fillMaxWidth().height(NavBarHeight).zIndex(1f).offset(y = (-2).dp)) {
                 val pulse = 0.55f + 0.45f * sin(ripplePhase.value * 2f * PI * 2.4f).toFloat()
                 val rippleX = slotWidth.toPx() * (selectedIndex + 0.5f)
                 val rippleTop = 41f.dp.toPx()
@@ -332,7 +332,7 @@ private fun FloatingNavBar(
             }
             // 单一共享动画图标：切换入口时从上次停留位置滑到新位置，图形和光晕一起移动。
             Box(
-                Modifier.offset(x = iconX, y = 0.dp).size(64.dp, 44.dp).zIndex(2f),
+                Modifier.offset(x = iconX, y = (-2).dp).size(64.dp, 44.dp).zIndex(2f),
                 contentAlignment = Alignment.Center,
             ) {
                 NavAnimatedIcon(
@@ -370,7 +370,9 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, selectedTextColor: Co
                 indication = ripple(bounded = false, radius = 34.dp),
                 onClick = { clickPulse++; onClick() },
             )
-            .padding(vertical = 0.dp),
+            .padding(vertical = 0.dp)
+            // 点击热区与常规图标同步上移 2dp；文字用反向偏移保持原位，避免贴近底边。 
+            .offset(y = (-2).dp), 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -395,6 +397,7 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, selectedTextColor: Co
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
             color = labelColor,
+            modifier = Modifier.offset(y = 2.dp),
         )
     }
 }
