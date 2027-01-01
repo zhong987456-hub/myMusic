@@ -228,12 +228,27 @@ private fun FloatingNavBar(
         Box(
             Modifier
                 .matchParentSize()
-                // M3 Level 2 = 3dp
-                .shadow(3.dp, shape)
+                // 轻微立体感：柔和投影 + 高光/暗边描边，深浅主题保持一致。
+                .shadow(
+                    5.dp,
+                    shape,
+                    ambientColor = Color.Black.copy(alpha = 0.18f),
+                    spotColor = Color.Black.copy(alpha = 0.22f),
+                )
                 .clip(shape)
-                // frosted 的模糊层按矩形画，前面的 clip 把它裁成胶囊；关模糊也保留半透明
-                .then(if (blur) Modifier.frosted(container.copy(alpha = 0.1f), shape) else Modifier.background(container.copy(alpha = 0.1f), shape))
-                .then(if (light) Modifier.border(1.dp, outline, shape) else Modifier),
+                // 背景按 60% 透明处理（40% 底色）；磨砂开关不影响透明度。
+                .then(if (blur) Modifier.frosted(container.copy(alpha = 0.4f), shape) else Modifier.background(container.copy(alpha = 0.4f), shape))
+                .border(
+                    1.dp,
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.30f),
+                            outline.copy(alpha = 0.85f),
+                            Color.Black.copy(alpha = 0.18f),
+                        ),
+                    ),
+                    shape,
+                ),
         )
         BoxWithConstraints(
             Modifier.fillMaxWidth().heightIn(min = NavBarHeight).padding(horizontal = PillPadding),
@@ -445,7 +460,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                     Modifier
                         .fillMaxSize()
                         .clip(CircleShape)
-                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.1f), CircleShape) else Modifier.background(container.copy(alpha = 0.1f), CircleShape))
+                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.4f), CircleShape) else Modifier.background(container.copy(alpha = 0.4f), CircleShape))
                         .clickable { registerActivity() }
                         .semantics {
                             contentDescription = "展开迷你播放器，正在播放 \${song.title}，\${song.displayArtist}"
@@ -533,7 +548,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         .fillMaxSize()
                         .offset { IntOffset(drag.offset.roundToInt(), 0) }
                         .clip(shape)
-                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.2f), shape) else Modifier.background(container.copy(alpha = 0.2f), shape))
+                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.4f), shape) else Modifier.background(container.copy(alpha = 0.4f), shape))
                         .miniPlayerProgress(position, state.duration, song.isLive)
                         .combinedClickable(
                             onClickLabel = state.miniPlayerTarget.openLabel,
