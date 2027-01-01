@@ -125,7 +125,7 @@ fun PlaylistsScreen(
 ) {
     // 来源条按设置里的音乐源顺序排（见 MusicUiState.sources）
     val sources = state.sources { it.recommendedPlaylists || it.playlistCategories || it.listeningModes }
-        .filter { sourceOnly == null || it.id == sourceOnly }
+        .filter { (sourceOnly != null || it.id != "yunting") && (sourceOnly == null || it.id == sourceOnly) }
     if (LocalAppWindow.current.isTv) {
         TvPlaylists(state, playlists, sources, actions, onOpenSearch, pageTitle, sourceOnly != null)
     } else {

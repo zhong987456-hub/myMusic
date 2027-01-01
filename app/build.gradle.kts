@@ -194,6 +194,7 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.animation)
     // 固定 alpha25：传递依赖可能把 material3 拉到要求 minSdk 24 的版本
     implementation(libs.androidx.compose.material3) { version { strictly(libs.versions.material3Expressive.get()) } }
     implementation(libs.androidx.compose.window.size)

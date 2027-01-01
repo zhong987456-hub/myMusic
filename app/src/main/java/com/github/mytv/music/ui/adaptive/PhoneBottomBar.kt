@@ -508,7 +508,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                     // 避免其最小触控尺寸扩张后吞掉圆形封面外围的展开点击。
                     Box(
                         Modifier
-                            .size(32.dp)
+                            .size(38.dp)
                             .clickable(
                                 onClickLabel = if (state.playing) "暂停" else "播放",
                                 role = Role.Button,

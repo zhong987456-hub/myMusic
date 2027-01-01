@@ -18,6 +18,8 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
@@ -73,6 +75,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -259,6 +263,9 @@ fun MyMusicApp(model: MusicViewModel) {
     // 返回栈的起点。不能跟着设置实时变：NavHost 一换起点就重建整张图，在设置里选启动页、隐藏入口会被直接踢出设置
     var startRoute by rememberSaveable { mutableStateOf(model.startupRoute) }
     var selectedTab by rememberSaveable { mutableStateOf(startRoute) }
+    // 顶层页签切换方向：右侧入口让当前页面向右退出，左侧入口向左退出。
+    // 只在页签切换期间生效，详情页、设置页等普通导航仍沿用原有淡入淡出。
+    var tabTransitionDirection by remember { mutableStateOf(0) }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
     var timerOpen by rememberSaveable { mutableStateOf(false) }
     // 列表左右滑：收藏 / 下载状态包成 State 交给滑开的那一行自己读，平时列表不跟着下载进度重组
@@ -329,10 +336,18 @@ fun MyMusicApp(model: MusicViewModel) {
     fun navigateTab(tab: String) {
         selectionChrome.current?.state?.exit()
         if (selectedTab == tab) {
+            tabTransitionDirection = 0
             nav.popBackStack(tab, inclusive = false)
             return
         }
         captureContentFocus()
+        val fromIndex = visibleTabs.indexOfFirst { it.route == selectedTab }
+        val toIndex = visibleTabs.indexOfFirst { it.route == tab }
+        tabTransitionDirection = when {
+            fromIndex >= 0 && toIndex > fromIndex -> 1
+            fromIndex >= 0 && toIndex in 0 until fromIndex -> -1
+            else -> 0
+        }
         selectedTab = tab
         nav.switchTab(tab, phone = window.isPhone)
     }
@@ -368,6 +383,8 @@ fun MyMusicApp(model: MusicViewModel) {
     // 转场结束（或者本来就不在转场）：把最后记下的那次导航补上
     LaunchedEffect(visibleEntries.size) {
         if (visibleEntries.size > 1) return@LaunchedEffect
+        // 当前页签转场已结束；清掉方向，避免影响后续详情页 / 设置页导航。
+        tabTransitionDirection = 0
         val pending = pendingNav ?: return@LaunchedEffect
         pendingNav = null
         when (pending) {
@@ -697,8 +714,38 @@ fun MyMusicApp(model: MusicViewModel) {
                                 startDestination = startRoute,
                                 // 手指一滚列表，开着的那一行收起
                                 modifier = Modifier.fillMaxSize().nestedScroll(swipeEnv.coordinator.scrollConnection).hazeSource(hazeState),
-                                enterTransition = { if (reduceMotion) EnterTransition.None else fadeIn(enterSpec) },
-                                exitTransition = { if (reduceMotion) ExitTransition.None else fadeOut(exitSpec) },
+                                enterTransition = {
+                                    when {
+                                        reduceMotion -> EnterTransition.None
+                                        tabTransitionDirection > 0 ->
+                                            slideInHorizontally(
+                                                initialOffsetX = { -it },
+                                                animationSpec = tween(280, easing = FastOutSlowInEasing),
+                                            ) + fadeIn(animationSpec = tween(180))
+                                        tabTransitionDirection < 0 ->
+                                            slideInHorizontally(
+                                                initialOffsetX = { it },
+                                                animationSpec = tween(280, easing = FastOutSlowInEasing),
+                                            ) + fadeIn(animationSpec = tween(180))
+                                        else -> fadeIn(enterSpec)
+                                    }
+                                },
+                                exitTransition = {
+                                    when {
+                                        reduceMotion -> ExitTransition.None
+                                        tabTransitionDirection > 0 ->
+                                            slideOutHorizontally(
+                                                targetOffsetX = { it },
+                                                animationSpec = tween(280, easing = FastOutSlowInEasing),
+                                            ) + fadeOut(animationSpec = tween(160))
+                                        tabTransitionDirection < 0 ->
+                                            slideOutHorizontally(
+                                                targetOffsetX = { -it },
+                                                animationSpec = tween(280, easing = FastOutSlowInEasing),
+                                            ) + fadeOut(animationSpec = tween(160))
+                                        else -> fadeOut(exitSpec)
+                                    }
+                                },
                                 popEnterTransition = { if (reduceMotion) EnterTransition.None else fadeIn(enterSpec) },
                                 popExitTransition = { if (reduceMotion) ExitTransition.None else fadeOut(exitSpec) },
                             ) {
