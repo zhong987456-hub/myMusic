@@ -6294,7 +6294,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         var startIndex = ordered.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
         // 实际起播的那首：点中的这首全源失败时往后顺延，见下面的循环
         var target = track
-        var local = localFileFor(target)
+        // 用户明确点选了平台和音质时，不能被本地缓存抢先截获。
+        var local = if (forcedResolution != null) null else localFileFor(target)
         var playableTrack = target
         var ready: Resolution.Ready? = null
         var startSkipNotice = ""
