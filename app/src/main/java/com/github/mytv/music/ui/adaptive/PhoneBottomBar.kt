@@ -856,7 +856,7 @@ internal fun NavAnimatedIcon(
                             )
                         }
                         drawPath(fin, glow.copy(alpha = 0x22 / 255f), style = Stroke(width = dp(4f), cap = StrokeCap.Round))
-                        drawPath(fin, glow, style = Stroke(width = dp(1.7f), cap = StrokeCap.Round))
+                        drawPath(fin, glow, style = Stroke(width = dp(2.0f), cap = StrokeCap.Round))
                         drawCircle(glow, dp(1f), Offset(cx - fishRadius * 0.30f, cy - fishRadius * 0.04f))
                         drawCircle(glow, dp(1f), Offset(cx + fishRadius * 0.30f, cy - fishRadius * 0.04f))
                         val detail = Stroke(width = dp(1.05f), cap = StrokeCap.Round)
@@ -882,8 +882,11 @@ internal fun NavAnimatedIcon(
                         }
                         
                             drawPath(leftEar, glow)
+                        drawPath(leftEar, Color.White.copy(alpha = 0.24f), style = Stroke(width = 0.75.dp.toPx(), cap = StrokeCap.Round))
                             drawPath(rightEar, glow)
+                        drawPath(rightEar, Color.White.copy(alpha = 0.24f), style = Stroke(width = 0.75.dp.toPx(), cap = StrokeCap.Round))
                             drawCircle(glow, catRadius, Offset(cx, cy))
+                        drawCircle(Color.White.copy(alpha = 0.18f), catRadius, Offset(cx, cy), style = Stroke(width = 0.75.dp.toPx()))
                             val eyeColor = Color(0xFF171A12)
                             val eyeRadius = 0.95.dp.toPx()
                             drawCircle(eyeColor, eyeRadius, Offset(cx - catRadius * 0.34f, cy - catRadius * 0.08f))
@@ -908,7 +911,7 @@ internal fun NavAnimatedIcon(
                             radius = dp(13f),
                         )
                         drawCircle(outer, radius = dp(13f), center = Offset(cx, cy))
-                        val wingColor = Color(0x70FFFFFF)
+                        val wingColor = Color(0x98FFFFFF)
                         // 原版 drawFirefly：两片翅膀分别绕 (0,-3dp) 反向摆动，
                         // 摆角为 30 + 26 * p5；整只萤火虫再按 faceDir 水平镜像。
                         val wingAngle = 30f + 26f * dockDynamic
@@ -965,7 +968,7 @@ internal fun NavAnimatedIcon(
                             close()
                         }
                         drawPath(jelly, glow.copy(alpha = 0xE1 / 255f))
-                        drawPath(jelly, Color.White.copy(alpha = 0x08 / 255f), style = Stroke(width = dp(0.9f)))
+                        drawPath(jelly, Color.White.copy(alpha = 0x30 / 255f), style = Stroke(width = dp(1.15f)))
                         drawOval(
                             Color.White.copy(alpha = 0x55 / 255f),
                             Offset(cx - width * 0.30f, cy - height * 0.36f),
@@ -985,7 +988,7 @@ internal fun NavAnimatedIcon(
                             drawPath(
                                 tentacle,
                                 glow.copy(alpha = 0xBE / 255f),
-                                style = Stroke(width = dp(1.65f), cap = StrokeCap.Round),
+                                style = Stroke(width = dp(1.85f), cap = StrokeCap.Round),
                             )
                         }
                         val darkEye = Color(0xFF0A0E14)
@@ -1015,6 +1018,7 @@ internal fun NavAnimatedIcon(
                                 close()
                             }
                             drawPath(upperWing, Color(0xFFF3F6EE))
+                            drawPath(upperWing, Color.White.copy(alpha = 0.72f), style = Stroke(width = dp(0.75f), cap = StrokeCap.Round))
                             val lowerWing = Path().apply {
                                 moveTo(cx + dp(13f), cy)
                                 lineTo(cx - dp(4f), cy)
@@ -1022,6 +1026,7 @@ internal fun NavAnimatedIcon(
                                 close()
                             }
                             drawPath(lowerWing, Color(0xFFD3DBCF))
+                            drawPath(lowerWing, Color.White.copy(alpha = 0.55f), style = Stroke(width = dp(0.75f), cap = StrokeCap.Round))
                             val centerWing = Path().apply {
                                 moveTo(cx + dp(13f), cy)
                                 lineTo(cx - dp(4f), cy)
@@ -1033,7 +1038,7 @@ internal fun NavAnimatedIcon(
                                 Color(0x4D000000),
                                 Offset(cx + dp(13f), cy),
                                 Offset(cx - dp(4f), cy),
-                                strokeWidth = dp(0.8f),
+                                strokeWidth = dp(1.05f),
                             )
                         
                     }
@@ -1054,7 +1059,7 @@ internal fun NavAnimatedIcon(
                             Offset(cx - direction * dp(11.5f), cy - dp(2.2f)),
                         )
                         drawCircle(glow, dp(5.6f), Offset(cx, cy))
-                        drawCircle(Color.White, dp(2.1f), Offset(cx, cy))
+                        drawCircle(Color.White, dp(2.35f), Offset(cx, cy))
                         drawCircle(
                             glow.copy(alpha = 0x78 / 255f),
                             dp(1.1f),
@@ -1074,7 +1079,7 @@ internal fun NavAnimatedIcon(
                                 )
                             }
                             
-                            val noteStroke = Stroke(width = dp(1.7f), cap = StrokeCap.Round)
+                            val noteStroke = Stroke(width = dp(2.0f), cap = StrokeCap.Round)
                             drawLine(
                                 glow,
                                 Offset(cx - dp(1.1f), cy + dp(3.6f)),
