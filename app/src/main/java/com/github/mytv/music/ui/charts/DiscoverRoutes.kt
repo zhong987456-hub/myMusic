@@ -1,9 +1,7 @@
 package com.github.mytv.music.ui.charts
 
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -60,17 +58,8 @@ fun NavGraphBuilder.discoverRoutes(app: AppNav) {
             val state by app.model.state.collectAsState()
             val playlists by app.model.playlistsState.collectAsState()
             val categoryEnd by app.model.categoryEnd.collectAsState()
-            // 云听页复用歌单浏览/播放流程；离开时恢复用户原先选择的歌单来源。
-            val previousSource = remember {
-                if (playlists.allSources || playlists.providerId.isBlank()) ALL_PLAYLIST_SOURCES
-                else playlists.providerId
-            }
-            LaunchedEffect(Unit) { app.actions.selectPlaylistSource("yunting") }
-            DisposableEffect(Unit) {
-                onDispose {
-                    if (previousSource != "yunting") app.actions.selectPlaylistSource(previousSource)
-                }
-            }
+            // 云听复用歌单浏览 UI，但状态由 ViewModel 保存/恢复；不在退出动画结束后才恢复。
+            LaunchedEffect(Unit) { app.model.enterYunting() }
             PlaylistsScreen(
                 state = state,
                 playlists = playlists,
