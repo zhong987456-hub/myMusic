@@ -383,7 +383,8 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, selectedTextColor: Co
                     tab.icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
+                    // 普通图标下移，使顶部与动画图标停稳时的顶部对齐；仅移动图标本身。
+                    modifier = Modifier.size(22.dp).offset(y = 11.dp),
                 )
             }
         }
