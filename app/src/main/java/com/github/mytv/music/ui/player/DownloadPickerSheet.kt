@@ -16,11 +16,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import com.github.mytv.music.aggregate.DownloadSourceOptions
 import com.github.mytv.music.aggregate.ResolvedStreamOption
 import com.github.mytv.music.aggregate.TrackSource
+import com.github.mytv.music.data.DOWNLOAD_DONE
+import com.github.mytv.music.data.DownloadRecord
+import com.github.mytv.music.ui.song
 import com.github.mytv.music.ui.MusicActions
 import com.github.mytv.music.ui.MusicUiState
 import com.github.mytv.music.ui.components.AdaptiveSheet
@@ -42,6 +48,7 @@ fun DownloadPickerSheet(state: MusicUiState, actions: MusicActions) {
     val picker = state.downloadPicker
     if (!picker.open) return
     val track = picker.track ?: return
+    val downloads by actions.downloads.collectAsState()
     AdaptiveSheet(
         onDismiss = actions::closeDownloadPicker,
         title = "音源与音质",
@@ -66,6 +73,7 @@ fun DownloadPickerSheet(state: MusicUiState, actions: MusicActions) {
                     track = track,
                     playingId = picker.playingId,
                     downloadingId = picker.downloadingId,
+                    downloads = downloads,
                     actions = actions,
                 )
             }
@@ -83,6 +91,7 @@ private fun DownloadProviderGroup(
     track: com.github.mytv.music.aggregate.CanonicalTrack,
     playingId: String,
     downloadingId: String,
+    downloads: List<DownloadRecord>,
     actions: MusicActions,
 ) {
     val source = group.source
@@ -112,6 +121,16 @@ private fun DownloadProviderGroup(
                 option = option,
                 playing = playingId == option.id,
                 downloading = downloadingId == option.id,
+                downloaded = downloads.any { record ->
+                    record.key == option.song.key &&
+                        record.state == DOWNLOAD_DONE &&
+                        record.path.isNotBlank() &&
+                        runCatching {
+                            val saved = record.song()
+                            saved.bitrate == option.stream.bitrate &&
+                                saved.ext.equals(option.stream.ext, ignoreCase = true)
+                        }.getOrDefault(false)
+                },
                 onPlay = { actions.playResolvedQuality(track, option, source) },
                 onDownload = { actions.downloadResolvedQuality(track, option, source) },
             )
@@ -124,6 +143,7 @@ private fun DownloadQualityRow(
     option: ResolvedStreamOption,
     playing: Boolean,
     downloading: Boolean,
+    downloaded: Boolean,
     onPlay: () -> Unit,
     onDownload: () -> Unit,
 ) {
@@ -146,6 +166,7 @@ private fun DownloadQualityRow(
                 when {
                     playing -> "正在切换并播放…"
                     downloading -> "正在下载…"
+                    downloaded -> "已下载 · ${option.actual.displayLabel}"
                     option.stream.bitrate > 0 -> "${option.actual.displayLabel} · ${option.stream.bitrate} kbps · 点按播放"
                     else -> "${option.actual.displayLabel} · 点按播放"
                 },
@@ -154,10 +175,18 @@ private fun DownloadQualityRow(
             )
         }
         Spacer(Modifier.width(6.dp))
-        TextButton(onClick = onDownload, enabled = !downloading && !playing) {
-            Icon(Icons.Filled.Download, contentDescription = "下载", modifier = Modifier.size(18.dp))
+        TextButton(onClick = onDownload, enabled = !downloading && !playing && !downloaded) {
+            if (downloaded) {
+                Icon(Icons.Filled.Check, contentDescription = "已下载", modifier = Modifier.size(18.dp))
+            } else {
+                Icon(Icons.Filled.Download, contentDescription = "下载", modifier = Modifier.size(18.dp))
+            }
             Spacer(Modifier.width(4.dp))
-            Text(if (downloading) "下载中" else "下载")
+            Text(when {
+                downloaded -> "已下载"
+                downloading -> "下载中"
+                else -> "下载"
+            })
         }
     }
 }

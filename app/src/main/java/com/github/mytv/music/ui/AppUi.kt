@@ -266,6 +266,8 @@ class MusicActions(private val model: MusicViewModel) {
     fun orderSong(song: Song, next: Boolean): String = model.orderSong(song, next)
     /** 播放进度（每 100ms），只在需要画进度的叶子里读，见 MusicViewModel.position。 */
     val position: kotlinx.coroutines.flow.StateFlow<Long> get() = model.position
+    /** 下载记录持续订阅，供音质下载面板实时显示已完成状态。 */
+    val downloads: kotlinx.coroutines.flow.StateFlow<List<DownloadRecord>> get() = model.downloads
     fun clearQueue() = model.clearQueue()
     fun favorite(song: Song) = model.toggleFavorite(song)
     internal fun addFavorite(song: Song) = model.addFavorite(song)
