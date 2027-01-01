@@ -1619,6 +1619,11 @@ class SodaProvider : BaseNativeProvider(SODA_INFO) {
         listOf("X-Medusa", "x-medusa", "X_Medusa").forEach { alias ->
             jsonString(root, alias).takeIf { it.isNotEmpty() }?.let { headers["x-medusa"] = it }
         }
+        // 汽水 3.9.0 起部分客户端/签名器改用单独的 X-Neptune 签名头，
+        // 不能再强制要求旧版 X-Helios + X-Medusa 成对出现。
+        listOf("X-Neptune", "x-neptune", "X_Neptune").forEach { alias ->
+            jsonString(root, alias).takeIf { it.isNotEmpty() }?.let { headers["x-neptune"] = it }
+        }
         val msToken = jsonString(root, "ms_token")
         val aBogus = jsonString(root, "a_bogus")
         if (headers.isEmpty() && msToken.isEmpty() && aBogus.isEmpty()) {
