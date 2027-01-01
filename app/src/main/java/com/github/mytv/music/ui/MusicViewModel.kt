@@ -68,6 +68,7 @@ import com.github.mytv.music.aggregate.SourceResolver
 import com.github.mytv.music.aggregate.TrackMatcher
 import com.github.mytv.music.aggregate.CurrentQualityResolver
 import com.github.mytv.music.aggregate.QualityPickerState
+import com.github.mytv.music.aggregate.DownloadPickerState
 import com.github.mytv.music.aggregate.ResolvedStreamOption
 import com.github.mytv.music.aggregate.TrackSource
 import com.github.mytv.music.aggregate.availabilityOf
@@ -514,6 +515,8 @@ data class MusicUiState(
     val sourcePickerInfo: String = "",
     /** 当前歌曲的临时音质；不进入设置、数据库或同步。 */
     val qualityPicker: QualityPickerState = QualityPickerState(),
+    /** 跨平台下载音质面板；与播放音质面板完全独立。 */
+    val downloadPicker: DownloadPickerState = DownloadPickerState(),
     val mergeTrack: CanonicalTrack? = null,
     val playbackNotice: String = "",
     val deepLink: String = "",
@@ -5545,6 +5548,74 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private val autoSaveAttempted = mutableSetOf<String>()
 
     fun download(song: Song) = viewModelScope.launch { startDownload(song, automatic = false) }
+    /** 打开跨平台下载面板：只检索当前曲目匹配到的已启用音源，不触碰当前播放源。 */
+    fun openDownloadPicker() {
+        val track = base.value.currentTrack ?: return
+        val policy = resolver.buildPolicy(track)
+        val sources = resolver.orderCandidates(track, null, emptySet(), policy)
+            .filter { it.providerId != LOCAL_SOURCE && !it.song.isLive }
+            .distinctBy { it.resolutionKey.ifBlank { "${it.providerId}:${it.song.key}" } }
+        val generation = base.value.downloadPicker.generation + 1
+        base.update {
+            it.copy(
+                qualityPicker = it.qualityPicker.copy(open = false),
+                sourcePickerTrack = null,
+                sourcePickerQueue = emptyList(),
+                downloadPicker = DownloadPickerState(
+                    open = true,
+                    track = track,
+                    groups = sources.map { source -> com.github.mytv.music.aggregate.DownloadSourceOptions(source, loading = true) },
+                    loading = true,
+                    generation = generation,
+                ),
+            )
+        }
+        viewModelScope.launch {
+            val groups = kotlinx.coroutines.coroutineScope {
+                val semaphore = kotlinx.coroutines.sync.Semaphore(3)
+                sources.map { source ->
+                    kotlinx.coroutines.async(Dispatchers.IO) {
+                        semaphore.withPermit { qualityResolver.resolveDownloadOptions(track, source) }
+                    }
+                }.awaitAll()
+            }
+            val current = base.value.downloadPicker
+            if (!current.open || current.generation != generation) return@launch
+            base.update {
+                it.copy(downloadPicker = it.downloadPicker.copy(
+                    groups = groups,
+                    loading = false,
+                    error = if (groups.none { group -> group.options.isNotEmpty() }) "没有检索到可用的完整音质下载地址" else "",
+                ))
+            }
+        }
+    }
+
+    fun closeDownloadPicker() {
+        base.update { it.copy(downloadPicker = it.downloadPicker.copy(open = false, loading = false, playingId = "", downloadingId = "")) }
+    }
+
+    /** 不要求当前播放器正在播放该平台；只下载用户点中的平台和音质。 */
+    fun downloadResolvedQuality(track: CanonicalTrack, option: ResolvedStreamOption, source: TrackSource) =
+        viewModelScope.launch(Dispatchers.IO) {
+            if (option.stream.preview || option.stream.url.isBlank()) {
+                withContext(Dispatchers.Main) { message("试听或无有效地址的音质不能下载", error = true) }
+                return@launch
+            }
+            base.update { it.copy(downloadPicker = it.downloadPicker.copy(downloadingId = option.id)) }
+            try {
+                val prepared = if (System.currentTimeMillis() - option.resolvedAt < QUALITY_URL_TTL_MS) option
+                    else qualityResolver.prepare(track, source, option)
+                startDownload(songForQuality(prepared), automatic = false, preparedOption = prepared, preparedSource = source)
+            } finally {
+                base.update { state ->
+                    if (state.downloadPicker.downloadingId == option.id) state.copy(
+                        downloadPicker = state.downloadPicker.copy(downloadingId = ""),
+                    ) else state
+                }
+            }
+        }
+
     fun downloadQuality(option: ResolvedStreamOption, source: TrackSource) = viewModelScope.launch {
         val picker = base.value.qualityPicker
         val track = picker.track
