@@ -132,6 +132,7 @@ internal fun PhonePlayer(
     onOpenTimer: () -> Unit,
     onFavoriteBurst: () -> Unit,
     onOpenSource: () -> Unit,
+    onOpenDownload: () -> Unit,
     onSkip: (Int) -> Unit,
     pulse: BackdropPulse,
     coverShape: CoverShapeChoice,
@@ -624,6 +625,7 @@ private fun PhoneControls(
                     ToolbarSleepButton(sleep, onOpenTimer)
                     com.github.mytv.music.ui.karaoke.ToolbarVocalButton()
                     ToolbarSourceButton(onOpenSource)
+                    ToolbarDownloadButton(onOpenDownload)
                 }
             }
         }
