@@ -36,6 +36,14 @@ data class ResolvedStreamOption(
 )
 
 /** 只在 ViewModel 内存里保存。open 只控制面板，不影响后台正在完成的切档。 */
+/** 一个平台在下载面板中已实际解析成功的音质档位；失败档位不会进入 options。 */
+data class DownloadSourceOptions(
+    val source: TrackSource,
+    val options: List<ResolvedStreamOption> = emptyList(),
+    val loading: Boolean = false,
+    val error: String = "",
+)
+
 data class QualityPickerState(
     val open: Boolean = false,
     val queueId: Int = 0,
@@ -151,6 +159,29 @@ class CurrentQualityResolver(
             }
         }
         return mergeOptions(default, candidates, found)
+    }
+
+    /**
+     * 下载面板专用解析：不依赖当前播放器，也不把仅有平台标称、但没有真实 URL 的音质显示为可用。
+     * 试听流一律排除；每个平台独立调用，单个平台失败不会影响其他平台。
+     */
+    suspend fun resolveDownloadOptions(track: CanonicalTrack, source: TrackSource): DownloadSourceOptions {
+        return try {
+            val default = defaultOption(
+                source = source,
+                currentSong = source.song,
+                requested = AudioQuality.Auto,
+                preview = source.isPreview,
+            )
+            val options = resolve(track, source, default, allowPreview = false)
+                .filter { it.stream.url.isNotBlank() && !it.stream.preview }
+                .distinctBy { it.requested.id to it.stream.url }
+            DownloadSourceOptions(source = source, options = options)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            DownloadSourceOptions(source = source, error = error.message?.takeIf { it.isNotBlank() } ?: "音质解析失败")
+        }
     }
 
     /** 点中后才做解密、清单落盘等完整准备；旧流在此期间继续播放。 */
