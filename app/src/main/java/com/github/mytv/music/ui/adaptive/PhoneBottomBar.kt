@@ -73,6 +73,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -312,7 +313,7 @@ private fun FloatingNavBar(
                 animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart),
                 label = "dockNavRipplePhase",
             )
-            Canvas(Modifier.fillMaxWidth().height(NavBarHeight).zIndex(1f)) {
+            Canvas(Modifier.fillMaxWidth().height(NavBarHeight).zIndex(1f).offset(y = (-2).dp)) {
                 val pulse = 0.55f + 0.45f * sin(ripplePhase.value * 2f * PI * 2.4f).toFloat()
                 val rippleX = slotWidth.toPx() * (selectedIndex + 0.5f)
                 val rippleTop = 41f.dp.toPx()
@@ -331,7 +332,7 @@ private fun FloatingNavBar(
             }
             // 单一共享动画图标：切换入口时从上次停留位置滑到新位置，图形和光晕一起移动。
             Box(
-                Modifier.offset(x = iconX, y = 0.dp).size(64.dp, 44.dp).zIndex(2f),
+                Modifier.offset(x = iconX, y = (-2).dp).size(64.dp, 44.dp).zIndex(2f),
                 contentAlignment = Alignment.Center,
             ) {
                 NavAnimatedIcon(
@@ -369,7 +370,9 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, selectedTextColor: Co
                 indication = ripple(bounded = false, radius = 34.dp),
                 onClick = { clickPulse++; onClick() },
             )
-            .padding(vertical = 0.dp),
+            .padding(vertical = 0.dp)
+            // 点击热区与常规图标同步上移 2dp；文字用反向偏移保持原位，避免贴近底边。 
+            .offset(y = (-2).dp), 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -380,12 +383,13 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, selectedTextColor: Co
                     tab.icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
+                    // 普通图标下移，使顶部与动画图标停稳时的顶部对齐；仅移动图标本身。
+                    modifier = Modifier.size(22.dp).offset(y = 11.dp),
                 )
             }
         }
-        // 椭圆投影位于 41–49dp；文字下移 8dp，避免投影与文字贴合。
-        Spacer(Modifier.height(8.dp))
+        // 椭圆投影位于 41–49dp；文字布局顶部从 54dp 开始，与投影底部保持 5dp 间距。
+        Spacer(Modifier.height(12.dp))
         // 闪猫原版导航文字始终保留；动画只替代选中位置的普通图标。
         Text(
             tab.label,
@@ -794,13 +798,14 @@ internal fun NavAnimatedIcon(
 
                 // 日间白底增强可见度：先铺一层极淡的中性暗色柔边作对比底，
                 // 再叠加更明亮的主题色光晕；夜间仍只保留彩色光晕，避免过亮。
-                val haloRadius = 35.dp.toPx()
+                // 七种导航动画统一收敛外围光晕：主体线条保持清晰，减少雾化扩散。
+                val haloRadius = 27.dp.toPx()
                 if (!night) {
                     drawCircle(
                         brush = androidx.compose.ui.graphics.Brush.radialGradient(
                             colorStops = arrayOf(
-                                0f to Color(0xFF263238).copy(alpha = 0.16f),
-                                0.58f to Color(0xFF263238).copy(alpha = 0.07f),
+                                0f to Color(0xFF263238).copy(alpha = 0.08f),
+                                0.58f to Color(0xFF263238).copy(alpha = 0.03f),
                                 1f to Color.Transparent,
                             ),
                             center = Offset(cx, cy),
@@ -813,8 +818,8 @@ internal fun NavAnimatedIcon(
                 drawCircle(
                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                         colorStops = arrayOf(
-                            0f to glow.copy(alpha = 0xC8 / 255f),
-                            0.55f to glow.copy(alpha = 0x60 / 255f),
+                            0f to glow.copy(alpha = 0x88 / 255f),
+                            0.55f to glow.copy(alpha = 0x30 / 255f),
                             1f to Color.Transparent,
                         ),
                         center = Offset(cx, cy),
@@ -827,6 +832,9 @@ internal fun NavAnimatedIcon(
                 val stroke = Stroke(width = 2.0f * unit, cap = StrokeCap.Round)
                 when (style) {
                     NavAnimStyle.StringLight -> {
+                        // 闪猫参考包的线条猫头部朝上；归弦旧绘制路径上下反向，这里只翻转图形本体，
+                        // 不翻转跳跃轨迹与外围光晕，确保猫头朝上、底部朝下。
+                        scale(scaleX = 1f, scaleY = -1f, pivot = Offset(cx, cy)) {
                         // 闪猫原版 DockNavView.drawFish：尖耳轮廓、弧形脸线、侧鳍与眼睛。
                         val dp = { value: Float -> value.dp.toPx() }
                         val fishRadius = dp(9.5f)
@@ -879,6 +887,7 @@ internal fun NavAnimatedIcon(
                         drawLine(glow, Offset(cx - fishRadius * 0.94f, cy + fishRadius * 0.32f), Offset(cx - fishRadius * 0.44f, cy + fishRadius * 0.30f), strokeWidth = detail.width)
                         drawLine(glow, Offset(cx + fishRadius * 0.42f, cy + fishRadius * 0.17f), Offset(cx + fishRadius * 0.92f, cy + fishRadius * 0.30f), strokeWidth = detail.width)
                         drawLine(glow, Offset(cx + fishRadius * 0.44f, cy + fishRadius * 0.30f), Offset(cx + fishRadius * 0.94f, cy + fishRadius * 0.32f), strokeWidth = detail.width)
+                                            }
                     }
                     NavAnimStyle.Cat -> {
                         // 闪猫原版 DockNavView.drawCatNav：双三角耳、圆脸、深色双眼和四根胡须。
