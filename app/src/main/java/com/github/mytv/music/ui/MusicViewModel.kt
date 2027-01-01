@@ -5595,6 +5595,40 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         base.update { it.copy(downloadPicker = it.downloadPicker.copy(open = false, loading = false, playingId = "", downloadingId = "")) }
     }
 
+    /** 以面板中选定的平台和已解析档位直接起播，不先走自动选源或全局音质偏好。 */
+    fun playResolvedQuality(track: CanonicalTrack, option: ResolvedStreamOption, source: TrackSource) {
+        val generation = beginPlaybackStart()
+        viewModelScope.launch {
+            try {
+                val prepared = withContext(Dispatchers.IO) { qualityResolver.prepare(track, source, option) }
+                val queue = base.value.canonicalQueue.ifEmpty { listOf(track) }
+                val readySource = source.copy(
+                    song = songForQuality(prepared),
+                    isPreview = prepared.stream.preview,
+                    actualQuality = prepared.actual.id,
+                )
+                startTrack(
+                    track = track,
+                    queue = queue,
+                    pinnedProvider = source.providerId,
+                    openPlayer = true,
+                    generation = generation,
+                    forcedResolution = Resolution.Ready(
+                        source = readySource,
+                        url = prepared.stream.url,
+                        isPreview = prepared.stream.preview,
+                        resolvedAt = prepared.resolvedAt,
+                    ),
+                )
+                base.update { it.copy(downloadPicker = it.downloadPicker.copy(open = false, playingId = "")) }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Throwable) {
+                base.update { it.copy(downloadPicker = it.downloadPicker.copy(playingId = "", error = error.message ?: "所选音质暂时无法播放")) }
+            }
+        }
+    }
+
     /** 不要求当前播放器正在播放该平台；只下载用户点中的平台和音质。 */
     fun downloadResolvedQuality(track: CanonicalTrack, option: ResolvedStreamOption, source: TrackSource) =
         viewModelScope.launch(Dispatchers.IO) {
@@ -6225,6 +6259,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         generation: Long,
         aggregate: AggregateActiveFeed? = null,
         listening: ActiveFeed? = null,
+        forcedResolution: Resolution.Ready? = null,
     ): Boolean {
         val player = awaitController()
         restoreJob?.await()
@@ -6254,12 +6289,17 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         var firstFailure: Pair<String, String>? = null
         while (local == null) {
             // 用户点名的平台只对点中的这首有效，顺延到后面的歌按正常换源规则走
-            val result = resolvePlayable(target, pinnedProvider.takeIf { target.id == track.id })
-            // 不让解析较慢的旧点播覆盖后来选中的队列，或清空后重新起播。
-            currentCoroutineContext().ensureActive()
-            if (!canStart() || !player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) return false
-            playableTrack = result.track
-            ready = result.resolution as? Resolution.Ready
+            if (target.id == track.id && forcedResolution != null) {
+                playableTrack = target
+                ready = forcedResolution
+            } else {
+                val result = resolvePlayable(target, pinnedProvider.takeIf { target.id == track.id })
+                // 不让解析较慢的旧点播覆盖后来选中的队列，或清空后重新起播。
+                currentCoroutineContext().ensureActive()
+                if (!canStart() || !player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) return false
+                playableTrack = result.track
+                ready = result.resolution as? Resolution.Ready
+            }
             if (ready != null) break
             val reason = noSourceMessage(playableTrack, result.resolution)
             val (firstReason, firstLink) = firstFailure
