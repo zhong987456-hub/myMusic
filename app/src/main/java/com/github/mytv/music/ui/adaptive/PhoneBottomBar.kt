@@ -880,8 +880,6 @@ internal fun NavAnimatedIcon(
                         }
                         drawPath(fin, glow.copy(alpha = 0x22 / 255f), style = Stroke(width = dp(4f), cap = StrokeCap.Round))
                         drawPath(fin, glow, style = Stroke(width = dp(2.0f), cap = StrokeCap.Round))
-                        drawCircle(glow, dp(1f), Offset(cx - fishRadius * 0.30f, cy - fishRadius * 0.04f))
-                        drawCircle(glow, dp(1f), Offset(cx + fishRadius * 0.30f, cy - fishRadius * 0.04f))
                         val detail = Stroke(width = dp(1.05f), cap = StrokeCap.Round)
                         drawLine(glow, Offset(cx - fishRadius * 0.92f, cy + fishRadius * 0.30f), Offset(cx - fishRadius * 0.42f, cy + fishRadius * 0.17f), strokeWidth = detail.width)
                         drawLine(glow, Offset(cx - fishRadius * 0.94f, cy + fishRadius * 0.32f), Offset(cx - fishRadius * 0.44f, cy + fishRadius * 0.30f), strokeWidth = detail.width)
@@ -895,17 +893,19 @@ internal fun NavAnimatedIcon(
                         drawLine(glow, Offset(cx + fishRadius * 0.72f, cy - fishRadius * 0.14f), Offset(cx + fishRadius * 1.55f, cy - fishRadius * 0.30f), strokeWidth = whiskerWidth)
                         drawLine(glow, Offset(cx + fishRadius * 0.72f, cy + fishRadius * 0.02f), Offset(cx + fishRadius * 1.62f, cy + fishRadius * 0.02f), strokeWidth = whiskerWidth)
                         drawLine(glow, Offset(cx + fishRadius * 0.72f, cy + fishRadius * 0.18f), Offset(cx + fishRadius * 1.52f, cy + fishRadius * 0.34f), strokeWidth = whiskerWidth)
+                        // 注意：整个线条猫在外层做了 scaleY=-1，因此面部细节的 Y 坐标要反向写，
+                        // 翻转后鼻子位于双眼下方、嘴部继续位于鼻子下方。
                         val nose = Path().apply {
-                            moveTo(cx, cy + fishRadius * 0.10f)
-                            lineTo(cx - fishRadius * 0.16f, cy - fishRadius * 0.02f)
-                            lineTo(cx + fishRadius * 0.16f, cy - fishRadius * 0.02f)
+                            moveTo(cx, cy - fishRadius * 0.10f)
+                            lineTo(cx - fishRadius * 0.16f, cy + fishRadius * 0.02f)
+                            lineTo(cx + fishRadius * 0.16f, cy + fishRadius * 0.02f)
                             close()
                         }
                         drawPath(nose, Color(0xFFFFB5C2))
                         val mouthColor = Color(0xFF171A12)
-                        drawLine(mouthColor, Offset(cx, cy + fishRadius * 0.10f), Offset(cx, cy + fishRadius * 0.30f), strokeWidth = dp(0.75f))
-                        drawLine(mouthColor, Offset(cx, cy + fishRadius * 0.30f), Offset(cx - fishRadius * 0.22f, cy + fishRadius * 0.38f), strokeWidth = dp(0.75f))
-                        drawLine(mouthColor, Offset(cx, cy + fishRadius * 0.30f), Offset(cx + fishRadius * 0.22f, cy + fishRadius * 0.38f), strokeWidth = dp(0.75f))
+                        drawLine(mouthColor, Offset(cx, cy - fishRadius * 0.10f), Offset(cx, cy - fishRadius * 0.30f), strokeWidth = dp(0.75f))
+                        drawLine(mouthColor, Offset(cx, cy - fishRadius * 0.30f), Offset(cx - fishRadius * 0.22f, cy - fishRadius * 0.38f), strokeWidth = dp(0.75f))
+                        drawLine(mouthColor, Offset(cx, cy - fishRadius * 0.30f), Offset(cx + fishRadius * 0.22f, cy - fishRadius * 0.38f), strokeWidth = dp(0.75f))
                                             }
                     }
                     NavAnimStyle.Cat -> {
