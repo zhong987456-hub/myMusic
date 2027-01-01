@@ -121,7 +121,7 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private val NavBarHeight = 76.dp
+private val NavBarHeight = 72.dp
 private val MiniHeight = 60.dp
 private val MiniGap = 8.dp
 /** 悬浮胶囊（与迷你播放器）离屏幕左右边和底边（手势条上沿）的距离。 */
