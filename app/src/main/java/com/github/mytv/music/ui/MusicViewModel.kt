@@ -5740,18 +5740,18 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 group.options.filter { !it.stream.preview && it.stream.url.isNotBlank() }
                     .map { option -> Triple(group.source, option, option.actual) }
             }
-            val preferred = available.firstOrNull { (_, option, actual) ->
+            val preferredCandidates = available.filter { (_, option, actual) ->
                 option.requested == preferredQuality || actual == preferredQuality
             }
-            val candidates = if (preferred != null) {
-                listOf(preferred)
-            } else {
-                available.sortedWith(
+            val fallbackCandidates = available
+                .filterNot { candidate -> preferredCandidates.any { it.first.providerId == candidate.first.providerId && it.second.id == candidate.second.id } }
+                .sortedWith(
                     compareByDescending<Triple<TrackSource, ResolvedStreamOption, AudioQuality>> {
                         qualityRank[it.third] ?: -2
                     }.thenBy { if (it.first.providerId == originalProvider) 0 else 1 }
                 )
-            }
+            // 先把所有平台的指定音质都尝试完；只有这些档位均无法准备时，才进入高到低回退。
+            val candidates = preferredCandidates + fallbackCandidates
             var downloaded = false
             for ((source, option, _) in candidates) {
                 try {
