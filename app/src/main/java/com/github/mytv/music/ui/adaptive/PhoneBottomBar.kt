@@ -385,8 +385,8 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, selectedTextColor: Co
                 )
             }
         }
-        // 椭圆投影位于 41–49dp；文字下移 8dp，避免投影与文字贴合。
-        Spacer(Modifier.height(8.dp))
+        // 椭圆投影位于 41–49dp；文字布局顶部从 54dp 开始，与投影底部保持 5dp 间距。
+        Spacer(Modifier.height(10.dp))
         // 闪猫原版导航文字始终保留；动画只替代选中位置的普通图标。
         Text(
             tab.label,
