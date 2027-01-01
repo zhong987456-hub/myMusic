@@ -5598,6 +5598,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     /** 以面板中选定的平台和已解析档位直接起播，不先走自动选源或全局音质偏好。 */
     fun playResolvedQuality(track: CanonicalTrack, option: ResolvedStreamOption, source: TrackSource) {
         val generation = beginPlaybackStart()
+        base.update { it.copy(downloadPicker = it.downloadPicker.copy(playingId = option.id, error = "")) }
         viewModelScope.launch {
             try {
                 val prepared = withContext(Dispatchers.IO) { qualityResolver.prepare(track, source, option) }
@@ -5607,7 +5608,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     isPreview = prepared.stream.preview,
                     actualQuality = prepared.actual.id,
                 )
-                startTrack(
+                val started = startTrack(
                     track = track,
                     queue = queue,
                     pinnedProvider = source.providerId,
@@ -5620,7 +5621,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                         resolvedAt = prepared.resolvedAt,
                     ),
                 )
-                base.update { it.copy(downloadPicker = it.downloadPicker.copy(open = false, playingId = "")) }
+                base.update { it.copy(downloadPicker = it.downloadPicker.copy(open = !started, playingId = "", error = if (started) "" else "所选音质未能开始播放")) }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
@@ -6289,6 +6290,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         var firstFailure: Pair<String, String>? = null
         while (local == null) {
             // 用户点名的平台只对点中的这首有效，顺延到后面的歌按正常换源规则走
+            var failedResolution: AutoResolution? = null
             if (target.id == track.id && forcedResolution != null) {
                 playableTrack = target
                 ready = forcedResolution
@@ -6299,11 +6301,13 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 if (!canStart() || !player.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS)) return false
                 playableTrack = result.track
                 ready = result.resolution as? Resolution.Ready
+                failedResolution = result
             }
             if (ready != null) break
-            val reason = noSourceMessage(playableTrack, result.resolution)
+            val failure = failedResolution ?: return false
+            val reason = noSourceMessage(playableTrack, failure.resolution)
             val (firstReason, firstLink) = firstFailure
-                ?: (reason to (result.resolution as? Resolution.None)?.deepLink.orEmpty()).also { firstFailure = it }
+                ?: (reason to (failure.resolution as? Resolution.None)?.deepLink.orEmpty()).also { firstFailure = it }
             skipped++
             // 「播放全部」碰上第一首全源失败：和放到一半遇到放不了的歌一样，提示原因并从下一首起播，
             // 不能整份队列都不装、停在提示条上不动（#138）。只有这一首、或者连着
