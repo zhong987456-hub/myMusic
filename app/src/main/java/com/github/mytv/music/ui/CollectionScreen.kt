@@ -5,6 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,9 @@ import androidx.compose.material.icons.filled.Tune
 import com.github.mytv.music.ui.components.Button
 import com.github.mytv.music.ui.components.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import com.github.mytv.music.ui.components.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import com.github.mytv.music.ui.components.IconToggleButton
@@ -139,6 +143,7 @@ import androidx.compose.foundation.lazy.items
 import com.github.mytv.music.ui.components.TextButton
 import androidx.compose.ui.text.style.TextAlign
 import com.github.mytv.music.data.Playlist
+import com.github.mytv.music.data.native.AudioQuality
 
 /** 详情页的几种主操作，三种布局共用。 */
 private class CollectionOps(
@@ -232,6 +237,8 @@ fun CollectionScreen(
     val selection = remember { SelectionState() }
     LaunchedEffect(searchQuery) { selection.exit() }
     var pickerOpen by remember { mutableStateOf(false) }
+    var batchDownloadDialogOpen by remember { mutableStateOf(false) }
+    var batchDownloadQuality by remember { mutableStateOf(AudioQuality.Standard) }
     SelectionPredictiveBack(selection)
     // 多选期间的批量操作：歌保持列表里的顺序
     val selectedSongs = { songs.filter { it.key in selection.selected } }
@@ -245,8 +252,22 @@ fun CollectionScreen(
         onPlayNext = { actions.playSongsNext(selectedSongs()) },
         onAddTo = { pickerOpen = true },
         onSaveCovers = { actions.saveCovers(selectedSongs()) },
+        onDownload = { if (selectedSongs().isNotEmpty()) batchDownloadDialogOpen = true },
         onExit = { selection.exit() },
     )
+    if (batchDownloadDialogOpen) {
+        BatchDownloadQualityDialog(
+            selected = batchDownloadQuality,
+            onSelected = { batchDownloadQuality = it },
+            onDismiss = { batchDownloadDialogOpen = false },
+            onConfirm = {
+                val picked = selectedSongs()
+                batchDownloadDialogOpen = false
+                if (picked.isNotEmpty()) actions.batchDownloadSongs(picked, batchDownloadQuality)
+                selection.exit()
+            },
+        )
+    }
     val playingKey = state.current?.key
     // 专辑页的黑胶：正在放这张专辑里的歌时慢慢转
     val albumSpinning = collection.kind == CollectionKind.Album && state.playing &&
@@ -416,6 +437,7 @@ private data class CollectionSelectionOps(
     val onPlayNext: () -> Unit,
     val onAddTo: () -> Unit,
     val onSaveCovers: () -> Unit,
+    val onDownload: () -> Unit,
     val onExit: () -> Unit,
 )
 
@@ -428,6 +450,7 @@ private fun SelectionBarFor(ops: CollectionSelectionOps, modifier: Modifier = Mo
         onPlayNext = ops.onPlayNext,
         onAddTo = ops.onAddTo,
         onSaveCovers = ops.onSaveCovers,
+        onDownload = ops.onDownload,
         onExit = ops.onExit,
         modifier = modifier,
     )
@@ -1208,6 +1231,62 @@ private fun LazyListScope.albumFooter(collection: CollectionUiState, actions: Mu
             ) {
                 items(more, key = { it.id.ifBlank { it.name } }, contentType = { "album" }) { item ->
                     AlbumCard(item, onClick = { actions.openAlbum(item) }, modifier = Modifier.width(if (tv) 150.dp else 140.dp))
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun BatchDownloadQualityDialog(
+    selected: AudioQuality,
+    onSelected: (AudioQuality) -> Unit,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    val qualities = listOf(
+        AudioQuality.Standard to "标准音质 MP3",
+        AudioQuality.Ultra to "超高音质 MP3",
+        AudioQuality.Lossless to "无损音质FLAC",
+        AudioQuality.Vivid to "蝰蛇全景声FLAC",
+        AudioQuality.Spatial to "沉浸臻品2.0",
+        AudioQuality.Master to "超清母带Master",
+    )
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp,
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    "选择下载音质",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                )
+                qualities.forEach { (quality, label) ->
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 46.dp).clickable { onSelected(quality) }.padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = selected == quality, onClick = { onSelected(quality) })
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 14.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = onDismiss) { Text("取消") }
+                    Spacer(Modifier.width(20.dp))
+                    Button(onClick = onConfirm) { Text("下载") }
                 }
             }
         }

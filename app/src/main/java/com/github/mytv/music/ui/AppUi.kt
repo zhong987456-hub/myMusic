@@ -220,6 +220,7 @@ class MusicActions(private val model: MusicViewModel) {
     fun openDownloadPicker() = model.openDownloadPicker()
     fun closeDownloadPicker() = model.closeDownloadPicker()
     fun downloadResolvedQuality(track: CanonicalTrack, option: ResolvedStreamOption, source: TrackSource) = model.downloadResolvedQuality(track, option, source)
+    fun batchDownloadSongs(songs: List<Song>, quality: com.github.mytv.music.data.native.AudioQuality) = model.batchDownloadSongs(songs, quality)
     fun playResolvedQuality(track: CanonicalTrack, option: ResolvedStreamOption, source: TrackSource) = model.playResolvedQuality(track, option, source)
     fun playAlternative(track: CanonicalTrack, source: TrackSource) = model.playAlternative(track, source)
     fun splitSource(track: CanonicalTrack, source: TrackSource) = model.splitSource(track, source)
