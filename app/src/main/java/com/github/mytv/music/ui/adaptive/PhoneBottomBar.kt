@@ -238,7 +238,7 @@ private fun FloatingNavBar(
                 )
                 .clip(shape)
                 // 背景按 60% 透明处理（40% 底色）；磨砂开关不影响透明度。
-                .then(if (blur) Modifier.frosted(container.copy(alpha = 0.4f), shape) else Modifier.background(container.copy(alpha = 0.4f), shape))
+                .then(if (blur) Modifier.frosted(container.copy(alpha = 0.7f), shape) else Modifier.background(container.copy(alpha = 0.7f), shape))
                 .border(
                     1.dp,
                     androidx.compose.ui.graphics.Brush.linearGradient(
@@ -464,7 +464,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                     Modifier
                         .fillMaxSize()
                         .clip(CircleShape)
-                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.4f), CircleShape) else Modifier.background(container.copy(alpha = 0.4f), CircleShape))
+                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.7f), CircleShape) else Modifier.background(container.copy(alpha = 0.7f), CircleShape))
                         .clickable { registerActivity() }
                         .semantics {
                             contentDescription = "展开迷你播放器，正在播放 \${song.title}，\${song.displayArtist}"
@@ -552,7 +552,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         .fillMaxSize()
                         .offset { IntOffset(drag.offset.roundToInt(), 0) }
                         .clip(shape)
-                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.4f), shape) else Modifier.background(container.copy(alpha = 0.4f), shape))
+                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.7f), shape) else Modifier.background(container.copy(alpha = 0.7f), shape))
                         .miniPlayerProgress(position, state.duration, song.isLive)
                         .combinedClickable(
                             onClickLabel = state.miniPlayerTarget.openLabel,
@@ -887,6 +887,25 @@ internal fun NavAnimatedIcon(
                         drawLine(glow, Offset(cx - fishRadius * 0.94f, cy + fishRadius * 0.32f), Offset(cx - fishRadius * 0.44f, cy + fishRadius * 0.30f), strokeWidth = detail.width)
                         drawLine(glow, Offset(cx + fishRadius * 0.42f, cy + fishRadius * 0.17f), Offset(cx + fishRadius * 0.92f, cy + fishRadius * 0.30f), strokeWidth = detail.width)
                         drawLine(glow, Offset(cx + fishRadius * 0.44f, cy + fishRadius * 0.30f), Offset(cx + fishRadius * 0.94f, cy + fishRadius * 0.32f), strokeWidth = detail.width)
+                        // 线条猫面部补充：左右各三根胡须、粉色鼻尖和微笑嘴线。
+                        val whiskerWidth = dp(1.05f)
+                        drawLine(glow, Offset(cx - fishRadius * 1.55f, cy - fishRadius * 0.30f), Offset(cx - fishRadius * 0.72f, cy - fishRadius * 0.14f), strokeWidth = whiskerWidth)
+                        drawLine(glow, Offset(cx - fishRadius * 1.62f, cy + fishRadius * 0.02f), Offset(cx - fishRadius * 0.72f, cy + fishRadius * 0.02f), strokeWidth = whiskerWidth)
+                        drawLine(glow, Offset(cx - fishRadius * 1.52f, cy + fishRadius * 0.34f), Offset(cx - fishRadius * 0.72f, cy + fishRadius * 0.18f), strokeWidth = whiskerWidth)
+                        drawLine(glow, Offset(cx + fishRadius * 0.72f, cy - fishRadius * 0.14f), Offset(cx + fishRadius * 1.55f, cy - fishRadius * 0.30f), strokeWidth = whiskerWidth)
+                        drawLine(glow, Offset(cx + fishRadius * 0.72f, cy + fishRadius * 0.02f), Offset(cx + fishRadius * 1.62f, cy + fishRadius * 0.02f), strokeWidth = whiskerWidth)
+                        drawLine(glow, Offset(cx + fishRadius * 0.72f, cy + fishRadius * 0.18f), Offset(cx + fishRadius * 1.52f, cy + fishRadius * 0.34f), strokeWidth = whiskerWidth)
+                        val nose = Path().apply {
+                            moveTo(cx, cy + fishRadius * 0.10f)
+                            lineTo(cx - fishRadius * 0.16f, cy - fishRadius * 0.02f)
+                            lineTo(cx + fishRadius * 0.16f, cy - fishRadius * 0.02f)
+                            close()
+                        }
+                        drawPath(nose, Color(0xFFFFB5C2))
+                        val mouthColor = Color(0xFF171A12)
+                        drawLine(mouthColor, Offset(cx, cy + fishRadius * 0.10f), Offset(cx, cy + fishRadius * 0.30f), strokeWidth = dp(0.75f))
+                        drawLine(mouthColor, Offset(cx, cy + fishRadius * 0.30f), Offset(cx - fishRadius * 0.22f, cy + fishRadius * 0.38f), strokeWidth = dp(0.75f))
+                        drawLine(mouthColor, Offset(cx, cy + fishRadius * 0.30f), Offset(cx + fishRadius * 0.22f, cy + fishRadius * 0.38f), strokeWidth = dp(0.75f))
                                             }
                     }
                     NavAnimStyle.Cat -> {
