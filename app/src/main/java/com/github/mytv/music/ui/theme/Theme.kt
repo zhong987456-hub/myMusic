@@ -4,6 +4,22 @@ import android.app.WallpaperManager
 import android.content.Context
 import android.os.Build
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
@@ -163,13 +179,18 @@ fun MyMusicTheme(appearance: Appearance, coverSeed: Color?, content: @Composable
         LocalBlurPolicy provides rememberBlurPolicy(appearance.blur, tv),
         LocalTvFocusScheme provides rememberTvFocusScheme(seed, appearance.browseStyle.palette, appearance.contrast.toDouble()),
     ) {
-        ProvideAppHaptics(appearance.hapticStrength) {
-            MaterialExpressiveTheme(
-                colorScheme = animated(scheme, appearance.reduceMotion),
-                motionScheme = if (appearance.reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
-                typography = AppTypography,
-                shapes = AppShapes,
-            ) { OnSurfaceContent(content) }
+        ThemeCrossFadeHost(
+            themeKey = dark to appearance.nightStyle,
+            enabled = !appearance.reduceMotion,
+        ) {
+            ProvideAppHaptics(appearance.hapticStrength) {
+                MaterialExpressiveTheme(
+                    colorScheme = animated(scheme, appearance.reduceMotion),
+                    motionScheme = if (appearance.reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
+                    typography = AppTypography,
+                    shapes = AppShapes,
+                ) { OnSurfaceContent(content) }
+            }
         }
     }
 }
@@ -295,3 +316,86 @@ internal fun Context.wallpaperSeed(): Color? = runCatching {
         else -> null
     }
 }.getOrNull()
+
+
+/**
+ * 日夜切换时保留上一帧整屏画面并在新主题上方淡出。
+ * 空闲时只更新 GraphicsLayer 录制，不生成位图；切换完成后立即释放快照引用。
+ */
+@Composable
+private fun ThemeCrossFadeHost(
+    themeKey: Pair<Boolean, Boolean>,
+    enabled: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val captureLayer = rememberGraphicsLayer()
+    var lastThemeKey by remember { mutableStateOf(themeKey) }
+    var snapshot by remember { mutableStateOf<ImageBitmap?>(null) }
+    val progress = remember { Animatable(1f) }
+
+    LaunchedEffect(themeKey, enabled) {
+        val changed = lastThemeKey != themeKey
+        lastThemeKey = themeKey
+        snapshot = null
+        progress.snapTo(1f)
+        if (!changed || !enabled || captureLayer.size.width <= 0 || captureLayer.size.height <= 0) {
+            return@LaunchedEffect
+        }
+
+        val previousFrame = try {
+            captureLayer.toImageBitmap()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        } ?: return@LaunchedEffect
+
+        snapshot = previousFrame
+        progress.snapTo(0f)
+        try {
+            // 让新主题先在快照下完成首帧布局和绘制，再开始揭示。
+            withFrameNanos { }
+            withFrameNanos { }
+            progress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(
+                    durationMillis = COLOR_TRANSITION_MS,
+                    easing = FastOutSlowInEasing,
+                ),
+            )
+        } finally {
+            snapshot = null
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .drawWithContent {
+                    captureLayer.record {
+                        this@drawWithContent.drawContent()
+                    }
+                    drawLayer(captureLayer)
+                },
+        ) {
+            content()
+        }
+
+        snapshot?.let { image ->
+            Canvas(Modifier.fillMaxSize()) {
+                val alpha = (1f - progress.value).coerceIn(0f, 1f)
+                if (alpha > 0f) {
+                    drawImage(
+                        image = image,
+                        dstSize = IntSize(
+                            width = size.width.roundToInt().coerceAtLeast(1),
+                            height = size.height.roundToInt().coerceAtLeast(1),
+                        ),
+                        alpha = alpha,
+                    )
+                }
+            }
+        }
+    }
+}
