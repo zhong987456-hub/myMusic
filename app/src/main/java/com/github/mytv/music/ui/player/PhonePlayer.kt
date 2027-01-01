@@ -208,6 +208,7 @@ internal fun PhonePlayer(
                         onOpenQueue = onOpenQueue,
                         onOpenTimer = onOpenTimer,
                         onOpenSource = onOpenSource,
+                        onOpenDownload = onOpenDownload,
                         short = short,
                     )
                 }
@@ -593,6 +594,7 @@ private fun PhoneControls(
     onOpenQueue: () -> Unit,
     onOpenTimer: () -> Unit,
     onOpenSource: () -> Unit,
+    onOpenDownload: () -> Unit,
     short: Boolean = false,
 ) {
     IdleGuard(idle, blocked, Modifier.fillMaxWidth().graphicsLayer { this.alpha = alpha() }) {
