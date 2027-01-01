@@ -97,7 +97,6 @@ import com.github.mytv.music.data.favoriteCredentialFingerprint
 import com.github.mytv.music.data.favoriteSyncPlaylists
 import com.github.mytv.music.data.ListenTaskState
 import com.github.mytv.music.data.LibraryPlaylistSort
-import com.github.mytv.music.data.native.AudioQuality
 import com.github.mytv.music.data.native.SodaApplyFreeVipResult
 import com.github.mytv.music.data.native.SodaLoginExpiredException
 import com.github.mytv.music.data.native.SodaWelfareInfo
