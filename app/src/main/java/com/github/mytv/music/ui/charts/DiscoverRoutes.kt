@@ -88,12 +88,6 @@ fun NavGraphBuilder.discoverRoutes(app: AppNav) {
             val state by app.model.state.collectAsState()
             val playlists by app.model.playlistsState.collectAsState()
             val categoryEnd by app.model.categoryEnd.collectAsState()
-            // 云听只通过独立导航页进入；普通歌单页不保留云听来源选择。
-            LaunchedEffect(playlists.providerId) {
-                if (playlists.providerId == "yunting") {
-                    app.actions.selectPlaylistSource(ALL_PLAYLIST_SOURCES)
-                }
-            }
             PlaylistsScreen(
                 state = state,
                 playlists = playlists,
