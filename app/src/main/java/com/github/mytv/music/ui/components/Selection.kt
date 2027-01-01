@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LinearScale
@@ -192,6 +193,7 @@ class SelectionContent(
     onUpload: (() -> Unit)? = null,
     onExport: (() -> Unit)? = null,
     onSaveCovers: (() -> Unit)? = null,
+    onDownload: (() -> Unit)? = null,
 ) {
     var keys: List<String> by mutableStateOf(keys)
         internal set
@@ -208,6 +210,8 @@ class SelectionContent(
     var onExport: (() -> Unit)? by mutableStateOf(onExport)
         internal set
     var onSaveCovers: (() -> Unit)? by mutableStateOf(onSaveCovers)
+        internal set
+    var onDownload: (() -> Unit)? by mutableStateOf(onDownload)
         internal set
 
     val count: Int get() = state.selected.size
@@ -283,6 +287,7 @@ fun SelectionBar(
     onUpload: (() -> Unit)? = null,
     onExport: (() -> Unit)? = null,
     onSaveCovers: (() -> Unit)? = null,
+    onDownload: (() -> Unit)? = null,
     showDock: Boolean? = null,
     sidePanel: Boolean? = null,
 ) {
@@ -308,6 +313,7 @@ fun SelectionBar(
             onUpload = onUpload,
             onExport = onExport,
             onSaveCovers = onSaveCovers,
+            onDownload = onDownload,
         )
     }
     SideEffect {
@@ -319,6 +325,7 @@ fun SelectionBar(
         content.onUpload = onUpload
         content.onExport = onExport
         content.onSaveCovers = onSaveCovers
+        content.onDownload = onDownload
         selection.chromeContent = content
     }
     if (sidePanel ?: window.twoPane) SelectionSidePanel(content, modifier)
@@ -500,6 +507,9 @@ private fun SelectionContent.actions(): List<SelectionAction> {
     }
     onSaveCovers?.let {
         result += SelectionAction("存封面", "保存选中歌曲的封面到相册", Icons.Filled.Image, it)
+    }
+    onDownload?.let {
+        result += SelectionAction("下载", "按选定音质批量下载歌曲", Icons.Filled.Download, it)
     }
     return result
 }
