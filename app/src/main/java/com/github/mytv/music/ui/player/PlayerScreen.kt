@@ -687,6 +687,7 @@ fun PlayerScreen(
                     onOpenTimer = onOpenTimer,
                     onFavoriteBurst = onFavoriteBurst,
                     onOpenSource = onOpenSource,
+                    onOpenDownload = actions::openDownloadPicker,
                     onSkip = onSkip,
                     pulse = pulse,
                     coverShape = state.coverShape,
