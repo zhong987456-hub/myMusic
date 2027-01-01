@@ -5550,7 +5550,13 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun download(song: Song) = viewModelScope.launch { startDownload(song, automatic = false) }
     /** 打开跨平台下载面板：只检索当前曲目匹配到的已启用音源，不触碰当前播放源。 */
     fun openDownloadPicker() {
-        val track = base.value.currentTrack ?: return
+        val currentTrack = base.value.currentTrack ?: return
+        // alternatives 是聚合匹配保留的同曲候选，也要参与跨平台检索。
+        val track = currentTrack.copy(
+            sources = (currentTrack.sources + currentTrack.alternatives)
+                .distinctBy { it.resolutionKey.ifBlank { "${it.providerId}:${it.song.key}" } },
+            alternatives = emptyList(),
+        )
         val policy = resolver.buildPolicy(track)
         val sources = resolver.orderCandidates(track, null, emptySet(), policy)
             .filter { it.providerId != LOCAL_SOURCE && !it.song.isLive }
@@ -5642,6 +5648,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 val prepared = if (System.currentTimeMillis() - option.resolvedAt < QUALITY_URL_TTL_MS) option
                     else qualityResolver.prepare(track, source, option)
                 startDownload(songForQuality(prepared), automatic = false, preparedOption = prepared, preparedSource = source)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Throwable) {
+                withContext(Dispatchers.Main) {
+                    message(error.message?.takeIf { it.isNotBlank() } ?: "该音源下载失败", error = true)
+                }
             } finally {
                 base.update { state ->
                     if (state.downloadPicker.downloadingId == option.id) state.copy(
