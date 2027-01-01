@@ -44,6 +44,18 @@ data class DownloadSourceOptions(
     val error: String = "",
 )
 
+/** 下载面板独立状态；不与当前播放音质面板共享切档状态。 */
+data class DownloadPickerState(
+    val open: Boolean = false,
+    val track: CanonicalTrack? = null,
+    val groups: List<DownloadSourceOptions> = emptyList(),
+    val loading: Boolean = false,
+    val error: String = "",
+    val generation: Int = 0,
+    val playingId: String = "",
+    val downloadingId: String = "",
+)
+
 data class QualityPickerState(
     val open: Boolean = false,
     val queueId: Int = 0,
