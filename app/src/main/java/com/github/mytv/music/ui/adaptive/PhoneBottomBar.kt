@@ -313,7 +313,7 @@ private fun FloatingNavBar(
                 animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart),
                 label = "dockNavRipplePhase",
             )
-            Canvas(Modifier.fillMaxWidth().height(NavBarHeight).zIndex(1f).offset(y = (-2).dp)) {
+            Canvas(Modifier.fillMaxWidth().height(NavBarHeight).zIndex(1f).offset(y = (-4).dp)) {
                 val pulse = 0.55f + 0.45f * sin(ripplePhase.value * 2f * PI * 2.4f).toFloat()
                 val rippleX = slotWidth.toPx() * (selectedIndex + 0.5f)
                 val rippleTop = 41f.dp.toPx()
@@ -332,7 +332,7 @@ private fun FloatingNavBar(
             }
             // 单一共享动画图标：切换入口时从上次停留位置滑到新位置，图形和光晕一起移动。
             Box(
-                Modifier.offset(x = iconX, y = (-2).dp).size(64.dp, 44.dp).zIndex(2f),
+                Modifier.offset(x = iconX, y = (-4).dp).size(64.dp, 44.dp).zIndex(2f),
                 contentAlignment = Alignment.Center,
             ) {
                 NavAnimatedIcon(
@@ -372,7 +372,7 @@ private fun NavCapsuleItem(tab: TopTab, selected: Boolean, selectedTextColor: Co
             )
             .padding(vertical = 0.dp)
             // 点击热区与常规图标同步上移 2dp；文字用反向偏移保持原位，避免贴近底边。 
-            .offset(y = (-2).dp), 
+            .offset(y = (-4).dp), 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -799,7 +799,7 @@ internal fun NavAnimatedIcon(
                 // 日间白底增强可见度：先铺一层极淡的中性暗色柔边作对比底，
                 // 再叠加更明亮的主题色光晕；夜间仍只保留彩色光晕，避免过亮。
                 // 七种导航动画统一收敛外围光晕：主体线条保持清晰，减少雾化扩散。
-                val haloRadius = 27.dp.toPx()
+                val haloRadius = 34.dp.toPx()
                 if (!night) {
                     drawCircle(
                         brush = androidx.compose.ui.graphics.Brush.radialGradient(
@@ -916,10 +916,25 @@ internal fun NavAnimatedIcon(
                             drawCircle(eyeColor, eyeRadius, Offset(cx - catRadius * 0.34f, cy - catRadius * 0.08f))
                             drawCircle(eyeColor, eyeRadius, Offset(cx + catRadius * 0.34f, cy - catRadius * 0.08f))
                             val whiskerWidth = 1.05.dp.toPx()
-                            drawLine(glow, Offset(cx - catRadius * 1.55f, cy - catRadius * 0.05f), Offset(cx - catRadius * 0.75f, cy), strokeWidth = whiskerWidth)
-                            drawLine(glow, Offset(cx + catRadius * 0.75f, cy), Offset(cx + catRadius * 1.55f, cy - catRadius * 0.05f), strokeWidth = whiskerWidth)
-                            drawLine(glow, Offset(cx - catRadius * 1.5f, cy + catRadius * 0.35f), Offset(cx - catRadius * 0.75f, cy + catRadius * 0.25f), strokeWidth = whiskerWidth)
-                            drawLine(glow, Offset(cx + catRadius * 0.75f, cy + catRadius * 0.25f), Offset(cx + catRadius * 1.5f, cy + catRadius * 0.35f), strokeWidth = whiskerWidth)
+                            // 三根胡须分别向外展开，线端落在脸颊外侧，避免被圆脸填充遮住。
+                            drawLine(glow, Offset(cx - catRadius * 1.62f, cy - catRadius * 0.34f), Offset(cx - catRadius * 0.78f, cy - catRadius * 0.16f), strokeWidth = whiskerWidth)
+                            drawLine(glow, Offset(cx - catRadius * 1.68f, cy + catRadius * 0.02f), Offset(cx - catRadius * 0.78f, cy + catRadius * 0.02f), strokeWidth = whiskerWidth)
+                            drawLine(glow, Offset(cx - catRadius * 1.58f, cy + catRadius * 0.38f), Offset(cx - catRadius * 0.78f, cy + catRadius * 0.20f), strokeWidth = whiskerWidth)
+                            drawLine(glow, Offset(cx + catRadius * 0.78f, cy - catRadius * 0.16f), Offset(cx + catRadius * 1.62f, cy - catRadius * 0.34f), strokeWidth = whiskerWidth)
+                            drawLine(glow, Offset(cx + catRadius * 0.78f, cy + catRadius * 0.02f), Offset(cx + catRadius * 1.68f, cy + catRadius * 0.02f), strokeWidth = whiskerWidth)
+                            drawLine(glow, Offset(cx + catRadius * 0.78f, cy + catRadius * 0.20f), Offset(cx + catRadius * 1.58f, cy + catRadius * 0.38f), strokeWidth = whiskerWidth)
+                            // 鼻尖与微笑嘴线，采用深色细线保证浅色、深色主题下都清楚。
+                            val nose = Path().apply {
+                                moveTo(cx, cy + catRadius * 0.10f)
+                                lineTo(cx - catRadius * 0.16f, cy - catRadius * 0.02f)
+                                lineTo(cx + catRadius * 0.16f, cy - catRadius * 0.02f)
+                                close()
+                            }
+                            drawPath(nose, Color(0xFFFFB5C2))
+                            val mouthColor = Color(0xFF171A12)
+                            drawLine(mouthColor, Offset(cx, cy + catRadius * 0.10f), Offset(cx, cy + catRadius * 0.30f), strokeWidth = 0.75.dp.toPx())
+                            drawLine(mouthColor, Offset(cx, cy + catRadius * 0.30f), Offset(cx - catRadius * 0.22f, cy + catRadius * 0.38f), strokeWidth = 0.75.dp.toPx())
+                            drawLine(mouthColor, Offset(cx, cy + catRadius * 0.30f), Offset(cx + catRadius * 0.22f, cy + catRadius * 0.38f), strokeWidth = 0.75.dp.toPx())
                         
                     }
                     NavAnimStyle.Firefly -> {

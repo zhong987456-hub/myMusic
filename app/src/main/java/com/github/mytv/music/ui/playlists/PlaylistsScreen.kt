@@ -271,7 +271,7 @@ private fun PhonePlaylists(
                 } else if (listeningMode) {
                     listeningContent(playlists, actions, columns, gutter)
                 } else {
-                    recommendContent(playlists, sources, actions, columns, gutter, recommendRows, featureHeight = if (window.isTablet) 220.dp else 176.dp)
+                    recommendContent(playlists, sources, actions, columns, gutter, recommendRows, featureHeight = if (window.isTablet) 220.dp else 176.dp, enableSharedCover = !sourceOnly)
                 }
             }
         }
@@ -308,6 +308,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.recommendContent(
     gutter: Dp,
     restRows: List<List<Playlist>>,
     featureHeight: Dp,
+    enableSharedCover: Boolean = true,
 ) {
     val other = sources.firstOrNull { it.id != playlists.providerId }
     val items = playlists.recommendations
@@ -370,7 +371,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.recommendContent(
                 }
             }
             item(key = "lead", contentType = "lead") {
-                FeaturePlaylist(lead, featureHeight, { actions.openPlaylist(lead) }, Modifier.padding(horizontal = gutter))
+                FeaturePlaylist(lead, featureHeight, { actions.openPlaylist(lead) }, Modifier.padding(horizontal = gutter), enableSharedCover = enableSharedCover)
             }
             val rest = items.drop(1)
             if (rest.isNotEmpty()) {
@@ -380,7 +381,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.recommendContent(
                     key = { row -> "rest:${row.first().id}" },
                     contentType = { "playlistRow" },
                 ) { row ->
-                    PlaylistGridRow(row, columns, actions, Modifier.padding(horizontal = gutter).padding(bottom = 16.dp))
+                    PlaylistGridRow(row, columns, actions, Modifier.padding(horizontal = gutter).padding(bottom = 16.dp), enableSharedCover = enableSharedCover)
                 }
             }
             if (playlists.recommendationsError.isNotBlank()) {
@@ -1059,14 +1060,14 @@ private fun CategoryChips(playlists: PlaylistsUiState, actions: MusicActions, mo
 }
 
 @Composable
-private fun PlaylistGridRow(row: List<Playlist>, columns: Int, actions: MusicActions, modifier: Modifier = Modifier) {
+private fun PlaylistGridRow(row: List<Playlist>, columns: Int, actions: MusicActions, modifier: Modifier = Modifier, enableSharedCover: Boolean = true) {
     GridRow(row, columns, modifier) { playlist, itemModifier ->
-        PlaylistCard(playlist, actions, itemModifier)
+        PlaylistCard(playlist, actions, itemModifier, enableSharedCover = enableSharedCover)
     }
 }
 
 @Composable
-private fun PlaylistCard(playlist: Playlist, actions: MusicActions, modifier: Modifier = Modifier, onFocused: () -> Unit = {}) {
+private fun PlaylistCard(playlist: Playlist, actions: MusicActions, modifier: Modifier = Modifier, onFocused: () -> Unit = {}, enableSharedCover: Boolean = true) {
     DiscoverCard(
         cover = playlist.cover,
         title = playlist.name,
@@ -1077,7 +1078,7 @@ private fun PlaylistCard(playlist: Playlist, actions: MusicActions, modifier: Mo
         onClick = { actions.openPlaylist(playlist) },
         modifier = modifier,
         badge = formatPlayCount(playlist.playCount),
-        coverKey = collectionKey(CollectionKind.Playlist, playlist.source, playlist.id),
+        coverKey = if (enableSharedCover) collectionKey(CollectionKind.Playlist, playlist.source, playlist.id) else null,
         onFocused = onFocused,
     )
 }
@@ -1090,6 +1091,7 @@ private fun FeaturePlaylist(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     focus: FocusRequester? = null,
+    enableSharedCover: Boolean = true,
 ) {
     val shape = RoundedCornerShape(28.dp)
     val caption = MaterialTheme.colorScheme.surfaceContainer
@@ -1103,7 +1105,7 @@ private fun FeaturePlaylist(
             .clip(shape)
             .clickable(onClick = onClick),
     ) {
-        CoverBox(playlist.cover, playlist.name, Modifier.fillMaxSize().sharedCollectionCover(collectionKey(CollectionKind.Playlist, playlist.source, playlist.id), shape), RectangleShape, 64f)
+        CoverBox(playlist.cover, playlist.name, Modifier.fillMaxSize().sharedCollectionCover(if (enableSharedCover) collectionKey(CollectionKind.Playlist, playlist.source, playlist.id) else null, shape), RectangleShape, 64f)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.3f to caption.copy(alpha = 0f), 1f to caption.copy(alpha = 0.94f))))
         Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
             Text(
