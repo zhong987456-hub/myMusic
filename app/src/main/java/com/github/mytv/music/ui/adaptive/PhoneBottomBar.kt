@@ -73,6 +73,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -794,13 +795,14 @@ internal fun NavAnimatedIcon(
 
                 // 日间白底增强可见度：先铺一层极淡的中性暗色柔边作对比底，
                 // 再叠加更明亮的主题色光晕；夜间仍只保留彩色光晕，避免过亮。
-                val haloRadius = 35.dp.toPx()
+                // 七种导航动画统一收敛外围光晕：主体线条保持清晰，减少雾化扩散。
+                val haloRadius = 27.dp.toPx()
                 if (!night) {
                     drawCircle(
                         brush = androidx.compose.ui.graphics.Brush.radialGradient(
                             colorStops = arrayOf(
-                                0f to Color(0xFF263238).copy(alpha = 0.16f),
-                                0.58f to Color(0xFF263238).copy(alpha = 0.07f),
+                                0f to Color(0xFF263238).copy(alpha = 0.08f),
+                                0.58f to Color(0xFF263238).copy(alpha = 0.03f),
                                 1f to Color.Transparent,
                             ),
                             center = Offset(cx, cy),
@@ -813,8 +815,8 @@ internal fun NavAnimatedIcon(
                 drawCircle(
                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                         colorStops = arrayOf(
-                            0f to glow.copy(alpha = 0xC8 / 255f),
-                            0.55f to glow.copy(alpha = 0x60 / 255f),
+                            0f to glow.copy(alpha = 0x88 / 255f),
+                            0.55f to glow.copy(alpha = 0x30 / 255f),
                             1f to Color.Transparent,
                         ),
                         center = Offset(cx, cy),
@@ -827,6 +829,9 @@ internal fun NavAnimatedIcon(
                 val stroke = Stroke(width = 2.0f * unit, cap = StrokeCap.Round)
                 when (style) {
                     NavAnimStyle.StringLight -> {
+                        // 闪猫参考包的线条猫头部朝上；归弦旧绘制路径上下反向，这里只翻转图形本体，
+                        // 不翻转跳跃轨迹与外围光晕，确保猫头朝上、底部朝下。
+                        scale(scaleX = 1f, scaleY = -1f, pivot = Offset(cx, cy)) {
                         // 闪猫原版 DockNavView.drawFish：尖耳轮廓、弧形脸线、侧鳍与眼睛。
                         val dp = { value: Float -> value.dp.toPx() }
                         val fishRadius = dp(9.5f)
@@ -879,6 +884,7 @@ internal fun NavAnimatedIcon(
                         drawLine(glow, Offset(cx - fishRadius * 0.94f, cy + fishRadius * 0.32f), Offset(cx - fishRadius * 0.44f, cy + fishRadius * 0.30f), strokeWidth = detail.width)
                         drawLine(glow, Offset(cx + fishRadius * 0.42f, cy + fishRadius * 0.17f), Offset(cx + fishRadius * 0.92f, cy + fishRadius * 0.30f), strokeWidth = detail.width)
                         drawLine(glow, Offset(cx + fishRadius * 0.44f, cy + fishRadius * 0.30f), Offset(cx + fishRadius * 0.94f, cy + fishRadius * 0.32f), strokeWidth = detail.width)
+                                            }
                     }
                     NavAnimStyle.Cat -> {
                         // 闪猫原版 DockNavView.drawCatNav：双三角耳、圆脸、深色双眼和四根胡须。
