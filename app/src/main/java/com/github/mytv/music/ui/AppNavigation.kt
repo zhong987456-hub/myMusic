@@ -748,8 +748,39 @@ fun MyMusicApp(model: MusicViewModel) {
                                         else -> fadeOut(exitSpec)
                                     }
                                 },
-                                popEnterTransition = { if (reduceMotion) EnterTransition.None else fadeIn(enterSpec) },
-                                popExitTransition = { if (reduceMotion) ExitTransition.None else fadeOut(exitSpec) },
+                                // 恢复已保存的页签时 Navigation 可能走 pop 转场；也必须保留页签平移方向。
+                                popEnterTransition = {
+                                    when {
+                                        reduceMotion -> EnterTransition.None
+                                        tabTransitionDirection > 0 ->
+                                            slideInHorizontally(
+                                                initialOffsetX = { -it },
+                                                animationSpec = tween(280, easing = FastOutSlowInEasing),
+                                            ) + fadeIn(animationSpec = tween(180))
+                                        tabTransitionDirection < 0 ->
+                                            slideInHorizontally(
+                                                initialOffsetX = { it },
+                                                animationSpec = tween(280, easing = FastOutSlowInEasing),
+                                            ) + fadeIn(animationSpec = tween(180))
+                                        else -> fadeIn(enterSpec)
+                                    }
+                                },
+                                popExitTransition = {
+                                    when {
+                                        reduceMotion -> ExitTransition.None
+                                        tabTransitionDirection > 0 ->
+                                            slideOutHorizontally(
+                                                targetOffsetX = { it },
+                                                animationSpec = tween(280, easing = FastOutSlowInEasing),
+                                            ) + fadeOut(animationSpec = tween(160))
+                                        tabTransitionDirection < 0 ->
+                                            slideOutHorizontally(
+                                                targetOffsetX = { -it },
+                                                animationSpec = tween(280, easing = FastOutSlowInEasing),
+                                            ) + fadeOut(animationSpec = tween(160))
+                                        else -> fadeOut(exitSpec)
+                                    }
+                                },
                             ) {
                                 discoverRoutes(app)
                                 com.github.mytv.music.ui.artist.artistRoutes(this, app)

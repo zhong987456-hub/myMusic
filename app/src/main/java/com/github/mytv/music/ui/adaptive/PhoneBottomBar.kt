@@ -228,12 +228,27 @@ private fun FloatingNavBar(
         Box(
             Modifier
                 .matchParentSize()
-                // M3 Level 2 = 3dp
-                .shadow(3.dp, shape)
+                // 轻微立体感：柔和投影 + 高光/暗边描边，深浅主题保持一致。
+                .shadow(
+                    5.dp,
+                    shape,
+                    ambientColor = Color.Black.copy(alpha = 0.18f),
+                    spotColor = Color.Black.copy(alpha = 0.22f),
+                )
                 .clip(shape)
-                // frosted 的模糊层按矩形画，前面的 clip 把它裁成胶囊；关模糊也保留半透明
-                .then(if (blur) Modifier.frosted(container.copy(alpha = 0.1f), shape) else Modifier.background(container.copy(alpha = 0.1f), shape))
-                .then(if (light) Modifier.border(1.dp, outline, shape) else Modifier),
+                // 背景按 60% 透明处理（40% 底色）；磨砂开关不影响透明度。
+                .then(if (blur) Modifier.frosted(container.copy(alpha = 0.4f), shape) else Modifier.background(container.copy(alpha = 0.4f), shape))
+                .border(
+                    1.dp,
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.30f),
+                            outline.copy(alpha = 0.85f),
+                            Color.Black.copy(alpha = 0.18f),
+                        ),
+                    ),
+                    shape,
+                ),
         )
         BoxWithConstraints(
             Modifier.fillMaxWidth().heightIn(min = NavBarHeight).padding(horizontal = PillPadding),
@@ -445,7 +460,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                     Modifier
                         .fillMaxSize()
                         .clip(CircleShape)
-                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.1f), CircleShape) else Modifier.background(container.copy(alpha = 0.1f), CircleShape))
+                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.4f), CircleShape) else Modifier.background(container.copy(alpha = 0.4f), CircleShape))
                         .clickable { registerActivity() }
                         .semantics {
                             contentDescription = "展开迷你播放器，正在播放 \${song.title}，\${song.displayArtist}"
@@ -533,7 +548,7 @@ fun MiniPlayer(state: MusicUiState, position: State<Long>, actions: MusicActions
                         .fillMaxSize()
                         .offset { IntOffset(drag.offset.roundToInt(), 0) }
                         .clip(shape)
-                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.2f), shape) else Modifier.background(container.copy(alpha = 0.2f), shape))
+                        .then(if (blur) Modifier.frosted(container.copy(alpha = 0.4f), shape) else Modifier.background(container.copy(alpha = 0.4f), shape))
                         .miniPlayerProgress(position, state.duration, song.isLive)
                         .combinedClickable(
                             onClickLabel = state.miniPlayerTarget.openLabel,
@@ -674,9 +689,9 @@ internal fun NavAnimatedIcon(
     val lightSurface = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val glow = if (lightSurface) {
         Color(
-            red = rawGlow.red * 0.76f,
-            green = rawGlow.green * 0.76f,
-            blue = rawGlow.blue * 0.76f,
+            red = rawGlow.red * 0.84f,
+            green = rawGlow.green * 0.84f,
+            blue = rawGlow.blue * 0.84f,
             alpha = rawGlow.alpha,
         )
     } else rawGlow
@@ -767,7 +782,7 @@ internal fun NavAnimatedIcon(
                     },
             ) {
                 // 画布放大仅用于完整显示光晕，图标仍保持原来的约 1.1dp 绘制比例。
-                val unit = 1.1.dp.toPx()
+                val unit = 1.22.dp.toPx()
                 val cx = size.width / 2f
                 // 原版 onDraw：飞行弧线 17dp；停稳后以 ±1.4dp 做轻微待机起伏。
                 val hopY = if (dockFlight < 1f) {
@@ -779,7 +794,7 @@ internal fun NavAnimatedIcon(
 
                 // 日间白底增强可见度：先铺一层极淡的中性暗色柔边作对比底，
                 // 再叠加更明亮的主题色光晕；夜间仍只保留彩色光晕，避免过亮。
-                val haloRadius = 38.dp.toPx()
+                val haloRadius = 35.dp.toPx()
                 if (!night) {
                     drawCircle(
                         brush = androidx.compose.ui.graphics.Brush.radialGradient(
@@ -798,8 +813,8 @@ internal fun NavAnimatedIcon(
                 drawCircle(
                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                         colorStops = arrayOf(
-                            0f to glow.copy(alpha = 0xA0 / 255f),
-                            0.55f to glow.copy(alpha = 0x48 / 255f),
+                            0f to glow.copy(alpha = 0xC8 / 255f),
+                            0.55f to glow.copy(alpha = 0x60 / 255f),
                             1f to Color.Transparent,
                         ),
                         center = Offset(cx, cy),
@@ -814,7 +829,7 @@ internal fun NavAnimatedIcon(
                     NavAnimStyle.StringLight -> {
                         // 闪猫原版 DockNavView.drawFish：尖耳轮廓、弧形脸线、侧鳍与眼睛。
                         val dp = { value: Float -> value.dp.toPx() }
-                        val fishRadius = dp(9.2f)
+                        val fishRadius = dp(9.5f)
                         val outline = Path().apply {
                             // 按 DockNavView.drawFish 的原始 tailPath 逐段还原。
                             moveTo(cx - fishRadius * 0.78f, cy + fishRadius * 0.34f)
@@ -846,7 +861,7 @@ internal fun NavAnimatedIcon(
                             close()
                         }
                         drawPath(outline, glow.copy(alpha = 0x22 / 255f), style = Stroke(width = dp(4.4f), cap = StrokeCap.Round))
-                        drawPath(outline, glow, style = Stroke(width = dp(1.7f), cap = StrokeCap.Round))
+                        drawPath(outline, glow, style = Stroke(width = dp(2.0f), cap = StrokeCap.Round))
                         val fin = Path().apply {
                             moveTo(cx + fishRadius * 0.70f, cy + fishRadius * 0.52f)
                             cubicTo(
@@ -856,10 +871,10 @@ internal fun NavAnimatedIcon(
                             )
                         }
                         drawPath(fin, glow.copy(alpha = 0x22 / 255f), style = Stroke(width = dp(4f), cap = StrokeCap.Round))
-                        drawPath(fin, glow, style = Stroke(width = dp(1.7f), cap = StrokeCap.Round))
+                        drawPath(fin, glow, style = Stroke(width = dp(2.0f), cap = StrokeCap.Round))
                         drawCircle(glow, dp(1f), Offset(cx - fishRadius * 0.30f, cy - fishRadius * 0.04f))
                         drawCircle(glow, dp(1f), Offset(cx + fishRadius * 0.30f, cy - fishRadius * 0.04f))
-                        val detail = Stroke(width = dp(0.9f), cap = StrokeCap.Round)
+                        val detail = Stroke(width = dp(1.05f), cap = StrokeCap.Round)
                         drawLine(glow, Offset(cx - fishRadius * 0.92f, cy + fishRadius * 0.30f), Offset(cx - fishRadius * 0.42f, cy + fishRadius * 0.17f), strokeWidth = detail.width)
                         drawLine(glow, Offset(cx - fishRadius * 0.94f, cy + fishRadius * 0.32f), Offset(cx - fishRadius * 0.44f, cy + fishRadius * 0.30f), strokeWidth = detail.width)
                         drawLine(glow, Offset(cx + fishRadius * 0.42f, cy + fishRadius * 0.17f), Offset(cx + fishRadius * 0.92f, cy + fishRadius * 0.30f), strokeWidth = detail.width)
@@ -867,7 +882,7 @@ internal fun NavAnimatedIcon(
                     }
                     NavAnimStyle.Cat -> {
                         // 闪猫原版 DockNavView.drawCatNav：双三角耳、圆脸、深色双眼和四根胡须。
-                        val catRadius = 6.4.dp.toPx()
+                        val catRadius = 6.8.dp.toPx()
                         val leftEar = Path().apply {
                             moveTo(cx - catRadius * 0.85f, cy - catRadius * 0.35f)
                             lineTo(cx - catRadius * 0.62f, cy - catRadius * 1.25f)
@@ -882,13 +897,16 @@ internal fun NavAnimatedIcon(
                         }
                         
                             drawPath(leftEar, glow)
+                        drawPath(leftEar, Color.White.copy(alpha = 0.24f), style = Stroke(width = 0.75.dp.toPx(), cap = StrokeCap.Round))
                             drawPath(rightEar, glow)
+                        drawPath(rightEar, Color.White.copy(alpha = 0.24f), style = Stroke(width = 0.75.dp.toPx(), cap = StrokeCap.Round))
                             drawCircle(glow, catRadius, Offset(cx, cy))
+                        drawCircle(Color.White.copy(alpha = 0.18f), catRadius, Offset(cx, cy), style = Stroke(width = 0.75.dp.toPx()))
                             val eyeColor = Color(0xFF171A12)
-                            val eyeRadius = 0.85.dp.toPx()
+                            val eyeRadius = 0.95.dp.toPx()
                             drawCircle(eyeColor, eyeRadius, Offset(cx - catRadius * 0.34f, cy - catRadius * 0.08f))
                             drawCircle(eyeColor, eyeRadius, Offset(cx + catRadius * 0.34f, cy - catRadius * 0.08f))
-                            val whiskerWidth = 0.9.dp.toPx()
+                            val whiskerWidth = 1.05.dp.toPx()
                             drawLine(glow, Offset(cx - catRadius * 1.55f, cy - catRadius * 0.05f), Offset(cx - catRadius * 0.75f, cy), strokeWidth = whiskerWidth)
                             drawLine(glow, Offset(cx + catRadius * 0.75f, cy), Offset(cx + catRadius * 1.55f, cy - catRadius * 0.05f), strokeWidth = whiskerWidth)
                             drawLine(glow, Offset(cx - catRadius * 1.5f, cy + catRadius * 0.35f), Offset(cx - catRadius * 0.75f, cy + catRadius * 0.25f), strokeWidth = whiskerWidth)
@@ -908,7 +926,7 @@ internal fun NavAnimatedIcon(
                             radius = dp(13f),
                         )
                         drawCircle(outer, radius = dp(13f), center = Offset(cx, cy))
-                        val wingColor = Color(0x70FFFFFF)
+                        val wingColor = Color(0x98FFFFFF)
                         // 原版 drawFirefly：两片翅膀分别绕 (0,-3dp) 反向摆动，
                         // 摆角为 30 + 26 * p5；整只萤火虫再按 faceDir 水平镜像。
                         val wingAngle = 30f + 26f * dockDynamic
@@ -965,7 +983,7 @@ internal fun NavAnimatedIcon(
                             close()
                         }
                         drawPath(jelly, glow.copy(alpha = 0xE1 / 255f))
-                        drawPath(jelly, Color.White.copy(alpha = 0x08 / 255f), style = Stroke(width = dp(0.9f)))
+                        drawPath(jelly, Color.White.copy(alpha = 0x30 / 255f), style = Stroke(width = dp(1.15f)))
                         drawOval(
                             Color.White.copy(alpha = 0x55 / 255f),
                             Offset(cx - width * 0.30f, cy - height * 0.36f),
@@ -985,7 +1003,7 @@ internal fun NavAnimatedIcon(
                             drawPath(
                                 tentacle,
                                 glow.copy(alpha = 0xBE / 255f),
-                                style = Stroke(width = dp(1.4f), cap = StrokeCap.Round),
+                                style = Stroke(width = dp(1.85f), cap = StrokeCap.Round),
                             )
                         }
                         val darkEye = Color(0xFF0A0E14)
@@ -1015,6 +1033,7 @@ internal fun NavAnimatedIcon(
                                 close()
                             }
                             drawPath(upperWing, Color(0xFFF3F6EE))
+                            drawPath(upperWing, Color.White.copy(alpha = 0.72f), style = Stroke(width = dp(0.75f), cap = StrokeCap.Round))
                             val lowerWing = Path().apply {
                                 moveTo(cx + dp(13f), cy)
                                 lineTo(cx - dp(4f), cy)
@@ -1022,6 +1041,7 @@ internal fun NavAnimatedIcon(
                                 close()
                             }
                             drawPath(lowerWing, Color(0xFFD3DBCF))
+                            drawPath(lowerWing, Color.White.copy(alpha = 0.55f), style = Stroke(width = dp(0.75f), cap = StrokeCap.Round))
                             val centerWing = Path().apply {
                                 moveTo(cx + dp(13f), cy)
                                 lineTo(cx - dp(4f), cy)
@@ -1033,7 +1053,7 @@ internal fun NavAnimatedIcon(
                                 Color(0x4D000000),
                                 Offset(cx + dp(13f), cy),
                                 Offset(cx - dp(4f), cy),
-                                strokeWidth = dp(0.8f),
+                                strokeWidth = dp(1.05f),
                             )
                         
                     }
@@ -1054,7 +1074,7 @@ internal fun NavAnimatedIcon(
                             Offset(cx - direction * dp(11.5f), cy - dp(2.2f)),
                         )
                         drawCircle(glow, dp(5.6f), Offset(cx, cy))
-                        drawCircle(Color.White, dp(2.1f), Offset(cx, cy))
+                        drawCircle(Color.White, dp(2.35f), Offset(cx, cy))
                         drawCircle(
                             glow.copy(alpha = 0x78 / 255f),
                             dp(1.1f),
@@ -1074,7 +1094,7 @@ internal fun NavAnimatedIcon(
                                 )
                             }
                             
-                            val noteStroke = Stroke(width = dp(1.7f), cap = StrokeCap.Round)
+                            val noteStroke = Stroke(width = dp(2.0f), cap = StrokeCap.Round)
                             drawLine(
                                 glow,
                                 Offset(cx - dp(1.1f), cy + dp(3.6f)),
