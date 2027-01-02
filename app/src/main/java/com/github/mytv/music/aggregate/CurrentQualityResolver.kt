@@ -139,6 +139,7 @@ class CurrentQualityResolver(
         default: ResolvedStreamOption,
         allowPreview: Boolean,
         preferVerifiedOverDefault: Boolean = false,
+        probeMissingQualityTiers: Boolean = false,
     ): List<ResolvedStreamOption> {
         val startedAt = clock()
         // 部分平台的「账号音质能力」接口依赖固定探测曲，偶发空结果/慢响应不能让整张音质表消失。
@@ -150,13 +151,23 @@ class CurrentQualityResolver(
                 emptyList()
             }
         }.orEmpty()
-        val candidates = (discovered.ifEmpty { FALLBACK_QUALITY_CANDIDATES })
+        // 能力表通常来自固定探测曲，不能代表当前曲目：例如测试曲只有 MP3，
+        // 当前歌曲却可能有 FLAC。能力表用于优先探测，缺失档位仍逐曲尝试通用候选。
+        val candidatePool = if (probeMissingQualityTiers) {
+            discovered + FALLBACK_QUALITY_CANDIDATES
+        } else {
+            discovered.ifEmpty { FALLBACK_QUALITY_CANDIDATES }
+        }
+        val candidates = candidatePool
             .filter { it.value != AudioQuality.Auto }
             .filter { it.value != AudioQuality.Preview || allowPreview || default.actual == AudioQuality.Preview }
             .distinctBy { it.value }
         if (candidates.isEmpty()) return listOf(default)
 
-        val ladder = runCatching { com.github.mytv.music.data.native.AudioQualityLadder.of(candidates) }.getOrNull()
+        val discoveredLadder = discovered.takeIf { it.isNotEmpty() }?.let {
+            runCatching { com.github.mytv.music.data.native.AudioQualityLadder.of(it) }.getOrNull()
+        }
+        val fallbackLadder = com.github.mytv.music.data.native.AudioQualityLadder.of(FALLBACK_QUALITY_CANDIDATES)
         val found = Collections.synchronizedList(mutableListOf<ResolvedStreamOption>())
         val remaining = (timeoutMs - (clock() - startedAt)).coerceAtLeast(1L)
         val semaphore = Semaphore(3)
@@ -165,7 +176,7 @@ class CurrentQualityResolver(
                 candidates.map { candidate ->
                     async {
                         semaphore.withPermit {
-                            probe(track, source, candidate, allowPreview, ladder)?.let(found::add)
+                            probe(track, source, candidate, allowPreview, discoveredLadder, fallbackLadder)?.let(found::add)
                         }
                     }
                 }.awaitAll()
@@ -194,6 +205,7 @@ class CurrentQualityResolver(
                 default = default,
                 allowPreview = false,
                 preferVerifiedOverDefault = true,
+                probeMissingQualityTiers = true,
             ).filter { !it.isDefault && it.requested != AudioQuality.Auto }
                 .filter { it.stream.url.isNotBlank() && !it.stream.preview }
                 .distinctBy { it.requested.id to it.stream.url }
@@ -283,7 +295,8 @@ class CurrentQualityResolver(
         source: TrackSource,
         candidate: AudioQualityOption,
         allowPreview: Boolean,
-        ladder: com.github.mytv.music.data.native.AudioQualityLadder?,
+        discoveredLadder: com.github.mytv.music.data.native.AudioQualityLadder?,
+        fallbackLadder: com.github.mytv.music.data.native.AudioQualityLadder,
     ): ResolvedStreamOption? {
         val custom = source.providerId == LxPlatform.PROVIDER_ID
         val resolvedSong: Song
@@ -323,7 +336,17 @@ class CurrentQualityResolver(
             null
         }
         val actual = measured?.measurementQuality(claimed) ?: claimed
-        if (ladder?.atLeast(actual, candidate.value) == false) return null
+        // 优先用平台自己的阶梯比较（保留杜比/母带等私有档位语义）；
+        // 当前曲的实际档位不在平台固定能力表时，再用通用阶梯判断，不把“未列出”误判为不可用。
+        val meetsRequested = when {
+            discoveredLadder?.supports(candidate.value) == true &&
+                discoveredLadder.supports(actual) -> discoveredLadder.atLeast(actual, candidate.value)
+            fallbackLadder.supports(candidate.value) && fallbackLadder.supports(actual) ->
+                fallbackLadder.atLeast(actual, candidate.value)
+            actual == candidate.value -> true
+            else -> false
+        }
+        if (!meetsRequested) return null
         val label = if (actual == candidate.value) candidate.label else actual.displayLabel
         val resolvedStream = measured?.let {
             stream.copy(
@@ -366,11 +389,26 @@ class CurrentQualityResolver(
                 )
             }
         }
-        val rank = candidates.mapIndexed { index, option -> option.value to index }.toMap()
+        // 不沿用“平台能力表”原始顺序排序：该表可能只列出 MP3 档，
+        // 逐曲探测补出的无损档必须排在有损档前面。
         return merged.values.sortedWith(
-            compareBy<ResolvedStreamOption> { rank[it.actual] ?: Int.MAX_VALUE - 1 }
+            compareBy<ResolvedStreamOption> { qualityRank(it.actual) }
                 .thenByDescending { it.stream.bitrate },
         )
+    }
+
+    private fun qualityRank(quality: AudioQuality): Int = when (quality) {
+        AudioQuality.Master -> 0
+        AudioQuality.HiRes -> 1
+        AudioQuality.Lossless -> 2
+        AudioQuality.Ultra, AudioQuality.Atmos51, AudioQuality.Atmos,
+        AudioQuality.Vivid, AudioQuality.Spatial -> 3
+        AudioQuality.High -> 4
+        AudioQuality.Higher -> 5
+        AudioQuality.Standard -> 6
+        AudioQuality.Low -> 7
+        AudioQuality.Preview -> 8
+        AudioQuality.Auto -> 9
     }
 
     private fun customSongs(track: CanonicalTrack, source: TrackSource): List<Song> {
