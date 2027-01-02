@@ -5694,11 +5694,15 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             AudioQuality.Standard to 0,
             AudioQuality.Low to -1,
         )
-        var finished = 0
-        picked.forEach { original ->
+        val finished = java.util.concurrent.atomic.AtomicInteger(0)
+        val downloadSlots = Semaphore(3)
+        coroutineScope {
+            picked.map { original ->
+                async {
+                    downloadSlots.withPermit {
             if (downloads.value.any { it.key == original.key && it.state == DOWNLOAD_DONE }) {
-                finished++
-                return@forEach
+                finished.incrementAndGet()
+                return@withPermit
             }
             val originalProvider = original.source.ifBlank { settingsState.value.provider }
             var canonical = canonicalForSong(original)
@@ -5776,9 +5780,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             if (!downloaded) {
                 AppLog.w("BatchDownload", "no usable stream: ${original.name} - ${original.artist}")
             }
-            finished++
+                    finished.incrementAndGet()
+                    }
+                }
+            }.awaitAll()
         }
-        message("批量下载任务已处理 ${finished}/${picked.size} 首，可在下载列表查看结果")
+        message("批量下载任务已处理 ${finished.get()}/${picked.size} 首，可在下载列表查看结果")
     }
 
     fun downloadQuality(option: ResolvedStreamOption, source: TrackSource) = viewModelScope.launch {
