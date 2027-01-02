@@ -139,6 +139,7 @@ class CurrentQualityResolver(
         default: ResolvedStreamOption,
         allowPreview: Boolean,
         preferVerifiedOverDefault: Boolean = false,
+        probeMissingQualityTiers: Boolean = false,
     ): List<ResolvedStreamOption> {
         val startedAt = clock()
         // 部分平台的「账号音质能力」接口依赖固定探测曲，偶发空结果/慢响应不能让整张音质表消失。
@@ -152,7 +153,12 @@ class CurrentQualityResolver(
         }.orEmpty()
         // 能力表通常来自固定探测曲，不能代表当前曲目：例如测试曲只有 MP3，
         // 当前歌曲却可能有 FLAC。能力表用于优先探测，缺失档位仍逐曲尝试通用候选。
-        val candidates = (discovered + FALLBACK_QUALITY_CANDIDATES)
+        val candidatePool = if (probeMissingQualityTiers) {
+            discovered + FALLBACK_QUALITY_CANDIDATES
+        } else {
+            discovered.ifEmpty { FALLBACK_QUALITY_CANDIDATES }
+        }
+        val candidates = candidatePool
             .filter { it.value != AudioQuality.Auto }
             .filter { it.value != AudioQuality.Preview || allowPreview || default.actual == AudioQuality.Preview }
             .distinctBy { it.value }
@@ -199,6 +205,7 @@ class CurrentQualityResolver(
                 default = default,
                 allowPreview = false,
                 preferVerifiedOverDefault = true,
+                probeMissingQualityTiers = true,
             ).filter { !it.isDefault && it.requested != AudioQuality.Auto }
                 .filter { it.stream.url.isNotBlank() && !it.stream.preview }
                 .distinctBy { it.requested.id to it.stream.url }
