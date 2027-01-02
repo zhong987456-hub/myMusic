@@ -185,7 +185,10 @@ class CurrentQualityResolver(
                 requested = AudioQuality.Auto,
                 preview = source.isPreview,
             )
+            // 下载只接受逐档探测成功的地址。defaultOption 来自搜索结果/歌曲元数据，
+            // 它可能只是 Auto 播放地址，不能因元数据标成 FLAC 就当作无损下载。
             val options = resolve(track, source, default, allowPreview = false)
+                .filter { !it.isDefault && it.requested != AudioQuality.Auto }
                 .filter { it.stream.url.isNotBlank() && !it.stream.preview }
                 .distinctBy { it.requested.id to it.stream.url }
             DownloadSourceOptions(source = source, options = options)
@@ -348,7 +351,9 @@ class CurrentQualityResolver(
             val existing = merged[option.actual]
             when {
                 existing == null -> merged[option.actual] = option
-                existing.isDefault -> merged[option.actual] = existing.copy(label = option.label, requested = option.requested)
+                // 同一实际档位已有搜索默认流时，必须换成逐档探测得到的真实地址。
+                // 只改标签/请求档位会把默认 MP3 URL 冒充成已验证的无损地址。
+                existing.isDefault -> merged[option.actual] = option
             }
         }
         val rank = candidates.mapIndexed { index, option -> option.value to index }.toMap()
