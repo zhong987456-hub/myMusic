@@ -217,30 +217,49 @@ class CurrentQualityResolver(
             stream = repository.playableStream(source.song.copy(url = ""), cookie, workDir(), option.requested)
         }
         if (stream.url.isBlank()) throw IllegalStateException("这一档没有返回播放地址")
-        // 重新取流后必须核验真实档位。部分平台会静默忽略 quality 参数并返回默认 MP3；
-        // 不能把这种结果当成用户指定的无损/母带成功，否则批量下载会悄悄降档。
-        val declared = AudioQuality.normalize(stream.level)?.takeUnless { it == AudioQuality.Auto || it == AudioQuality.Preview }
-        val actual = declared ?: inferAudioQuality("", stream.ext, stream.bitrate, emptyMap())
+        // 重新取流后再次实测文件头/码率。不能只信平台声明的 level：
+        // 某些接口会把请求档位原样回填到 level，却实际返回 MP3。
+        val measured = meter?.measure(stream.url, resolvedSong.duration)
+        val streamExt = stream.ext.ifBlank { com.github.mytv.music.data.native.extensionFromUrl(stream.url) }
+        val declared = AudioQuality.normalize(stream.level)
+            ?.takeUnless { it == AudioQuality.Auto || it == AudioQuality.Preview }
+        val measuredQuality = measured?.toAudioQuality()
+        val actual = when {
+            measuredQuality != null -> measuredQuality
+            measured != null -> declared ?: option.actual
+            streamExt.isNotBlank() || stream.bitrate > 0 ->
+                inferAudioQuality("", streamExt, stream.bitrate, emptyMap())
+            else -> declared ?: option.actual
+        }
         val ladderOptions = runCatching { candidateOptions(track, source) }.getOrElse { error ->
             if (error is CancellationException) throw error
             emptyList()
         }
-        val ladder = ladderOptions.takeIf { it.isNotEmpty() }?.let {
+        // 能力接口为空或没有列出请求档时，仍使用通用音质阶梯核验，不能因此放过 MP3 降档。
+        val advertisedLadder = ladderOptions.takeIf { it.isNotEmpty() }?.let {
             runCatching { com.github.mytv.music.data.native.AudioQualityLadder.of(it) }.getOrNull()
         }
-        if (option.requested != AudioQuality.Auto && ladder?.supports(option.requested) == true &&
-            !ladder.atLeast(actual, option.requested)
+        val ladder = advertisedLadder?.takeIf { it.supports(option.requested) }
+            ?: com.github.mytv.music.data.native.AudioQualityLadder.of(FALLBACK_QUALITY_CANDIDATES)
+        if (option.requested != AudioQuality.Auto && option.requested != AudioQuality.Preview &&
+            ladder.supports(option.requested) && !ladder.atLeast(actual, option.requested)
         ) {
             throw IllegalStateException(
                 "${source.providerId} 未能提供${option.requested.displayLabel}，实际返回${actual.displayLabel}"
             )
         }
-        if (actual == AudioQuality.Preview) throw IllegalStateException("平台返回的是试听片段，不能作为整曲下载")
+        if (actual == AudioQuality.Preview || stream.preview) {
+            throw IllegalStateException("平台返回的是试听片段，不能作为整曲下载")
+        }
         return option.copy(
             actual = actual,
             label = actual.displayLabel,
             song = resolvedSong,
-            stream = stream.copy(level = actual.id),
+            stream = stream.copy(
+                ext = measured?.ext?.ifBlank { streamExt } ?: streamExt,
+                bitrate = measured?.bitrateKbps?.takeIf { it > 0 } ?: stream.bitrate,
+                level = actual.id,
+            ),
             resolvedAt = clock(),
         )
     }
