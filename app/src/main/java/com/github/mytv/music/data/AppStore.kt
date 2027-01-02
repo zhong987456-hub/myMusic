@@ -1859,6 +1859,8 @@ data class SavedSongTombstone(
 )
 
 /** 下载记录状态。进行中的记录只活在当前进程里，进程重启后由 ViewModel 清理。 */
+const val DOWNLOAD_QUEUED = "等待下载"
+const val DOWNLOAD_RESOLVING = "匹配音源中"
 const val DOWNLOAD_ACTIVE = "下载中"
 const val DOWNLOAD_FAILED = "下载失败"
 const val DOWNLOAD_DONE = "已完成"
