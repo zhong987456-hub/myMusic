@@ -336,7 +336,7 @@ class CurrentQualityResolverTest {
                 ),
             ),
         )
-        val source = source(song(bitrate = 1411, ext = "flac", url = "unverified-default-mp3-url"))
+        val source = source(song(bitrate = 950, ext = "flac", url = "unverified-default-mp3-url"))
         val result = resolver(
             repository,
             meter = FakeMeter(MeasuredStream("flac", 950)),
@@ -356,7 +356,7 @@ class CurrentQualityResolverTest {
                 AudioQuality.High to PlayableStream("verified-high-url", ext = "mp3", bitrate = 320, level = "high"),
             ),
         )
-        val source = source(song(bitrate = 1411, ext = "flac", url = "default-url"))
+        val source = source(song(bitrate = 950, ext = "flac", url = "default-url"))
         val result = resolver(
             repository,
             meter = FakeMeter(MeasuredStream("mp3", 320)),
