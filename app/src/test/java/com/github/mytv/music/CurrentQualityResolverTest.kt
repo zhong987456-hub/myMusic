@@ -1,6 +1,7 @@
 package com.github.mytv.music
 
 import com.github.mytv.music.aggregate.CurrentQualityResolver
+import com.github.mytv.music.aggregate.ResolvedStreamOption
 import com.github.mytv.music.aggregate.QualityPickerState
 import com.github.mytv.music.aggregate.TrackMatcher
 import com.github.mytv.music.aggregate.TrackSource
@@ -225,6 +226,32 @@ class CurrentQualityResolverTest {
         assertEquals(listOf(AudioQuality.High), repository.prepared)
         assertEquals("prepared-high", prepared.stream.url)
         assertEquals(AudioQuality.High, prepared.actual)
+    }
+
+    @Test
+    fun prepareRejectsMeasuredMp3DowngradeEvenWhenCapabilityListIsEmpty() = runBlocking {
+        val repository = FakeRepository(
+            options = emptyList(),
+            streams = mapOf(
+                AudioQuality.High to PlayableStream("prepared-mp3", ext = "mp3", bitrate = 320, level = "high"),
+            ),
+        )
+        val source = source()
+        val resolver = resolver(repository, meter = FakeMeter(MeasuredStream("m4a", 128)))
+        val option = ResolvedStreamOption(
+            id = "netease:song-1|high",
+            requested = AudioQuality.High,
+            actual = AudioQuality.High,
+            label = AudioQuality.High.displayLabel,
+            song = source.song,
+            stream = PlayableStream("probe-url", ext = "mp3", bitrate = 320, level = "high"),
+            resolvedAt = 1_000L,
+        )
+
+        val error = runCatching { resolver.prepare(track(source), source, option) }.exceptionOrNull()
+
+        assertTrue(error is IllegalStateException)
+        assertTrue(error?.message.orEmpty().contains("实际返回标准音质"))
     }
 
     @Test
