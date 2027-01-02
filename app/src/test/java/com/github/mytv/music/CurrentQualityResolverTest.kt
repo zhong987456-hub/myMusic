@@ -300,6 +300,26 @@ class CurrentQualityResolverTest {
         assertFalse(picker.matches(3, "song-a", "netease:b"))
     }
     @Test
+    fun partialPlatformCapabilityListDoesNotHidePerTrackLosslessStream() = runBlocking {
+        // 平台能力表由固定探测曲生成，只报告 MP3；当前歌曲实际可以取到 FLAC。
+        // 批量下载必须继续逐曲探测无损档，不能把固定曲的能力当作当前曲的硬限制。
+        val repository = FakeRepository(
+            options = listOf(AudioQualityOption(AudioQuality.High, "高品质")),
+            streams = mapOf(
+                AudioQuality.Lossless to PlayableStream("track-lossless", ext = "flac", bitrate = 950, level = "lossless"),
+                AudioQuality.High to PlayableStream("track-mp3", ext = "mp3", bitrate = 320, level = "high"),
+            ),
+        )
+        val source = source(song(bitrate = 320, ext = "mp3"))
+        val downloadOptions = resolver(repository).resolveDownloadOptions(track(source), source)
+
+        assertTrue(repository.probed.contains(AudioQuality.Lossless))
+        assertTrue(downloadOptions.options.any { it.actual == AudioQuality.Lossless && it.stream.url == "track-lossless" })
+        assertTrue(downloadOptions.options.indexOfFirst { it.actual == AudioQuality.Lossless } <
+            downloadOptions.options.indexOfFirst { it.actual == AudioQuality.High })
+    }
+
+    @Test
     fun perTrackQualityProbeFallsBackWhenPlatformCapabilityLookupIsEmpty() = runBlocking {
         val repository = FakeRepository(
             options = emptyList(),
