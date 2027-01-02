@@ -82,6 +82,8 @@ import com.github.mytv.music.data.CachedAccountProfile
 import com.github.mytv.music.data.CanonicalSourceEntity
 import com.github.mytv.music.data.CanonicalTrackEntity
 import com.github.mytv.music.data.DOWNLOAD_ACTIVE
+import com.github.mytv.music.data.DOWNLOAD_QUEUED
+import com.github.mytv.music.data.DOWNLOAD_RESOLVING
 import com.github.mytv.music.data.DOWNLOAD_DONE
 import com.github.mytv.music.data.DOWNLOAD_FAILED
 import com.github.mytv.music.data.DownloadRecord
@@ -5676,7 +5678,26 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             message("选中的歌曲没有可下载的在线曲目", error = true)
             return@launch
         }
-        message("已加入后台下载队列，共 ${picked.size} 首")
+        val dao = app.database.dao()
+        val alreadyDone = downloads.value.filter { it.state == DOWNLOAD_DONE }.map { it.key }.toSet()
+        val pending = picked.filterNot { it.key in alreadyDone }
+        if (pending.isEmpty()) {
+            message("所选歌曲均已下载")
+            return@launch
+        }
+        // 先把整批任务写入下载记录，用户离开歌单后也能在下载页看到等待队列。
+        pending.forEach { song ->
+            dao.saveDownload(
+                DownloadRecord(
+                    key = song.key,
+                    payload = json.encodeToString(song.copy(url = "")),
+                    path = "",
+                    state = DOWNLOAD_QUEUED,
+                    updatedAt = System.currentTimeMillis(),
+                )
+            )
+        }
+        message("已加入下载队列，共 ${pending.size} 首")
         val enabled = enabledProviders()
         val providerPriority = settingsState.value.aggregation.priorityFor(enabled.map { it.id })
         val providers = enabled.sortedBy { providerPriority.indexOf(it.id).let { index -> if (index < 0) Int.MAX_VALUE else index } }
@@ -5697,95 +5718,118 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val finished = java.util.concurrent.atomic.AtomicInteger(0)
         val downloadSlots = Semaphore(3)
         coroutineScope {
-            picked.map { original ->
+            pending.map { original ->
                 async {
                     downloadSlots.withPermit {
-            if (downloads.value.any { it.key == original.key && it.state == DOWNLOAD_DONE }) {
-                finished.incrementAndGet()
-                return@withPermit
-            }
-            val originalProvider = original.source.ifBlank { settingsState.value.provider }
-            var canonical = canonicalForSong(original)
-            val sources = mutableListOf<TrackSource>()
-            canonical.sources.firstOrNull()?.let(sources::add)
-            val keyword = listOf(original.name, original.artist)
-                .filter { it.isNotBlank() }.joinToString(" ")
-            if (keyword.isNotBlank()) {
-                providers.filter { it.id != originalProvider && it.id != LOCAL_SOURCE }.forEach { provider ->
-                    val candidates = try {
-                        withContext(Dispatchers.IO) {
-                            app.repository.searchSongs(provider.id, cookieFor(provider.id), keyword)
+                        suspend fun updateTask(status: String, error: String = "") {
+                            dao.saveDownload(
+                                DownloadRecord(
+                                    key = original.key,
+                                    payload = json.encodeToString(original.copy(url = "")),
+                                    path = "",
+                                    state = status,
+                                    updatedAt = System.currentTimeMillis(),
+                                    error = error,
+                                )
+                            )
                         }
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Throwable) {
-                        emptyList()
-                    }
-                    val matched = TrackMatcher.bestMatch(original, provider.id, candidates, 0.92f).song
-                        ?: return@forEach
-                    val matchedTrack = TrackMatcher.singleSource(
-                        matched,
-                        provider.name,
-                        provider.id,
-                        cookieFor(provider.id),
-                    )
-                    matchedTrack.sources.firstOrNull()?.let(sources::add)
-                }
-            }
-            sources.distinctBy { it.providerId }.forEach { source ->
-                canonical = TrackMatcher.withSource(canonical, source)
-            }
-            val groups = sources.distinctBy { it.providerId }.map { source ->
-                withContext(Dispatchers.IO) { qualityResolver.resolveDownloadOptions(canonical, source) }
-            }
-            val orderedGroups = groups.sortedBy { if (it.source.providerId == originalProvider) 0 else 1 }
-            val available = orderedGroups.flatMap { group ->
-                group.options.filter { !it.stream.preview && it.stream.url.isNotBlank() }
-                    .map { option -> Triple(group.source, option, option.actual) }
-            }
-            val preferredCandidates = available.filter { (_, option, actual) ->
-                option.requested == preferredQuality || actual == preferredQuality
-            }
-            val fallbackCandidates = available
-                .filterNot { candidate -> preferredCandidates.any { it.first.providerId == candidate.first.providerId && it.second.id == candidate.second.id } }
-                .sortedWith(
-                    compareByDescending<Triple<TrackSource, ResolvedStreamOption, AudioQuality>> {
-                        qualityRank[it.third] ?: -2
-                    }.thenBy { if (it.first.providerId == originalProvider) 0 else 1 }
-                )
-            // 先把所有平台的指定音质都尝试完；只有这些档位均无法准备时，才进入高到低回退。
-            val candidates = preferredCandidates + fallbackCandidates
-            var downloaded = false
-            for ((source, option, _) in candidates) {
-                try {
-                    val prepared = withContext(Dispatchers.IO) {
-                        if (System.currentTimeMillis() - option.resolvedAt < QUALITY_URL_TTL_MS) option
-                        else qualityResolver.prepare(canonical, source, option)
-                    }
-                    if (prepared.stream.preview || prepared.stream.url.isBlank()) continue
-                    startDownload(
-                        songForQuality(prepared),
-                        automatic = true,
-                        preparedOption = prepared,
-                        preparedSource = source,
-                    )
-                    downloaded = true
-                    break
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Throwable) {
-                    // 当前来源取流失败，继续尝试同曲的下一个跨平台来源/回退档位。
-                }
-            }
-            if (!downloaded) {
-                AppLog.w("BatchDownload", "no usable stream: ${original.name} - ${original.artist}")
-            }
-                    finished.incrementAndGet()
+                        try {
+                            updateTask(DOWNLOAD_RESOLVING)
+                            val originalProvider = original.source.ifBlank { settingsState.value.provider }
+                            var canonical = canonicalForSong(original)
+                            val sources = mutableListOf<TrackSource>()
+                            canonical.sources.firstOrNull()?.let(sources::add)
+                            val keyword = listOf(original.name, original.artist)
+                                .filter { it.isNotBlank() }.joinToString(" ")
+                            if (keyword.isNotBlank()) {
+                                providers.filter { it.id != originalProvider && it.id != LOCAL_SOURCE }.forEach { provider ->
+                                    val candidates = try {
+                                        withContext(Dispatchers.IO) {
+                                            app.repository.searchSongs(provider.id, cookieFor(provider.id), keyword)
+                                        }
+                                    } catch (error: CancellationException) {
+                                        throw error
+                                    } catch (_: Throwable) {
+                                        emptyList()
+                                    }
+                                    val matched = TrackMatcher.bestMatch(original, provider.id, candidates, 0.92f).song
+                                        ?: return@forEach
+                                    val matchedTrack = TrackMatcher.singleSource(
+                                        matched,
+                                        provider.name,
+                                        provider.id,
+                                        cookieFor(provider.id),
+                                    )
+                                    matchedTrack.sources.firstOrNull()?.let(sources::add)
+                                }
+                            }
+                            sources.distinctBy { it.providerId }.forEach { source ->
+                                canonical = TrackMatcher.withSource(canonical, source)
+                            }
+                            val groups = sources.distinctBy { it.providerId }.map { source ->
+                                withContext(Dispatchers.IO) { qualityResolver.resolveDownloadOptions(canonical, source) }
+                            }
+                            val orderedGroups = groups.sortedBy { if (it.source.providerId == originalProvider) 0 else 1 }
+                            val available = orderedGroups.flatMap { group ->
+                                group.options.filter { !it.stream.preview && it.stream.url.isNotBlank() }
+                                    .map { option -> Triple(group.source, option, option.actual) }
+                            }
+                            val preferredCandidates = available.filter { (_, option, actual) ->
+                                option.requested == preferredQuality || actual == preferredQuality
+                            }
+                            val fallbackCandidates = available
+                                .filterNot { candidate ->
+                                    preferredCandidates.any { it.first.providerId == candidate.first.providerId && it.second.id == candidate.second.id }
+                                }
+                                .sortedWith(
+                                    compareByDescending<Triple<TrackSource, ResolvedStreamOption, AudioQuality>> {
+                                        qualityRank[it.third] ?: -2
+                                    }.thenBy { if (it.first.providerId == originalProvider) 0 else 1 }
+                                )
+                            val candidates = preferredCandidates + fallbackCandidates
+                            var downloaded = false
+                            for ((source, option, _) in candidates) {
+                                try {
+                                    updateTask(DOWNLOAD_ACTIVE)
+                                    val prepared = withContext(Dispatchers.IO) {
+                                        if (System.currentTimeMillis() - option.resolvedAt < QUALITY_URL_TTL_MS) option
+                                        else qualityResolver.prepare(canonical, source, option)
+                                    }
+                                    if (prepared.stream.preview || prepared.stream.url.isBlank()) continue
+                                    startDownload(
+                                        songForQuality(prepared),
+                                        automatic = true,
+                                        preparedOption = prepared,
+                                        preparedSource = source,
+                                    )
+                                    // startDownload 的自动模式会吞掉网络异常；必须确认数据库真的完成，
+                                    // 否则继续尝试同曲的下一个来源/音质，不能把失败误报成成功。
+                                    downloaded = downloads.value.any { it.key == original.key && it.state == DOWNLOAD_DONE } ||
+                                        dao.downloads().first().any { it.key == original.key && it.state == DOWNLOAD_DONE }
+                                    if (downloaded) break
+                                } catch (error: CancellationException) {
+                                    throw error
+                                } catch (_: Throwable) {
+                                    // 当前来源取流失败，继续尝试其他来源/回退档位。
+                                }
+                            }
+                            if (!downloaded) {
+                                updateTask(DOWNLOAD_FAILED, "没有可用的完整音源或下载失败")
+                                AppLog.w("BatchDownload", "no usable stream: ${original.name} - ${original.artist}")
+                            }
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Throwable) {
+                            updateTask(DOWNLOAD_FAILED, error.message ?: "下载失败")
+                            AppLog.w("BatchDownload", "task failed: ${original.name} - ${error.message}")
+                        } finally {
+                            finished.incrementAndGet()
+                        }
                     }
                 }
             }.awaitAll()
         }
-        message("批量下载任务已处理 ${finished.get()}/${picked.size} 首，可在下载列表查看结果")
+        message("批量下载任务已处理 ${finished.get()}/${pending.size} 首，可在下载页查看结果")
     }
 
     fun downloadQuality(option: ResolvedStreamOption, source: TrackSource) = viewModelScope.launch {
