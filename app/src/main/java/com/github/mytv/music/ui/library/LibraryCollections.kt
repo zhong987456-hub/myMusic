@@ -756,9 +756,14 @@ fun DownloadsScreen(
         if (active.isNotEmpty()) {
             item(key = "activeHead", contentType = "header") { DayLabel("正在下载") }
             itemsIndexed(active, key = { _, it -> "active:${it.record.key}" }, contentType = { _, _ -> "download" }) { index, item ->
+                val taskLabel = when (item.record.state) {
+                    DOWNLOAD_QUEUED -> "等待开始"
+                    DOWNLOAD_RESOLVING -> "正在匹配音源"
+                    else -> "正在下载"
+                }
                 SongRow(
                     title = item.song.title,
-                    subtitle = "${item.song.artist.ifBlank { "未知歌手" }} · 正在下载",
+                    subtitle = "${item.song.artist.ifBlank { "未知歌手" }} · $taskLabel",
                     cover = item.song.cover,
                     index = index,
                     count = active.size,
