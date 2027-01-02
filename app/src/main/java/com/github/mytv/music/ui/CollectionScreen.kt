@@ -238,7 +238,8 @@ fun CollectionScreen(
     LaunchedEffect(searchQuery) { selection.exit() }
     var pickerOpen by remember { mutableStateOf(false) }
     var batchDownloadDialogOpen by remember { mutableStateOf(false) }
-    var batchDownloadQuality by remember { mutableStateOf(AudioQuality.Standard) }
+    // 批量下载默认优先无损；当前歌曲/平台不支持时才按实际可用档位回退。
+    var batchDownloadQuality by remember { mutableStateOf(AudioQuality.Lossless) }
     SelectionPredictiveBack(selection)
     // 多选期间的批量操作：歌保持列表里的顺序
     val selectedSongs = { songs.filter { it.key in selection.selected } }
