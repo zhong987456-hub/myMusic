@@ -81,6 +81,8 @@ import androidx.core.content.ContextCompat
 import com.github.mytv.music.data.local.DownloadExport
 import com.github.mytv.music.data.local.LOCAL_SOURCE
 import com.github.mytv.music.data.DOWNLOAD_DONE
+import com.github.mytv.music.data.DOWNLOAD_QUEUED
+import com.github.mytv.music.data.DOWNLOAD_RESOLVING
 import com.github.mytv.music.data.DOWNLOAD_FAILED
 import com.github.mytv.music.data.DownloadRecord
 import com.github.mytv.music.data.SavedSong
