@@ -320,4 +320,50 @@ class CurrentQualityResolverTest {
         assertTrue(repository.probed.contains(AudioQuality.Standard))
     }
 
+ 
+    @Test
+    fun downloadOptionsUseVerifiedStreamInsteadOfLosslessLookingDefaultUrl() = runBlocking {
+        // 搜索结果元数据声称 FLAC/无损，但默认地址实际只是搜索阶段的 Auto 地址。
+        // 同档逐档探测得到的 URL 才能作为下载候选。
+        val repository = FakeRepository(
+            options = listOf(AudioQualityOption(AudioQuality.Lossless, "无损音质")),
+            streams = mapOf(
+                AudioQuality.Lossless to PlayableStream(
+                    "verified-lossless-url",
+                    ext = "flac",
+                    bitrate = 950,
+                    level = "lossless",
+                ),
+            ),
+        )
+        val source = source(song(bitrate = 950, ext = "flac", url = "unverified-default-mp3-url"))
+        val result = resolver(
+            repository,
+            meter = FakeMeter(MeasuredStream("flac", 950)),
+        ).resolveDownloadOptions(track(source), source)
+
+        assertEquals(1, result.options.size)
+        assertEquals(AudioQuality.Lossless, result.options.single().actual)
+        assertFalse(result.options.single().isDefault)
+        assertEquals("verified-lossless-url", result.options.single().stream.url)
+    }
+
+    @Test
+    fun downloadOptionsDoNotPromoteMetadataOnlyDefaultToRequestedLossless() = runBlocking {
+        val repository = FakeRepository(
+            options = listOf(AudioQualityOption(AudioQuality.High, "高品质")),
+            streams = mapOf(
+                AudioQuality.High to PlayableStream("verified-high-url", ext = "mp3", bitrate = 320, level = "high"),
+            ),
+        )
+        val source = source(song(bitrate = 950, ext = "flac", url = "default-url"))
+        val result = resolver(
+            repository,
+            meter = FakeMeter(MeasuredStream("mp3", 320)),
+        ).resolveDownloadOptions(track(source), source)
+
+        assertTrue(result.options.none { it.isDefault })
+        assertFalse(result.options.any { it.actual == AudioQuality.Lossless })
+        assertTrue(result.options.any { it.actual == AudioQuality.High })
+    }
 }

@@ -5791,13 +5791,22 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                             for ((source, option, _) in candidates) {
                                 try {
                                     updateTask(DOWNLOAD_ACTIVE)
+                                    // 批量下载必须重新按请求档位取流并复核；探测 URL 即使尚未过期，
+                                    // 也不能直接作为下载地址，避免平台把高档请求静默回成默认 MP3。
                                     val prepared = withContext(Dispatchers.IO) {
-                                        if (System.currentTimeMillis() - option.resolvedAt < QUALITY_URL_TTL_MS) option
-                                        else qualityResolver.prepare(canonical, source, option)
+                                        qualityResolver.prepare(canonical, source, option)
                                     }
                                     if (prepared.stream.preview || prepared.stream.url.isBlank()) continue
+                                    // 下载记录沿用原歌单曲目的 key。实际音源仍由 preparedSource 指向跨平台匹配结果，
+                                    // 避免跨平台下载成功后记录落在另一个 key，原队列任务却一直显示失败。
+                                    val downloadRecordSong = original.copy(
+                                        url = prepared.stream.url,
+                                        ext = prepared.stream.ext.ifBlank { original.ext },
+                                        bitrate = prepared.stream.bitrate.takeIf { it > 0 } ?: original.bitrate,
+                                        extra = original.extra + prepared.stream.extra,
+                                    )
                                     startDownload(
-                                        songForQuality(prepared),
+                                        downloadRecordSong,
                                         automatic = true,
                                         preparedOption = prepared,
                                         preparedSource = source,

@@ -138,6 +138,7 @@ class CurrentQualityResolver(
         source: TrackSource,
         default: ResolvedStreamOption,
         allowPreview: Boolean,
+        preferVerifiedOverDefault: Boolean = false,
     ): List<ResolvedStreamOption> {
         val startedAt = clock()
         // 部分平台的「账号音质能力」接口依赖固定探测曲，偶发空结果/慢响应不能让整张音质表消失。
@@ -170,7 +171,7 @@ class CurrentQualityResolver(
                 }.awaitAll()
             }
         }
-        return mergeOptions(default, candidates, found)
+        return mergeOptions(default, candidates, found, preferVerifiedOverDefault)
     }
 
     /**
@@ -185,7 +186,15 @@ class CurrentQualityResolver(
                 requested = AudioQuality.Auto,
                 preview = source.isPreview,
             )
-            val options = resolve(track, source, default, allowPreview = false)
+            // 下载只接受逐档探测成功的地址。defaultOption 来自搜索结果/歌曲元数据，
+            // 它可能只是 Auto 播放地址，不能因元数据标成 FLAC 就当作无损下载。
+            val options = resolve(
+                track = track,
+                source = source,
+                default = default,
+                allowPreview = false,
+                preferVerifiedOverDefault = true,
+            ).filter { !it.isDefault && it.requested != AudioQuality.Auto }
                 .filter { it.stream.url.isNotBlank() && !it.stream.preview }
                 .distinctBy { it.requested.id to it.stream.url }
             DownloadSourceOptions(source = source, options = options)
@@ -341,6 +350,7 @@ class CurrentQualityResolver(
         default: ResolvedStreamOption,
         candidates: List<AudioQualityOption>,
         found: List<ResolvedStreamOption>,
+        preferVerifiedOverDefault: Boolean,
     ): List<ResolvedStreamOption> {
         val merged = LinkedHashMap<AudioQuality, ResolvedStreamOption>()
         merged[default.actual] = default
@@ -348,7 +358,12 @@ class CurrentQualityResolver(
             val existing = merged[option.actual]
             when {
                 existing == null -> merged[option.actual] = option
-                existing.isDefault -> merged[option.actual] = existing.copy(label = option.label, requested = option.requested)
+                // 下载候选必须使用逐档探测的真实地址；普通播放音质面板保留原有默认流行为。
+                existing.isDefault && preferVerifiedOverDefault -> merged[option.actual] = option
+                existing.isDefault -> merged[option.actual] = existing.copy(
+                    label = option.label,
+                    requested = option.requested,
+                )
             }
         }
         val rank = candidates.mapIndexed { index, option -> option.value to index }.toMap()
