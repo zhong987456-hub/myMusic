@@ -81,6 +81,8 @@ import androidx.core.content.ContextCompat
 import com.github.mytv.music.data.local.DownloadExport
 import com.github.mytv.music.data.local.LOCAL_SOURCE
 import com.github.mytv.music.data.DOWNLOAD_DONE
+import com.github.mytv.music.data.DOWNLOAD_QUEUED
+import com.github.mytv.music.data.DOWNLOAD_RESOLVING
 import com.github.mytv.music.data.DOWNLOAD_FAILED
 import com.github.mytv.music.data.DownloadRecord
 import com.github.mytv.music.data.SavedSong
@@ -756,9 +758,14 @@ fun DownloadsScreen(
         if (active.isNotEmpty()) {
             item(key = "activeHead", contentType = "header") { DayLabel("正在下载") }
             itemsIndexed(active, key = { _, it -> "active:${it.record.key}" }, contentType = { _, _ -> "download" }) { index, item ->
+                val taskLabel = when (item.record.state) {
+                    DOWNLOAD_QUEUED -> "等待开始"
+                    DOWNLOAD_RESOLVING -> "正在匹配音源"
+                    else -> "正在下载"
+                }
                 SongRow(
                     title = item.song.title,
-                    subtitle = "${item.song.artist.ifBlank { "未知歌手" }} · 正在下载",
+                    subtitle = "${item.song.artist.ifBlank { "未知歌手" }} · $taskLabel",
                     cover = item.song.cover,
                     index = index,
                     count = active.size,
